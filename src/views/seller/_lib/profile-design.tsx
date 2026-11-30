@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils.ts";
 import { Button } from "@/components/ui/button.tsx";
 import { Card } from "@/components/ui/card.tsx";
 
-// Profile design shared by buyer and seller profiles: #191a1f page, #202227
+// Profile design shared by buyer and seller profiles: #0c0f15 page, #202227
 // outer cards, #141519 inner cards, borders #59595B at 25%, violet #7c3aed,
 // white text. Inside `.profile-design` the site's violet classes turn #7c3aed.
 

@@ -62,7 +62,7 @@ export default function UserMenu() {
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label="Account menu"
-        className="cursor-pointer rounded-[5px] outline-none ring-offset-2 ring-offset-[#191a1f] transition hover:ring-2 hover:ring-violet-600/60 focus-visible:ring-2 focus-visible:ring-violet-600"
+        className="cursor-pointer rounded-[5px] outline-none ring-offset-2 ring-offset-[#141519] transition hover:ring-2 hover:ring-violet-600/60 focus-visible:ring-2 focus-visible:ring-violet-600"
       >
         <ProfileAvatar name={me.name} url={me.avatarUrl} className="size-[41px] rounded-[5px] text-lg text-violet-600" />
       </DropdownMenuTrigger>

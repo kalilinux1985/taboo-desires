@@ -7,13 +7,13 @@
 
 /* Site palette. Every color comes from this list (plus status colors for
    errors, success, shipping and warnings):
-     page backgrounds   #191A1F or #0C0F15
-     light cards        #202227
-     dark cards         #141519
-     violet / accent    #7C3AED (fills, accent text, focus, hovers)
-     borders            #59595B at 25%
-     text fields        #111317
-     text               white
+     page background    #0C0F15 (one color — don't reintroduce #191A1F)
+     light cards         #202227
+     dark cards          #141519
+     violet / accent     #7C3AED (fills, accent text, focus, hovers)
+     borders             #59595B at 25%
+     text fields, select/multi-select dropdowns   #111317
+     text                white
    Don't introduce other violet or purple shades, grays or navies. */
 @theme {
   --color-violet-600: #7c3aed;
@@ -81,7 +81,7 @@
    30%, inner shadows black at 28%. */
 :root {
   --radius: 5px; /* every corner is 5px (circles stay round) */
-  --background: #191a1f;
+  --background: #0c0f15;
   --foreground: #ffffff;
   --card: #141519;
   --card-foreground: #ffffff;
@@ -164,8 +164,10 @@
 
   /* Comments, replies and the comment box */
   /* Comment and reply boxes and the comment field: their own bg-background
-     (#191a1f) with the text fields' inner shadow at half strength. input/textarea
-     are listed with [class] so this beats the site-wide text field rule. */
+     (#111317, the site's field color) with the text fields' inner shadow at
+     half strength. Only the comment text itself carries this box — the
+     avatar and author name sit outside it on the card. input/textarea are
+     listed with [class] so this beats the site-wide text field rule. */
   .comment-surface,
   input.comment-surface[class],
   textarea.comment-surface[class] {

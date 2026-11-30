@@ -1,4 +1,4 @@
-// Seller profile design, in the site palette: #191a1f page; panels #202227;
+// Seller profile design, in the site palette: #0c0f15 page; panels #202227;
 // borders #59595B at 25%; violet #7c3aed; drop shadows black at 30%; inner
 // shadows black at 28%.
 
