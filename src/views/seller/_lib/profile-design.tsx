@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils.ts";
 import { Button } from "@/components/ui/button.tsx";
 import { Card } from "@/components/ui/card.tsx";
 
-// Profile design shared by buyer and seller profiles: #0c0f15 page, #202227
+// Profile design shared by buyer and seller profiles: #0c0f15 page, #202128
 // outer cards, #141519 inner cards, borders #59595B at 25%, violet #7c3aed,
 // white text. Inside `.profile-design` the site's violet classes turn #7c3aed.
 
@@ -14,12 +14,12 @@ export const SERIF = "[font-family:var(--font-profile-buyer),Cambria,Georgia,ser
 export const SANS = "font-sans";
 /** Nurma display face: member names and page titles */
 export const NURMA = "[font-family:var(--font-nurma),Arial,sans-serif]";
-export const OUTER = "rounded-[5px] border border-[#59595b40] bg-[#202227] shadow-[0_6px_14px_rgba(0,0,0,0.35)]";
+export const OUTER = "rounded-[5px] border border-[#59595b40] bg-[#202128] shadow-[0_6px_14px_rgba(0,0,0,0.35)]";
 export const INNER =
   "rounded-[5px] border border-[#59595b40] bg-[#141519] shadow-[0_4px_10px_rgba(0,0,0,0.3)]";
 /** A card inside an inner card (listings, posts, tiles) */
 export const CARD =
-  "rounded-[5px] border border-[#59595b40] bg-[#202227] shadow-[0_4px_10px_rgba(0,0,0,0.3)]";
+  "rounded-[5px] border border-[#59595b40] bg-[#202128] shadow-[0_4px_10px_rgba(0,0,0,0.3)]";
 /** "1 year ago", without date-fns' "about"/"over"/"almost". */
 export const joinedAgo = (date: string | number) =>
   formatDistanceToNow(new Date(date), { addSuffix: true }).replace(/^(about|over|almost) /, "");
@@ -54,7 +54,7 @@ export function ProfilePage({ children }: { children: ReactNode }) {
 /** The square profile picture: white with a picture icon when there's none. */
 export function ProfilePicture({ url, name }: { url: string | null; name: string }) {
   return (
-    <div className="relative aspect-square w-full max-w-[445px] self-start overflow-hidden rounded-[5px] bg-[#202227] shadow-[0_6px_14px_rgba(0,0,0,0.45)] [grid-area:avatar]">
+    <div className="relative aspect-square w-full max-w-[445px] self-start overflow-hidden rounded-[5px] bg-[#202128] shadow-[0_6px_14px_rgba(0,0,0,0.45)] [grid-area:avatar]">
       {url ? (
         <ZoomImage src={url} alt={name} className="size-full"><img src={url} alt={name} className="size-full object-cover" /></ZoomImage>
       ) : (

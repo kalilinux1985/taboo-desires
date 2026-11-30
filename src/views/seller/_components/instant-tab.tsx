@@ -28,9 +28,9 @@ function InstantCard({ listing }: { listing: Item }) {
   const media = mediaLabel(listing);
   const profileHref = listing.sellerUsername ? `/${listing.sellerUsername}` : `/seller/${listing.sellerId}`;
   return (
-    <div className="rounded-[5px] border border-[#59595b40] bg-[#202227] p-[10px] shadow-[0_6px_14px_rgba(0,0,0,0.35)]">
+    <div className="rounded-[5px] border border-[#59595b40] bg-[#202128] p-[10px] shadow-[0_6px_14px_rgba(0,0,0,0.35)]">
       <div className="relative flex min-w-0 flex-col overflow-hidden rounded-[5px] border border-[#59595b40] bg-[#141519] shadow-[0_4px_10px_rgba(0,0,0,0.3)]">
-        <div className="relative aspect-[1.57] bg-[#202227]">
+        <div className="relative aspect-[1.57] bg-[#202128]">
           <Link href={`/listing/${listing._id}`} className="absolute inset-0 block cursor-pointer overflow-hidden">
             {listing.imageUrl ? (
               <img src={listing.imageUrl} alt={listing.title} loading="lazy" className="size-full object-cover" />
@@ -44,7 +44,7 @@ function InstantCard({ listing }: { listing: Item }) {
           <Link
             href={profileHref}
             aria-label={`${listing.sellerName}'s profile`}
-            className="absolute bottom-[-4px] left-[16px] flex size-[66px] cursor-pointer items-center justify-center overflow-hidden rounded-[3px] bg-[#202227]"
+            className="absolute bottom-[-4px] left-[16px] flex size-[66px] cursor-pointer items-center justify-center overflow-hidden rounded-[3px] bg-[#202128]"
           >
             {listing.sellerAvatarUrl ? (
               <img src={listing.sellerAvatarUrl} alt="" className="size-full object-cover" />

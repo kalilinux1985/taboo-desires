@@ -34,7 +34,7 @@ function SmallAvatar({ name, url }: { name: string; url: string | null }) {
       name={name}
       url={url}
       className={cn(
-        "bg-[#202227] text-sm text-white/40",
+        "bg-[#202128] text-sm text-white/40",
         profile ? "size-[27px] rounded-[5px]" : "size-[31px] rounded-full",
       )}
     />

@@ -1,13 +1,13 @@
-// Seller profile design, in the site palette: #0c0f15 page; panels #202227;
+// Seller profile design, in the site palette: #0c0f15 page; panels #202128;
 // borders #59595B at 25%; violet #7c3aed; drop shadows black at 30%; inner
 // shadows black at 28%.
 
 const SHADOW = "shadow-[0_14px_34px_-8px_rgba(0,0,0,0.3)]";
 
 /** Lighter, outer card: a section of the page */
-export const PANEL = `rounded-[5px] border border-[#59595b40] bg-[#202227] ${SHADOW}`;
+export const PANEL = `rounded-[5px] border border-[#59595b40] bg-[#202128] ${SHADOW}`;
 /** Darker card inside a card (listing cards, posts, the header box) */
-export const INSET = `rounded-[5px] border border-[#59595b40] bg-[#202227] ${SHADOW}`;
+export const INSET = `rounded-[5px] border border-[#59595b40] bg-[#202128] ${SHADOW}`;
 /** Body text in the book serif */
 export const TEXT_FONT = "[font-family:var(--font-profile-text),ui-serif,Georgia,serif]";
 /** Old-style serif ("Latest Activity") */

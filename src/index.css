@@ -8,7 +8,7 @@
 /* Site palette. Every color comes from this list (plus status colors for
    errors, success, shipping and warnings):
      page background    #0C0F15 (one color — don't reintroduce #191A1F)
-     light cards         #202227
+     light cards         #202128
      dark cards          #141519
      violet / accent     #7C3AED (fills, accent text, focus, hovers)
      borders             #59595B at 25%
@@ -89,11 +89,11 @@
   --popover-foreground: #ffffff;
   --primary: #7c3aed;
   --primary-foreground: #ffffff;
-  --secondary: #202227;
+  --secondary: #202128;
   --secondary-foreground: #ffffff;
   --muted: #141519;
   --muted-foreground: #ffffff;
-  --accent: #202227;
+  --accent: #202128;
   --accent-foreground: #ffffff;
   --destructive: oklch(0.66 0.22 18);
   --border: #59595b40; /* #59595B at 25% */
@@ -108,7 +108,7 @@
   --sidebar-foreground: #ffffff;
   --sidebar-primary: #7c3aed;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #202227;
+  --sidebar-accent: #202128;
   --sidebar-accent-foreground: #ffffff;
   --sidebar-border: #59595b40;
   --sidebar-ring: #7c3aed;
@@ -235,10 +235,10 @@
   }
 
   /* Settings pages: the profile page's surfaces. Cards are the profile's outer
-     card (#202227), fields and pickers the comment box (#111317, inner shadow). */
+     card (#202128), fields and pickers the comment box (#111317, inner shadow). */
   .settings-design [data-slot="card-light"] {
     border-color: #59595b40 !important; /* #59595B at 25%, like every card */
-    background-color: #202227 !important;
+    background-color: #202128 !important;
     box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35) !important;
   }
   .settings-design textarea,

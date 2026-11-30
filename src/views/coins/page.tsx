@@ -47,7 +47,7 @@ export default function CoinsPage() {
         </header>
 
         {isAuthenticated && (
-          <Card data-slot="card" className="flex-row items-center justify-between gap-4 rounded-[5px] border-[#59595b40] bg-[#202227] p-6">
+          <Card data-slot="card" className="flex-row items-center justify-between gap-4 rounded-[5px] border-[#59595b40] bg-[#202128] p-6">
             <div>
               <p className="text-sm text-white/70">Your balance</p>
               <p className="mt-1 flex items-center gap-2 text-3xl font-bold tabular-nums">
@@ -68,7 +68,7 @@ export default function CoinsPage() {
               <Card
                 key={p.coins}
                 data-slot="card"
-                className="relative gap-3 rounded-[5px] border-[#59595b40] bg-[#202227] p-5"
+                className="relative gap-3 rounded-[5px] border-[#59595b40] bg-[#202128] p-5"
               >
                 <p className="flex items-center gap-2 text-2xl font-bold">
                   <CoinIcon className="size-6" /> {p.coins.toLocaleString("en-US")}
@@ -95,7 +95,7 @@ export default function CoinsPage() {
             ) : !data || data.history.length === 0 ? (
               <p className="text-sm text-white/70">No coin activity yet.</p>
             ) : (
-              <Card data-slot="card" className="gap-0 overflow-hidden rounded-[5px] border-[#59595b40] bg-[#202227] p-0">
+              <Card data-slot="card" className="gap-0 overflow-hidden rounded-[5px] border-[#59595b40] bg-[#202128] p-0">
                 {data.history.map((h) => (
                   <div key={h._id} className="flex items-center justify-between gap-4 border-b border-[#59595b40] px-4 py-3 last:border-0">
                     <div className="min-w-0">

@@ -27,7 +27,7 @@ function BlockedList() {
   return (
     <ul className="flex flex-col gap-2">
       {blocked.map((u) => (
-        <li key={u._id} className="flex items-center gap-3 rounded-[5px] bg-[#202227] p-3">
+        <li key={u._id} className="flex items-center gap-3 rounded-[5px] bg-[#202128] p-3">
           <Link href={`/seller/${u._id}`} className="flex min-w-0 flex-1 items-center gap-3">
             <ProfileAvatar name={u.name} url={u.avatarUrl} className="size-10 text-lg" />
             <span className="truncate font-medium text-white">{u.name}</span>

@@ -83,7 +83,7 @@ function OwnPhotoComments({ photo }: { photo: Photo }) {
     <div className="mt-1.5 flex flex-col gap-5">
       {isAuthenticated ? (
         <div className="flex items-center gap-1.5">
-          <ProfileAvatar name={me?.name ?? "?"} url={me?.avatarUrl ?? null} className="size-[31px] rounded-full bg-[#202227] text-sm text-white/40" />
+          <ProfileAvatar name={me?.name ?? "?"} url={me?.avatarUrl ?? null} className="size-[31px] rounded-full bg-[#202128] text-sm text-white/40" />
           <form onSubmit={submit} className="relative min-w-0 flex-1">
             <Input
               value={text}
@@ -123,7 +123,7 @@ function OwnPhotoComments({ photo }: { photo: Photo }) {
               return (
                 <li key={c._id} className="flex gap-1.5">
                   <Link href={profile} className="h-fit shrink-0 cursor-pointer">
-                    <ProfileAvatar name={c.author.name} url={c.author.avatarUrl} className="size-[31px] rounded-full bg-[#202227] text-sm text-white/40" />
+                    <ProfileAvatar name={c.author.name} url={c.author.avatarUrl} className="size-[31px] rounded-full bg-[#202128] text-sm text-white/40" />
                   </Link>
                   <div className={cn(COMMENT_BOX, "flex min-h-[84px] min-w-0 flex-1 flex-col gap-1 px-[15px] py-2.5")}>
                     <div className="flex items-start justify-between gap-3">
@@ -184,9 +184,9 @@ function PhotoCard({ photo, isMe, onRemove }: { photo: Photo; isMe: boolean; onR
 
   return (
     // Outer frame around an inner card, as in the design
-    <div className="rounded-[3px] border border-[#59595b40] bg-[#202227] p-[14px] shadow-[0_4px_12px_rgba(0,0,0,0.35)]">
+    <div className="rounded-[3px] border border-[#59595b40] bg-[#202128] p-[14px] shadow-[0_4px_12px_rgba(0,0,0,0.35)]">
       <div className="group relative flex min-w-0 flex-col overflow-hidden rounded-[3px] border border-[#59595b40] bg-[#141519]">
-        <div className="relative aspect-square overflow-hidden bg-[#202227]">
+        <div className="relative aspect-square overflow-hidden bg-[#202128]">
           <ZoomImage src={photo.url} className="size-full">
             <img src={photo.url} alt={photo.caption} loading="lazy" className="size-full object-cover" />
           </ZoomImage>

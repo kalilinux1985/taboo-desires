@@ -45,7 +45,7 @@ const STATUS: Record<ContractData["status"], { label: string; className: string 
   pending: { label: "Waiting for buyer", className: "bg-violet-600 text-white" },
   accepted: { label: "Accepted", className: "bg-green-600 text-white" },
   rejected: { label: "Rejected", className: "bg-red-600 text-white" },
-  cancelled: { label: "Withdrawn", className: "bg-[#202227] text-white" },
+  cancelled: { label: "Withdrawn", className: "bg-[#202128] text-white" },
 };
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
@@ -79,7 +79,7 @@ export function ContractTerms({ c }: { c: Omit<ContractData, "role" | "comments"
       </Row>
       {c.paymentMethod && <Row label="Paid by">{c.paymentMethod}</Row>}
       <div className="mt-2 overflow-hidden rounded-[5px] border border-[#59595b40]">
-        <div className="grid grid-cols-[2.5rem_1fr_auto] bg-[#202227] px-3 py-1.5 text-xs uppercase tracking-wide text-white/70">
+        <div className="grid grid-cols-[2.5rem_1fr_auto] bg-[#202128] px-3 py-1.5 text-xs uppercase tracking-wide text-white/70">
           <span>#</span>
           <span>Due date</span>
           <span>Amount</span>
@@ -144,7 +144,7 @@ export function ContractCardView({
         <div className="flex flex-col gap-2 border-t border-[#59595b40] px-4 py-3">
           <p className="text-xs uppercase tracking-wide text-white/70">Comments</p>
           {c.comments.map((m) => (
-            <div key={m._id} className="rounded-[5px] bg-[#202227] px-3 py-2">
+            <div key={m._id} className="rounded-[5px] bg-[#202128] px-3 py-2">
               <p className="text-xs">
                 <span className="font-bold text-violet-600">{m.mine ? "You" : m.authorName}</span>{" "}
                 <span className="text-white/60">{format(m._creationTime, "MMM d, h:mm a")}</span>
@@ -362,7 +362,7 @@ export function ContractFormFields({
       <div className="flex flex-col gap-1.5">
         <Label>Payment schedule</Label>
         <div className="overflow-hidden rounded-[5px] border border-[#59595b40]">
-          <div className="grid grid-cols-[2.5rem_1fr_8rem] bg-[#202227] px-3 py-1.5 text-xs uppercase tracking-wide text-white/70">
+          <div className="grid grid-cols-[2.5rem_1fr_8rem] bg-[#202128] px-3 py-1.5 text-xs uppercase tracking-wide text-white/70">
             <span>#</span>
             <span>Due date</span>
             <span>Amount</span>

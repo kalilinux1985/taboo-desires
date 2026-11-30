@@ -16,7 +16,7 @@ import { callbackUrl, resolveReturnTo } from "./return-to.ts";
 
 // The sign-in design: logo and wordmark over a framed card on the left, the
 // tiled portrait filling the right half. Sign-up uses the
-// same card. Page #0c0f15, frame #202227, card #141519, violet #7c3aed.
+// same card. Page #0c0f15, frame #202128, card #141519, violet #7c3aed.
 
 type Mode = "signin" | "signup";
 
@@ -47,7 +47,7 @@ function Shell({ children }: { children: React.ReactNode }) {
           <img src="/signin/logo.png" alt="" className="size-[122px]" />
           <span className="[font-family:var(--font-nurma),Arial,sans-serif] text-[40px] leading-none text-[#7c3aed] sm:text-[44px]">Taboo Desires</span>
         </Link>
-        <div className="mt-[18px] w-full max-w-[498px] rounded-[5px] border border-[#59595b40] bg-[#202227] p-[10px] shadow-[0_10px_22px_rgba(0,0,0,0.6)]">
+        <div className="mt-[18px] w-full max-w-[498px] rounded-[5px] border border-[#59595b40] bg-[#202128] p-[10px] shadow-[0_10px_22px_rgba(0,0,0,0.6)]">
           <div className="rounded-[5px] border border-[#59595b40] bg-[#141519] px-6 py-10 shadow-[0_6px_16px_rgba(0,0,0,0.55)] sm:px-[50px]">{children}</div>
         </div>
       </div>

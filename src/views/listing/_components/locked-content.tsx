@@ -223,7 +223,7 @@ export function UnlockBox({
   };
 
   return (
-    <div className={cn(SERIF, "flex flex-col gap-3 rounded-[5px] border border-[#7c3aed] bg-[#202227] px-[18px] pb-4 pt-3 shadow-[0_6px_14px_rgba(0,0,0,0.35)]")}>
+    <div className={cn(SERIF, "flex flex-col gap-3 rounded-[5px] border border-[#7c3aed] bg-[#202128] px-[18px] pb-4 pt-3 shadow-[0_6px_14px_rgba(0,0,0,0.35)]")}>
       <p className="text-center text-[32px] leading-none text-[#7c3aed]">
         ${dollars}.{cents}
         <span className="ml-0.5 text-[20px]">USD</span>
@@ -281,12 +281,12 @@ export function UnlockBox({
   );
 }
 
-const TILE = "flex aspect-square items-center justify-center overflow-hidden rounded-[5px] bg-[#202227]";
+const TILE = "flex aspect-square items-center justify-center overflow-hidden rounded-[5px] bg-[#202128]";
 
 /** Instant Content: shown to a buyer while their 24 hours are running. */
 export function AccessNotice({ expiresAt }: { expiresAt: number | null }) {
   return (
-    <p className={cn(SERIF, "flex items-center justify-center gap-2 rounded-[5px] border border-[#7c3aed] bg-[#202227] px-4 py-3 text-[15px] text-white shadow-[0_6px_14px_rgba(0,0,0,0.35)]")}>
+    <p className={cn(SERIF, "flex items-center justify-center gap-2 rounded-[5px] border border-[#7c3aed] bg-[#202128] px-4 py-3 text-[15px] text-white shadow-[0_6px_14px_rgba(0,0,0,0.35)]")}>
       <Unlock className="size-5 text-[#7c3aed]" />
       {expiresAt ? `Unlocked. Your access ends in ${formatDistanceToNow(expiresAt)}.` : "Unlocked."}
     </p>

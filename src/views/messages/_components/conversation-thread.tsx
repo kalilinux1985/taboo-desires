@@ -133,7 +133,7 @@ function TypingBubble({ other }: { other: { name: string; avatarUrl: string | nu
   return (
     <div className="flex max-w-[80%] items-start gap-2 self-start" aria-live="polite">
       <ProfileAvatar name={other.name} url={other.avatarUrl} className="mt-0.5 size-9 rounded-[5px] text-sm" />
-      <div className="flex items-center gap-1 rounded-[5px] bg-[#202227] px-4 py-3" aria-label={`${other.name} is typing`}>
+      <div className="flex items-center gap-1 rounded-[5px] bg-[#202128] px-4 py-3" aria-label={`${other.name} is typing`}>
         {[0, 1, 2].map((i) => (
           <span
             key={i}
@@ -199,7 +199,7 @@ function MessageList({
             <div
               className={cn(
                 "whitespace-pre-wrap break-words rounded-[5px] border px-4 py-2 text-base",
-                mine ? "border-[#59595b40] bg-[#0C0F15] text-foreground" : "border-transparent bg-[#202227] text-foreground/90",
+                mine ? "border-[#59595b40] bg-[#0C0F15] text-foreground" : "border-transparent bg-[#202128] text-foreground/90",
               )}
             >
               {m.body}

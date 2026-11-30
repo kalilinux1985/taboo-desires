@@ -27,7 +27,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs.t
 const SERIF = "[font-family:var(--font-profile-buyer),Cambria,Georgia,serif]";
 const SANS = "font-sans";
 const PAGE = "bg-[#191a1f]";
-const CARD = "rounded-[5px] border border-[#59595b40] bg-[#202227] py-0 shadow-[0_4px_14px_rgba(0,0,0,0.3)]";
+const CARD = "rounded-[5px] border border-[#59595b40] bg-[#202128] py-0 shadow-[0_4px_14px_rgba(0,0,0,0.3)]";
 
 type Step = { icon: LucideIcon; title: string; text: string };
 
@@ -112,12 +112,12 @@ export default function Landing() {
                 key={s._id}
                 href={`/${s.username}`}
                 aria-label="View top seller's profile"
-                className="block aspect-square cursor-pointer overflow-hidden rounded-[5px] bg-[#202227] transition-opacity hover:opacity-85"
+                className="block aspect-square cursor-pointer overflow-hidden rounded-[5px] bg-[#202128] transition-opacity hover:opacity-85"
               >
                 <img src={s.avatarUrl!} alt="" loading="lazy" className="size-full object-cover" />
               </Link>
             ) : (
-              <div key={`empty-${i}`} aria-hidden className="flex aspect-square items-end justify-center overflow-hidden rounded-[5px] bg-[#202227]">
+              <div key={`empty-${i}`} aria-hidden className="flex aspect-square items-end justify-center overflow-hidden rounded-[5px] bg-[#202128]">
                 <UserRound className="size-[88%] translate-y-[8%] text-[#141519]" strokeWidth={1.1} fill="currentColor" />
               </div>
             );
@@ -139,7 +139,7 @@ export default function Landing() {
                 value={v}
                 className={cn(
                   SANS,
-                  "h-[54px] cursor-pointer rounded-[5px] border-0 bg-[#202227] text-[16px] font-bold text-white shadow-none",
+                  "h-[54px] cursor-pointer rounded-[5px] border-0 bg-[#202128] text-[16px] font-bold text-white shadow-none",
                   "data-[state=active]:bg-[#7c3aed] data-[state=active]:text-white",
                 )}
               >

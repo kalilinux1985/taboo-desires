@@ -211,7 +211,7 @@ export default function CreateListingButton({ className }: { className?: string 
         </Button>
       </DialogTrigger>
       <DialogContent
-        className={cn(profileFontVars, TEXT_FONT, "max-h-[90vh] overflow-y-auto border-[#59595b40] bg-[#202227] sm:max-w-lg")}
+        className={cn(profileFontVars, TEXT_FONT, "max-h-[90vh] overflow-y-auto border-[#59595b40] bg-[#202128] sm:max-w-lg")}
       >
         <DialogHeader>
           <DialogTitle className={cn(HEADING_FONT, "w-fit border-b-2 border-violet-bright pb-0.5 text-2xl font-normal")}>

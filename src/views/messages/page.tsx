@@ -95,7 +95,7 @@ function Inbox() {
       <div className="flex min-h-0 flex-1 overflow-hidden border-x md:rounded-[5px] md:border">
         <aside
           className={cn(
-            "flex w-full shrink-0 flex-col border-r bg-[#202227] md:w-96",
+            "flex w-full shrink-0 flex-col border-r bg-[#202128] md:w-96",
             conversationId && "hidden md:flex",
           )}
         >

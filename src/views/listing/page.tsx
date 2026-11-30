@@ -83,7 +83,7 @@ function Gallery({
   const current = images[active] ?? images[0];
   return (
     <div className="flex flex-col gap-3">
-      <div className="relative aspect-[8/5] overflow-hidden rounded-[5px] bg-[#202227] shadow-[0_6px_14px_rgba(0,0,0,0.35)]">
+      <div className="relative aspect-[8/5] overflow-hidden rounded-[5px] bg-[#202128] shadow-[0_6px_14px_rgba(0,0,0,0.35)]">
         {/* Click to see the whole picture in a popup */}
         {current && (
           <ZoomImage src={current.url} alt={title} className="size-full">
@@ -208,7 +208,7 @@ function SellerCard({ seller }: { seller: Seller }) {
       <ProfileAvatar
         name={seller.name}
         url={seller.avatarUrl}
-        className="size-[90px] shrink-0 rounded-[5px] bg-[#202227] text-3xl text-white/40"
+        className="size-[90px] shrink-0 rounded-[5px] bg-[#202128] text-3xl text-white/40"
       />
       <div className="flex min-w-0 flex-1 flex-col">
         <span className={cn(SANS, "flex items-center gap-1 text-[13px] text-[#7c3aed]")}>

@@ -26,7 +26,7 @@ import LikerAvatars from "./liker-avatars.tsx";
 export function PostImages({ images }: { images: string[] }) {
   if (images.length === 1) {
     return (
-      <div className="w-full max-w-[210px] overflow-hidden rounded-[5px] bg-[#202227]">
+      <div className="w-full max-w-[210px] overflow-hidden rounded-[5px] bg-[#202128]">
         <ZoomImage src={images[0]} className="w-full"><img src={images[0]} alt="" loading="lazy" className="max-h-[22rem] w-full object-cover" /></ZoomImage>
       </div>
     );
@@ -34,7 +34,7 @@ export function PostImages({ images }: { images: string[] }) {
   return (
     <div className="grid max-w-[426px] grid-cols-2 gap-1.5">
       {images.map((url) => (
-        <div key={url} className="aspect-square overflow-hidden rounded-[5px] bg-[#202227]">
+        <div key={url} className="aspect-square overflow-hidden rounded-[5px] bg-[#202128]">
           <ZoomImage src={url} className="size-full"><img src={url} alt="" loading="lazy" className="size-full object-cover" /></ZoomImage>
         </div>
       ))}
@@ -46,7 +46,7 @@ export function ListingPreview({ listing }: { listing: NonNullable<FeedItem["lis
   return (
     <Link
       href={`/listing/${listing._id}`}
-      className="group relative block w-full max-w-[210px] cursor-pointer overflow-hidden rounded-[5px] bg-[#202227]"
+      className="group relative block w-full max-w-[210px] cursor-pointer overflow-hidden rounded-[5px] bg-[#202128]"
     >
       {listing.imageUrl && (
         <img
@@ -100,12 +100,12 @@ export default function PostCard({ item, online }: { item: FeedItem; online: boo
   const text = item.body || (item.kind !== "status" ? `${verb.lead} ${verb.link}${item.listing ? `: ${item.listing.title}` : ""}` : "");
 
   return (
-    <article className="flex gap-3 rounded-[5px] border border-[#59595b40] bg-[#202227] p-4 shadow-[0_14px_34px_-8px_rgba(0,0,0,0.3)] sm:gap-4">
+    <article className="flex gap-3 rounded-[5px] border border-[#59595b40] bg-[#202128] p-4 shadow-[0_14px_34px_-8px_rgba(0,0,0,0.3)] sm:gap-4">
       <Link href={profile} className="relative h-fit shrink-0 cursor-pointer rounded-[4px] outline-none ring-0 focus:outline-none focus-visible:outline-none focus-visible:ring-0">
         <ProfileAvatar
           name={item.author.name}
           url={item.author.avatarUrl}
-          className="size-12 rounded-[4px] border-0 bg-[#202227] text-xl text-white/40 sm:size-14 sm:text-2xl"
+          className="size-12 rounded-[4px] border-0 bg-[#202128] text-xl text-white/40 sm:size-14 sm:text-2xl"
         />
         {online && (
           <span

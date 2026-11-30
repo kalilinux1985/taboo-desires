@@ -114,7 +114,7 @@ function CtaPanel({
     <div
       className={cn(
         "relative flex min-w-0 flex-col gap-5 overflow-hidden px-6 py-8 sm:px-10 sm:py-10",
-        tone === "sell" ? "bg-primary" : "border bg-[#202227]",
+        tone === "sell" ? "bg-primary" : "border bg-[#202128]",
       )}
     >
       {tone === "buy" && (
@@ -124,7 +124,7 @@ function CtaPanel({
         />
       )}
       <div className="relative flex items-start gap-4">
-        <span className="flex size-13 shrink-0 items-center justify-center rounded-[5px] bg-[#202227] text-white">
+        <span className="flex size-13 shrink-0 items-center justify-center rounded-[5px] bg-[#202128] text-white">
           <Icon className="size-6" />
         </span>
         <div>

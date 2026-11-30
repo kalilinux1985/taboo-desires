@@ -33,7 +33,7 @@ export function ShopHeader({
 }) {
   return (
     <div className="flex items-center gap-[23px]">
-      <div className="flex size-[115px] shrink-0 items-center justify-center overflow-hidden rounded-[5px] bg-[#202227]">
+      <div className="flex size-[115px] shrink-0 items-center justify-center overflow-hidden rounded-[5px] bg-[#202128]">
         {avatarUrl ? (
           <img src={avatarUrl} alt={name} className="size-full object-cover" />
         ) : (
@@ -63,7 +63,7 @@ function ShopCard({ listing }: { listing: ListingCardData }) {
   return (
     <div className={cn(CARD, "relative flex min-w-0 flex-col overflow-hidden bg-[#141519]")}>
       <Link href={`/listing/${listing._id}`} className="group flex flex-1 cursor-pointer flex-col">
-        <div className="relative aspect-[1.68] overflow-hidden bg-[#202227]">
+        <div className="relative aspect-[1.68] overflow-hidden bg-[#202128]">
           {listing.imageUrl ? (
             <img src={listing.imageUrl} alt={listing.title} loading="lazy" className="size-full object-cover" />
           ) : (
@@ -71,7 +71,7 @@ function ShopCard({ listing }: { listing: ListingCardData }) {
               <ImageIcon className="size-[55%] text-white/40" strokeWidth={1.1} />
             </div>
           )}
-          <span className="absolute -bottom-[11px] left-[20px] flex size-[44px] items-center justify-center overflow-hidden rounded-[5px] bg-[#202227]">
+          <span className="absolute -bottom-[11px] left-[20px] flex size-[44px] items-center justify-center overflow-hidden rounded-[5px] bg-[#202128]">
             {listing.sellerAvatarUrl ? (
               <img src={listing.sellerAvatarUrl} alt="" className="size-full object-cover" />
             ) : (

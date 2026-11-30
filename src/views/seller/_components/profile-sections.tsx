@@ -36,12 +36,12 @@ export function ProfileShopCard({ listing, dark = false }: { listing: ListingCar
   return (
     <Link href={`/listing/${listing._id}`} className={cn(dark ? INNER : CARD, SANS, "group flex min-w-0 cursor-pointer flex-col")}>
       <div className="relative aspect-[3/2]">
-        <div className="absolute inset-0 overflow-hidden bg-[#202227]">
+        <div className="absolute inset-0 overflow-hidden bg-[#202128]">
           {listing.imageUrl && (
             <img src={listing.imageUrl} alt={listing.title} loading="lazy" className="size-full object-cover" />
           )}
         </div>
-        <span className="absolute -bottom-[10px] left-[20px] z-10 flex size-[54px] items-center justify-center overflow-hidden rounded-[5px] bg-[#202227]">
+        <span className="absolute -bottom-[10px] left-[20px] z-10 flex size-[54px] items-center justify-center overflow-hidden rounded-[5px] bg-[#202128]">
           {listing.sellerAvatarUrl ? (
             <img src={listing.sellerAvatarUrl} alt="" className="size-full object-cover" />
           ) : (

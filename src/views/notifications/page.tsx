@@ -67,7 +67,7 @@ function NotificationList() {
             <Link
               href={href}
               className={cn(
-                "flex items-start gap-3 px-4 py-3 transition-colors hover:bg-[#202227]",
+                "flex items-start gap-3 px-4 py-3 transition-colors hover:bg-[#202128]",
                 n.unread && "bg-primary/15",
               )}
             >

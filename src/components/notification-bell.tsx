@@ -92,7 +92,7 @@ function DropdownList({ onPick }: { onPick: () => void }) {
         const who = n.actor ?? "Someone";
         const rest = text.startsWith(who) ? text.slice(who.length) : ` ${text}`;
         const isRequest = n.kind === "follow" && n.title === "pending" && n.actorId;
-        const rowClass = cn("flex items-start gap-3 rounded-[5px] p-3 transition-colors", n.unread && "bg-[#202227]");
+        const rowClass = cn("flex items-start gap-3 rounded-[5px] p-3 transition-colors", n.unread && "bg-[#202128]");
         const body = (
           <>
             <ProfileAvatar name={who} url={n.actorAvatarUrl} className="size-12 rounded-[5px] text-xl" />
@@ -109,7 +109,7 @@ function DropdownList({ onPick }: { onPick: () => void }) {
             {isRequest ? (
               <div className={rowClass}>{body}</div>
             ) : (
-              <Link href={href} onClick={onPick} className={cn(rowClass, "hover:bg-[#202227]")}>
+              <Link href={href} onClick={onPick} className={cn(rowClass, "hover:bg-[#202128]")}>
                 {body}
               </Link>
             )}
