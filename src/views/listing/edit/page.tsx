@@ -59,7 +59,7 @@ function EditForm({ listingId }: { listingId: Id<"listings"> }) {
       instant={!!listing.locked}
       priceLocked={listing.auctionHasBids}
       defaultPhotos={listing.images}
-      defaultLocked={listing.locked?.media ?? undefined}
+      defaultLocked={listing.locked?.media?.flatMap((m) => (m.url ? [{ ...m, url: m.url }] : []))}
       // Older listings had one blurred preview per file; they need a fresh cover
       defaultCover={listing.locked && listing.images.length === 1 ? listing.images[0] : null}
       defaultValues={{

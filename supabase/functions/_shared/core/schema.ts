@@ -35,6 +35,8 @@ export type Id<T extends string> = string & { __tableName: T };
 type SystemFields<T extends string> = { _id: Id<T>; _creationTime: number };
 
 export type LockedMedia = { storageId: Id<"_storage">; kind: MediaKind; /** Video length in seconds */ durationSec?: number };
+/** A stamped photo copy (`copy`, a storage id) or a copy that couldn't be made (`failed`) */
+export type WatermarkCopy = { copy?: string; failed?: boolean };
 
 type Fields = {
   users: {
@@ -173,6 +175,10 @@ type Fields = {
     requestedAt: string;
     /** When the seller granted access; it lasts UNLOCK_HOURS from then */
     grantedAt?: string;
+    /** Photos are stamped with the buyer's username for this unlock (the seller's setting at grant time) */
+    watermarked?: boolean;
+    /** Stamped copy of each locked photo, keyed by its original storage id (see functions/watermark-media) */
+    watermarkCopies?: Record<string, WatermarkCopy>;
   };
   customRequests: {
     buyerId: Id<"users">;
@@ -513,6 +519,8 @@ export const TABLES: { [T in DbTable]: TableDef<T> } = {
       status: c("status"),
       requestedAt: c("requested_at", "ts"),
       grantedAt: c("granted_at", "ts"),
+      watermarked: c("watermarked"),
+      watermarkCopies: c("watermark_copies", "json"),
     },
   },
   customRequests: {
