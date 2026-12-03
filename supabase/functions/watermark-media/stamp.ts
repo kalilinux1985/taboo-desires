@@ -1,6 +1,5 @@
 // The watermark drawing itself, kept apart from the server so it can be tested alone.
 import { decode, Image } from "npm:imagescript@4.2.1";
-import { FONT_BASE64 } from "./font.ts";
 
 /**
  * Largest photo (in pixels) that gets stamped. A 12 MP photo peaks at about 210 MB while it is
@@ -8,7 +7,20 @@ import { FONT_BASE64 } from "./font.ts";
  * stamped; the buyer sees a notice instead.
  */
 export const MAX_PIXELS = 16_000_000;
-const FONT = Uint8Array.from(atob(FONT_BASE64), (c) => c.charCodeAt(0));
+/** Plus Jakarta Sans 700, Latin subset (WOFF), from the same npm package, under the OFL 1.1 license */
+const FONT_URL =
+  "https://cdn.jsdelivr.net/npm/@fontsource/plus-jakarta-sans@5.3.0/files/plus-jakarta-sans-latin-700-normal.woff";
+let font: Uint8Array | null = null;
+
+/** Downloads the font once per function instance */
+async function loadFont(): Promise<Uint8Array> {
+  if (!font) {
+    const res = await fetch(FONT_URL);
+    if (!res.ok) throw new Error(`font download failed: ${res.status}`);
+    font = new Uint8Array(await res.arrayBuffer());
+  }
+  return font;
+}
 
 /** Writes the watermark over a photo: the username in white, in the bottom-left corner, at about half strength. */
 export async function stamp(original: Uint8Array, username: string): Promise<Uint8Array> {
@@ -20,7 +32,7 @@ export async function stamp(original: Uint8Array, username: string): Promise<Uin
   // Text size scales with the photo so the mark reads the same on small and large images
   const size = Math.max(18, Math.round(Math.min(w, h) / 22));
   const label = await Image.renderText(`@${username}`, {
-    font: FONT,
+    font: await loadFont(),
     size,
     color: 0xffffff80,
     strokeWidth: Math.max(1, Math.round(size / 14)),
