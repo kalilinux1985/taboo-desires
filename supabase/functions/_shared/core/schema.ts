@@ -175,7 +175,7 @@ type Fields = {
     requestedAt: string;
     /** When the seller granted access; it lasts UNLOCK_HOURS from then */
     grantedAt?: string;
-    /** Photos are stamped with the buyer's username for this unlock (the seller's setting at grant time) */
+    /** Photos are stamped with the seller's username for this unlock (the seller's setting at grant time) */
     watermarked?: boolean;
     /** Stamped copy of each locked photo, keyed by its original storage id (see functions/watermark-media) */
     watermarkCopies?: Record<string, WatermarkCopy>;

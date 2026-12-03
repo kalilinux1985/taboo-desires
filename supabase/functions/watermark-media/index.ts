@@ -1,8 +1,8 @@
-// Stamps the buyer's username, small and faint in the bottom-left corner, onto the photos of an
+// Stamps the seller's username, small and faint in the bottom-left corner, onto the photos of an
 // Instant Content unlock. Only sellers who turned on "Watermark photos I sell"
 // get stamped copies: the unlock is flagged at grant time (unlocks.watermarked)
 // and each photo's copy is recorded in unlocks.watermark_copies. The buyer only
-// ever sees the copy, so a leaked photo can be traced back to the buyer.
+// ever sees the copy, which carries the seller's name as the mark.
 //
 // Called three ways, all safe to repeat:
 //   - by the buyer's browser right after an unlock: { "listingId": "..." }
@@ -71,10 +71,10 @@ async function stampOne(c: Candidate, storageId: string): Promise<boolean> {
 
 async function run(listingId: string | null) {
   const rows = (await db`
-    select u.id, coalesce(b.username, 'member') as username, l.paywall -> 'media' as media, u.watermark_copies as copies
+    select u.id, coalesce(s.username, 'member') as username, l.paywall -> 'media' as media, u.watermark_copies as copies
       from public.unlocks u
       join public.listings l on l.id = u.listing_id
-      join public.users b on b.id = u.buyer_id
+      join public.users s on s.id = l.seller_id
      where u.watermarked and u.status = 'granted'
        and u.granted_at > now() - interval '24 hours'
        and l.paywall is not null
