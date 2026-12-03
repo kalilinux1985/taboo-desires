@@ -300,7 +300,9 @@ var TABLES = {
       sellerId: c("seller_id", "uuid"),
       status: c("status"),
       requestedAt: c("requested_at", "ts"),
-      grantedAt: c("granted_at", "ts")
+      grantedAt: c("granted_at", "ts"),
+      watermarked: c("watermarked"),
+      watermarkCopies: c("watermark_copies", "json")
     }
   },
   customRequests: {
@@ -2061,6 +2063,15 @@ var SETTING_FIELDS = [
     perDevice: true
   },
   {
+    key: "watermarkPhotos",
+    label: "Watermark Photos I Sell",
+    choices: YES_NO,
+    defaultValue: "no",
+    hint: "Stamp the buyer's username faintly across the photos in your Instant Content when they unlock. A copy that leaks can then be traced to who bought it. Videos are not watermarked.",
+    /** Shown in its own Instant Content section of the settings form */
+    section: "content"
+  },
+  {
     key: "messagesFrom",
     label: "Receive Messages From All Buyers",
     choices: [
@@ -3509,6 +3520,13 @@ function unlockExpiry(unlock) {
   if (unlock?.status !== "granted" || !unlock.grantedAt) return null;
   return new Date(unlock.grantedAt).getTime() + UNLOCK_HOURS * 36e5;
 }
+function grantWatermark(seller, previous) {
+  const watermarked = seller?.settings?.watermarkPhotos === "yes";
+  const kept = Object.fromEntries(
+    Object.entries(previous?.watermarkCopies ?? {}).filter(([, c2]) => c2.copy)
+  );
+  return { watermarked, watermarkCopies: watermarked ? kept : {} };
+}
 async function canViewLocked(ctx, listing, user) {
   if (!listing.paywall || !user) return false;
   if (listing.sellerId === user._id) return true;
@@ -3633,11 +3651,12 @@ var payUnlock = mutation({
       throw new AppError({ code: "CONFLICT", message: "You already have access" });
     const amount = coinsFor(listing.priceCents);
     await payCoins(ctx, me._id, listing.sellerId, amount, { buyer: "unlock", seller: "unlock_sale" }, { listingId, actorId: me._id });
-    if (existing) await ctx.db.patch("unlocks", existing._id, { status: "granted", requestedAt: now, grantedAt: now });
-    else
-      await ctx.db.insert("unlocks", { listingId, buyerId: me._id, sellerId: listing.sellerId, status: "granted", requestedAt: now, grantedAt: now });
-    await bumpStats(ctx, listing.sellerId, { salesCount: 1 });
     const seller = await ctx.db.get("users", listing.sellerId);
+    const watermark = grantWatermark(seller, existing);
+    if (existing) await ctx.db.patch("unlocks", existing._id, { status: "granted", requestedAt: now, grantedAt: now, ...watermark });
+    else
+      await ctx.db.insert("unlocks", { listingId, buyerId: me._id, sellerId: listing.sellerId, status: "granted", requestedAt: now, grantedAt: now, ...watermark });
+    await bumpStats(ctx, listing.sellerId, { salesCount: 1 });
     if (seller)
       await queueEmail(ctx, {
         to: seller,
@@ -4478,16 +4497,26 @@ async function lockedView(ctx, listing, media, me) {
     canViewLocked(ctx, listing, me),
     me && me._id !== listing.sellerId ? getUnlock(ctx, listing._id, me._id) : null
   ]);
-  const urls = canView ? await Promise.all(media.map((m) => ctx.storage.getUrl(m.storageId))) : [];
+  const stamped = canView && unlock?.watermarked && me?._id !== listing.sellerId;
+  const urls = canView ? await Promise.all(
+    media.map((m) => {
+      if (!stamped || m.kind !== "image") return ctx.storage.getUrl(m.storageId);
+      const copy = unlock?.watermarkCopies?.[m.storageId]?.copy;
+      return copy ? ctx.storage.getUrl(copy) : null;
+    })
+  ) : [];
   return {
     photoCount: media.filter((m) => m.kind === "image").length,
     videoCount: media.filter((m) => m.kind === "video").length,
     // "expired" once the 24 hours are up, so the buyer can request again
     unlockStatus: unlock?.status === "granted" && !canView ? "expired" : unlock?.status ?? null,
     unlockExpiresAt: canView && unlock ? unlockExpiry(unlock) : null,
-    media: canView ? media.flatMap((m, i) => {
-      const url = urls[i];
-      return url ? [{ storageId: m.storageId, kind: m.kind, url, durationSec: m.durationSec }] : [];
+    media: canView ? media.map((m, i) => {
+      const url = urls[i] ?? null;
+      let status = "ready";
+      if (stamped && m.kind === "image" && !url)
+        status = unlock?.watermarkCopies?.[m.storageId]?.failed ? "failed" : "preparing";
+      return { storageId: m.storageId, kind: m.kind, url, status, durationSec: m.durationSec };
     }) : null
   };
 }
@@ -6738,9 +6767,10 @@ var respond4 = mutation({
     if (unlock.sellerId !== user._id)
       throw new AppError({ code: "FORBIDDEN", message: "Not your listing" });
     if (unlock.status !== "pending") return null;
+    const seller = grant2 ? await ctx.db.get("users", user._id) : null;
     await ctx.db.patch("unlocks", unlockId, {
       status: grant2 ? "granted" : "declined",
-      ...grant2 ? { grantedAt: new Date(ctx.now()).toISOString() } : {}
+      ...grant2 ? { grantedAt: new Date(ctx.now()).toISOString(), ...grantWatermark(seller, unlock) } : {}
     });
     if (grant2) await bumpStats(ctx, unlock.sellerId, { salesCount: 1 });
     return null;
@@ -7222,6 +7252,7 @@ var settingsValidator = v.object({
   emailNotifications: opt,
   marketingEmails: opt,
   webPush: opt,
+  watermarkPhotos: opt,
   messagesFrom: opt,
   socialFeature: opt,
   promoteProfile: opt,
