@@ -10,7 +10,7 @@ import { FONT_BASE64 } from "./font.ts";
 export const MAX_PIXELS = 16_000_000;
 const FONT = Uint8Array.from(atob(FONT_BASE64), (c) => c.charCodeAt(0));
 
-/** Writes the watermark over a photo: the username in white, tiled diagonally at about half strength. */
+/** Writes the watermark over a photo: the username in white, in the bottom-left corner, at about half strength. */
 export async function stamp(original: Uint8Array, username: string): Promise<Uint8Array> {
   const img = await decode(original);
   if (!(img instanceof Image)) throw new Error("animated photo");
@@ -26,14 +26,8 @@ export async function stamp(original: Uint8Array, username: string): Promise<Uin
     strokeWidth: Math.max(1, Math.round(size / 14)),
     strokeColor: 0x00000066,
   });
-  const tile = label.rotate(-30);
-  const stepX = Math.round(tile.width * 1.3);
-  const stepY = Math.round(tile.height * 2.6);
-  for (let row = 0, y = -tile.height; y < h; row++, y += stepY) {
-    const offset = row % 2 ? stepX / 2 : 0;
-    for (let x = -tile.width + offset; x < w; x += stepX) {
-      img.composite(tile, { x: Math.round(x), y: Math.round(y) });
-    }
-  }
+  // One stamp in the bottom-left corner, horizontal, with a margin of about 2% of the shorter side
+  const margin = Math.max(12, Math.round(Math.min(w, h) * 0.02));
+  img.composite(label, { x: margin, y: h - label.height - margin });
   return await img.encodeJPEG({ quality: 88 });
 }
