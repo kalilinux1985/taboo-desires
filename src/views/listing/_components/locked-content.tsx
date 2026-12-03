@@ -271,7 +271,7 @@ export function UnlockBox({
           <AlertDialogHeader>
             <AlertDialogTitle>Unlock for {formatCoins(cost)}?</AlertDialogTitle>
             <AlertDialogDescription>
-              It unlocks right away for 24 hours. You'll have {formatCoins(balance - cost)} left. Photos may carry a watermark with your username.
+              It unlocks right away for 24 hours. You'll have {formatCoins(balance - cost)} left. Photos may carry the seller's username as a watermark.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
