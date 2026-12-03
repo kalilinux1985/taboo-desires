@@ -401,6 +401,7 @@ var TABLES = {
       conversationId: c("conversation_id", "uuid"),
       senderId: c("sender_id", "uuid"),
       body: c("body"),
+      tipCoins: c("tip_coins", "int"),
       contractId: c("contract_id", "uuid")
     }
   },
@@ -2082,6 +2083,20 @@ var SETTING_FIELDS = [
     hint: "Choose No to stop new conversations. Buyers you're already talking to can still message you."
   },
   {
+    key: "dmTipCoins",
+    label: "Coin Tip to Start a Conversation",
+    choices: [
+      { value: "0", label: "No - Anyone can message me for free" },
+      { value: "5", label: "5 coins" },
+      { value: "10", label: "10 coins" },
+      { value: "25", label: "25 coins" },
+      { value: "50", label: "50 coins" },
+      { value: "100", label: "100 coins" }
+    ],
+    defaultValue: "0",
+    hint: "Buyers who start a new conversation with you pay this many coins, which you keep. Conversations you're already in cost nothing. Use it to filter out time-wasters."
+  },
+  {
     key: "promoteProfile",
     label: "Promote My Profile on the Site",
     choices: [
@@ -2114,6 +2129,7 @@ function invalidSetting(settings) {
   }
   return null;
 }
+var dmTipCoins = (settings) => Number(settings?.dmTipCoins ?? 0) || 0;
 var acceptsNewMessages = (settings) => (settings?.messagesFrom ?? "all") !== "existing";
 
 // supabase/functions/_shared/lib/email.ts
@@ -2173,8 +2189,10 @@ __export(messages_exports, {
   markRead: () => markRead,
   requireParticipant: () => requireParticipant,
   send: () => send,
+  sendTip: () => sendTip,
   start: () => start,
   startWithSeller: () => startWithSeller,
+  tipRequirement: () => tipRequirement,
   unreadCount: () => unreadCount
 });
 
@@ -2241,9 +2259,41 @@ async function requireCapability(ctx, action2) {
   return user;
 }
 
+// supabase/functions/_shared/lib/coins.ts
+async function moveCoins(ctx, userId, delta, kind, link = {}) {
+  if (!Number.isInteger(delta) || delta === 0) throw new AppError({ code: "BAD_REQUEST", message: "Invalid coin amount" });
+  const rows = await ctx.db.rows(sql`
+    update public.users set coin_balance = coin_balance + ${delta}::int
+     where id = ${userId}::uuid and coin_balance + ${delta}::int >= 0
+     returning coin_balance`);
+  if (rows.length === 0)
+    throw new AppError({ code: "BAD_REQUEST", message: delta < 0 ? "Not enough Taboo Coins" : "Account not found" });
+  const balanceAfter = Number(rows[0].coin_balance);
+  await ctx.db.insert("coinLedger", {
+    userId,
+    delta,
+    balanceAfter,
+    kind,
+    ...link.listingId ? { listingId: link.listingId } : {},
+    ...link.orderId ? { orderId: link.orderId } : {},
+    ...link.actorId ? { actorId: link.actorId } : {},
+    ...link.note ? { note: link.note.slice(0, 200) } : {}
+  });
+  return balanceAfter;
+}
+async function sendCoinTip(ctx, buyerId, sellerId, amount) {
+  await moveCoins(ctx, buyerId, -amount, "tip", { actorId: sellerId });
+  await moveCoins(ctx, sellerId, amount, "tip_received", { actorId: buyerId });
+}
+async function payCoins(ctx, buyerId, sellerId, amount, kinds, link) {
+  await moveCoins(ctx, buyerId, -amount, kinds.buyer, link);
+  await moveCoins(ctx, sellerId, amount, kinds.seller, link);
+}
+
 // supabase/functions/_shared/modules/messages.ts
 var MAX_BODY = 2e3;
 var INBOX_LIMIT = 50;
+var MAX_TIP = 1e3;
 function cleanBody2(body) {
   const trimmed = body.trim();
   if (!trimmed)
@@ -2264,13 +2314,14 @@ async function requireParticipant(ctx, conversationId) {
     throw new AppError({ code: "FORBIDDEN", message: "Not your conversation" });
   return { user, convo, isBuyer: convo.buyerId === user._id };
 }
-async function appendMessage(ctx, convo, senderId, body, contractId) {
+async function appendMessage(ctx, convo, senderId, body, contractId, tipCoins) {
   await assertNotBlocked(ctx, convo.buyerId, convo.sellerId);
   await ctx.db.insert("messages", {
     conversationId: convo._id,
     senderId,
     body,
-    ...contractId ? { contractId } : {}
+    ...contractId ? { contractId } : {},
+    ...tipCoins ? { tipCoins } : {}
   });
   const senderIsBuyer = senderId === convo.buyerId;
   await ctx.db.patch("conversations", convo._id, {
@@ -2326,6 +2377,18 @@ async function summarize2(ctx, convo, me) {
     } : null
   };
 }
+async function collectStartTip(ctx, sellerId, buyerId, confirmed) {
+  const seller = await ctx.db.get("users", sellerId);
+  const owed = dmTipCoins(seller?.settings);
+  if (owed === 0) return 0;
+  if (confirmed !== owed)
+    throw new AppError({
+      code: "BAD_REQUEST",
+      message: `This seller asks for a ${owed}-coin tip to start a conversation`
+    });
+  await sendCoinTip(ctx, buyerId, sellerId, owed);
+  return owed;
+}
 async function assertSellerAcceptsBuyer(ctx, sellerId, buyerId) {
   const seller = await ctx.db.get("users", sellerId);
   if (acceptsNewMessages(seller?.settings)) return;
@@ -2340,8 +2403,8 @@ async function assertSellerAcceptsBuyer(ctx, sellerId, buyerId) {
     });
 }
 var start = mutation({
-  args: { listingId: v.id("listings"), body: v.string() },
-  handler: async (ctx, { listingId, body }) => {
+  args: { listingId: v.id("listings"), body: v.string(), tip: v.optional(v.number()) },
+  handler: async (ctx, { listingId, body, tip }) => {
     await requireCapability(ctx, "message");
     const user = await requireCapability(ctx, "buy");
     const text = cleanBody2(body);
@@ -2358,6 +2421,7 @@ var start = mutation({
       sql`where listing_id = ${listingId}::uuid and buyer_id = ${user._id}::uuid`
     );
     if (!existing) await assertSellerAcceptsBuyer(ctx, listing.sellerId, user._id);
+    const paid = existing ? 0 : await collectStartTip(ctx, listing.sellerId, user._id, tip);
     const convo = existing ?? await ctx.db.get(
       "conversations",
       await ctx.db.insert("conversations", {
@@ -2376,13 +2440,13 @@ var start = mutation({
         code: "NOT_FOUND",
         message: "Conversation missing"
       });
-    await appendMessage(ctx, convo, user._id, text);
+    await appendMessage(ctx, convo, user._id, text, void 0, paid || void 0);
     return convo._id;
   }
 });
 var startWithSeller = mutation({
-  args: { sellerId: v.id("users"), body: v.string() },
-  handler: async (ctx, { sellerId, body }) => {
+  args: { sellerId: v.id("users"), body: v.string(), tip: v.optional(v.number()) },
+  handler: async (ctx, { sellerId, body, tip }) => {
     await requireCapability(ctx, "message");
     const user = await requireCapability(ctx, "buy");
     const text = cleanBody2(body);
@@ -2396,6 +2460,7 @@ var startWithSeller = mutation({
       sql`where listing_id is null and buyer_id = ${user._id}::uuid and seller_id = ${sellerId}::uuid`
     );
     if (!existing) await assertSellerAcceptsBuyer(ctx, sellerId, user._id);
+    const paid = existing ? 0 : await collectStartTip(ctx, sellerId, user._id, tip);
     const convo = existing ?? await ctx.db.get(
       "conversations",
       await ctx.db.insert("conversations", {
@@ -2410,7 +2475,7 @@ var startWithSeller = mutation({
     );
     if (!convo)
       throw new AppError({ code: "NOT_FOUND", message: "Conversation missing" });
-    await appendMessage(ctx, convo, user._id, text);
+    await appendMessage(ctx, convo, user._id, text, void 0, paid || void 0);
     return convo._id;
   }
 });
@@ -2421,6 +2486,37 @@ var send = mutation({
     const { user, convo } = await requireParticipant(ctx, conversationId);
     await appendMessage(ctx, convo, user._id, cleanBody2(body));
     return null;
+  }
+});
+var sendTip = mutation({
+  args: { conversationId: v.id("conversations"), amount: v.number(), note: v.optional(v.string()) },
+  handler: async (ctx, { conversationId, amount, note }) => {
+    const { user, convo, isBuyer } = await requireParticipant(ctx, conversationId);
+    await requireCapability(ctx, "buy");
+    if (!isBuyer) throw new AppError({ code: "FORBIDDEN", message: "Only buyers can tip sellers" });
+    const coins = Math.trunc(amount);
+    if (!Number.isFinite(coins) || coins < 1 || coins > MAX_TIP)
+      throw new AppError({ code: "BAD_REQUEST", message: `Tips are 1 to ${MAX_TIP} coins` });
+    await sendCoinTip(ctx, user._id, convo.sellerId, coins);
+    const text = note?.trim() ? cleanBody2(note) : `Sent a ${coins}-coin tip`;
+    await appendMessage(ctx, convo, user._id, text, void 0, coins);
+    return null;
+  }
+});
+var tipRequirement = query({
+  args: { sellerId: v.optional(v.id("users")), listingId: v.optional(v.id("listings")) },
+  handler: async (ctx, { sellerId, listingId }) => {
+    const listing = listingId ? await ctx.db.get("listings", listingId) : null;
+    const sellerRef = listing?.sellerId ?? sellerId;
+    const me = await getCurrentUserDoc(ctx);
+    if (!me || !sellerRef) return { coins: 0, alreadyTalking: false };
+    const seller = await ctx.db.get("users", sellerRef);
+    if (!seller) return { coins: 0, alreadyTalking: false };
+    const talking = await ctx.db.first(
+      "conversations",
+      listingId ? sql`where listing_id = ${listingId}::uuid and buyer_id = ${me._id}::uuid` : sql`where listing_id is null and buyer_id = ${me._id}::uuid and seller_id = ${seller._id}::uuid`
+    );
+    return { coins: talking ? 0 : dmTipCoins(seller.settings), alreadyTalking: !!talking };
   }
 });
 var markRead = mutation({
@@ -2806,33 +2902,6 @@ function shippingError(e, fallback) {
   }
   console.error(fallback, e);
   return new AppError({ code: "INTERNAL", message: fallback });
-}
-
-// supabase/functions/_shared/lib/coins.ts
-async function moveCoins(ctx, userId, delta, kind, link = {}) {
-  if (!Number.isInteger(delta) || delta === 0) throw new AppError({ code: "BAD_REQUEST", message: "Invalid coin amount" });
-  const rows = await ctx.db.rows(sql`
-    update public.users set coin_balance = coin_balance + ${delta}::int
-     where id = ${userId}::uuid and coin_balance + ${delta}::int >= 0
-     returning coin_balance`);
-  if (rows.length === 0)
-    throw new AppError({ code: "BAD_REQUEST", message: delta < 0 ? "Not enough Taboo Coins" : "Account not found" });
-  const balanceAfter = Number(rows[0].coin_balance);
-  await ctx.db.insert("coinLedger", {
-    userId,
-    delta,
-    balanceAfter,
-    kind,
-    ...link.listingId ? { listingId: link.listingId } : {},
-    ...link.orderId ? { orderId: link.orderId } : {},
-    ...link.actorId ? { actorId: link.actorId } : {},
-    ...link.note ? { note: link.note.slice(0, 200) } : {}
-  });
-  return balanceAfter;
-}
-async function payCoins(ctx, buyerId, sellerId, amount, kinds, link) {
-  await moveCoins(ctx, buyerId, -amount, kinds.buyer, link);
-  await moveCoins(ctx, sellerId, amount, kinds.seller, link);
 }
 
 // supabase/functions/_shared/modules/orders.ts
@@ -3590,6 +3659,9 @@ var mine3 = query({
           return order?.sellerId ?? listing?.sellerId;
         case "refund_sale":
           return order?.buyerId;
+        case "tip":
+        case "tip_received":
+          return r.actorId;
         default:
           return void 0;
       }
@@ -7254,6 +7326,7 @@ var settingsValidator = v.object({
   webPush: opt,
   watermarkPhotos: opt,
   messagesFrom: opt,
+  dmTipCoins: opt,
   socialFeature: opt,
   promoteProfile: opt,
   paymentMethods: v.optional(v.array(v.string(), PAYMENT_METHODS.length)),
