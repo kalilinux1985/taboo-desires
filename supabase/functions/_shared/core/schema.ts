@@ -245,6 +245,8 @@ type Fields = {
     body: string;
     /** The message carries a contract card */
     contractId?: Id<"contracts">;
+    /** Coins tipped with this message (a paid start or a tip) */
+    tipCoins?: number;
   };
   contracts: {
     conversationId: Id<"conversations">;
@@ -294,7 +296,7 @@ type Fields = {
     userId: Id<"users">;
     delta: number;
     balanceAfter: number;
-    kind: "pack" | "grant" | "purchase" | "sale" | "unlock" | "unlock_sale" | "refund" | "refund_sale";
+    kind: "pack" | "grant" | "purchase" | "sale" | "unlock" | "unlock_sale" | "refund" | "refund_sale" | "tip" | "tip_received";
     listingId?: Id<"listings">;
     orderId?: Id<"orders">;
     actorId?: Id<"users">;
@@ -619,6 +621,7 @@ export const TABLES: { [T in DbTable]: TableDef<T> } = {
       conversationId: c("conversation_id", "uuid"),
       senderId: c("sender_id", "uuid"),
       body: c("body"),
+      tipCoins: c("tip_coins", "int"),
       contractId: c("contract_id", "uuid"),
     },
   },

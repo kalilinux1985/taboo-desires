@@ -32,6 +32,15 @@ export async function moveCoins(ctx: QueryCtx, userId: Id<"users">, delta: numbe
   return balanceAfter;
 }
 
+/**
+ * A buyer tips a seller. Each ledger row names the other member in actorId,
+ * so the coins history can show who the tip went to or came from.
+ */
+export async function sendCoinTip(ctx: QueryCtx, buyerId: Id<"users">, sellerId: Id<"users">, amount: number) {
+  await moveCoins(ctx, buyerId, -amount, "tip", { actorId: sellerId });
+  await moveCoins(ctx, sellerId, amount, "tip_received", { actorId: buyerId });
+}
+
 /** Buyer pays a seller: both sides in one go. */
 export async function payCoins(
   ctx: QueryCtx,

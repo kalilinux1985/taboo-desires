@@ -12,6 +12,7 @@ import { getErrorMessage } from "@/lib/listings.ts";
 import { Button } from "@/components/ui/button.tsx";
 import { Textarea } from "@/components/ui/textarea.tsx";
 import { Spinner } from "@/components/ui/spinner.tsx";
+import { StartTipNotice, useStartTip } from "@/components/start-tip.tsx";
 import {
   Dialog,
   DialogContent,
@@ -42,12 +43,13 @@ export default function MessageSellerButton({
   const [open, setOpen] = useState(false);
   const [body, setBody] = useState("");
   const [sending, setSending] = useState(false);
+  const tip = useStartTip({ sellerId }, open && isAuthenticated);
 
   const send = async () => {
     if (!body.trim()) return;
     setSending(true);
     try {
-      const id = await start({ sellerId, body });
+      const id = await start({ sellerId, body, tip: tip || undefined });
       setOpen(false);
       setBody("");
       navigate(`/messages/${id}`);
@@ -72,6 +74,7 @@ export default function MessageSellerButton({
             <DialogTitle>Message {sellerName}</DialogTitle>
             <DialogDescription>Ask about an item, sizes or a custom order.</DialogDescription>
           </DialogHeader>
+          <StartTipNotice coins={tip} />
           <Textarea
             value={body}
             maxLength={2000}

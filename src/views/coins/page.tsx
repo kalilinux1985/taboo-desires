@@ -21,6 +21,8 @@ const REASON: Record<string, string> = {
   unlock_sale: "Unlocked your Instant Content",
   refund: "Refund for a cancelled order",
   refund_sale: "Refunded a cancelled order",
+  tip: "You sent a tip",
+  tip_received: "You received a tip",
 };
 
 function reasonFor(kind: string, delta: number) {

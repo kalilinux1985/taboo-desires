@@ -21,6 +21,7 @@ import { getErrorMessage } from "@/lib/listings.ts";
 import { useAccess } from "@/hooks/use-access.ts";
 import { deniedMessage } from "@/shared/accounts.ts";
 import UpgradeNotice from "@/components/upgrade-notice.tsx";
+import { StartTipNotice, useStartTip } from "@/components/start-tip.tsx";
 
 const QUICK_MESSAGES = [
   "Is this still available?",
@@ -54,6 +55,7 @@ export default function MessageSellerButton({
   const [body, setBody] = useState(QUICK_MESSAGES[0]);
   const [sending, setSending] = useState(false);
   const blocked = !!access && !access.can.message;
+  const tip = useStartTip({ listingId }, open && isAuthenticated);
 
   const openDialog = () => {
     if (!isAuthenticated) {
@@ -66,7 +68,7 @@ export default function MessageSellerButton({
   const send = async () => {
     setSending(true);
     try {
-      const id = await start({ listingId, body });
+      const id = await start({ listingId, body, tip: tip || undefined });
       navigate(`/messages/${id}`);
     } catch (e) {
       toast.error(getErrorMessage(e, "Message failed to send"));
@@ -106,6 +108,7 @@ export default function MessageSellerButton({
               </Button>
             ))}
           </div>
+          <StartTipNotice coins={tip} />
           <Textarea
             value={body}
             onChange={(e) => setBody(e.target.value)}

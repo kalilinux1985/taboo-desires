@@ -92,6 +92,20 @@ export const SETTING_FIELDS = [
     hint: "Choose No to stop new conversations. Buyers you're already talking to can still message you.",
   },
   {
+    key: "dmTipCoins",
+    label: "Coin Tip to Start a Conversation",
+    choices: [
+      { value: "0", label: "No - Anyone can message me for free" },
+      { value: "5", label: "5 coins" },
+      { value: "10", label: "10 coins" },
+      { value: "25", label: "25 coins" },
+      { value: "50", label: "50 coins" },
+      { value: "100", label: "100 coins" },
+    ],
+    defaultValue: "0",
+    hint: "Buyers who start a new conversation with you pay this many coins, which you keep. Conversations you're already in cost nothing. Use it to filter out time-wasters.",
+  },
+  {
     key: "promoteProfile",
     label: "Promote My Profile on the Site",
     choices: [
@@ -139,6 +153,9 @@ export function invalidSetting(settings: SellerSettings): string | null {
   }
   return null;
 }
+
+/** Coins a buyer pays to start a new conversation with this seller (0 for none). */
+export const dmTipCoins = (settings: SellerSettings | undefined) => Number(settings?.dmTipCoins ?? 0) || 0;
 
 /** False when the seller only takes messages in conversations that already exist. */
 export const acceptsNewMessages = (settings: SellerSettings | undefined) =>
