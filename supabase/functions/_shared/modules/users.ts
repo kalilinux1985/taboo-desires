@@ -512,6 +512,7 @@ const settingsValidator = v.object({
   emailNotifications: opt,
   marketingEmails: opt,
   webPush: opt,
+  watermarkPhotos: opt,
   messagesFrom: opt,
   dmTipCoins: opt,
   socialFeature: opt,

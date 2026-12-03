@@ -184,8 +184,29 @@ function Form({
         </div>
       </Section>
 
+      <Section title="Instant Content">
+        {SETTING_FIELDS.filter((f) => "section" in f && f.section === "content").map((f) => (
+          <div key={f.key} className="grid gap-2">
+            <Label htmlFor={`setting-${f.key}`}>{f.label}</Label>
+            <Select value={settings[f.key]} onValueChange={(v) => setSetting(f.key, v)}>
+              <SelectTrigger id={`setting-${f.key}`} className="w-full cursor-pointer">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent className="settings-menu bg-[#111317] shadow-none">
+                {f.choices.map((c) => (
+                  <SelectItem key={c.value} value={c.value} className="cursor-pointer">
+                    {c.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Hint>{f.hint}</Hint>
+          </div>
+        ))}
+      </Section>
+
       <Section title="Notifications & Visibility">
-        {SETTING_FIELDS.map((f) =>
+        {SETTING_FIELDS.filter((f) => !("section" in f)).map((f) =>
           "perDevice" in f && f.perDevice ? (
             <PushToggle key={f.key} />
           ) : (
