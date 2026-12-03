@@ -2068,7 +2068,7 @@ var SETTING_FIELDS = [
     label: "Watermark Photos I Sell",
     choices: YES_NO,
     defaultValue: "no",
-    hint: "Stamp the buyer's username faintly across the photos in your Instant Content when they unlock. A copy that leaks can then be traced to who bought it. Videos are not watermarked.",
+    hint: "Stamp your username faintly in the bottom-left of the photos in your Instant Content when they unlock. Videos are not watermarked.",
     /** Shown in its own Instant Content section of the settings form */
     section: "content"
   },
