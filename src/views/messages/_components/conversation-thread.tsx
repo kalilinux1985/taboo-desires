@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 
 import Link from "next/link";
 import { useMutation, usePaginatedQuery, useQuery } from "@/lib/backend/react.tsx";
 import { format, formatDistanceToNow, isSameDay, isToday } from "date-fns";
-import { ArrowLeft, EllipsisVertical, FileSignature, Send } from "lucide-react";
+import { ArrowLeft, Coins, EllipsisVertical, FileSignature, Send } from "lucide-react";
 import { ContractCard, ContractDialog } from "./contract.tsx";
 import { toast } from "sonner";
 import { api } from "@/lib/backend/api.ts";
@@ -27,6 +27,52 @@ function formatTime(ms: number) {
 
 /** After this long without a keystroke, tell the other person I stopped typing */
 const IDLE_MS = 4000;
+
+/** Quick tip amounts; the server caps a single tip at 1,000 coins */
+const TIP_AMOUNTS = [5, 10, 25, 50, 100];
+
+/** Buyers tip the seller straight from the thread. The coins move at once. */
+function TipMenu({ conversationId }: { conversationId: Id<"conversations"> }) {
+  const sendTip = useMutation(api.messages.sendTip);
+  const [busy, setBusy] = useState(false);
+
+  const tip = async (amount: number) => {
+    setBusy(true);
+    try {
+      await sendTip({ conversationId, amount });
+      toast.success(`Sent a ${amount}-coin tip`);
+    } catch (err) {
+      toast.error(getErrorMessage(err, "Tip failed"));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          type="button"
+          variant="ghost"
+          disabled={busy}
+          aria-label="Send a coin tip"
+          title="Send a coin tip"
+          className="h-11 shrink-0 cursor-pointer gap-1.5 rounded-[5px] border border-violet-600/60 px-3 text-white hover:bg-violet-600/20"
+        >
+          {busy ? <Spinner /> : <Coins className="size-5 text-violet-600" />}{" "}
+          <span className="hidden sm:inline">Tip</span>
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start">
+        {TIP_AMOUNTS.map((n) => (
+          <DropdownMenuItem key={n} onSelect={() => void tip(n)} className="cursor-pointer">
+            Send {n} coins
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
 
 function Composer({
   conversationId,
@@ -90,6 +136,7 @@ function Composer({
 
   return (
     <form onSubmit={submit} className="flex items-center gap-3 border-t border-[#59595b40] bg-[#141519] p-4">
+      {!isSeller && <TipMenu conversationId={conversationId} />}
       {isSeller && (
         <>
           <Button
@@ -202,8 +249,13 @@ function MessageList({
                 mine ? "border-[#59595b40] bg-[#0C0F15] text-foreground" : "border-transparent bg-[#202227] text-foreground/90",
               )}
             >
-              {m.body}
-            </div>
+              {!!m.tipCoins && (
+                <span className="mb-1 inline-flex items-center gap-1 text-sm font-medium text-violet-600">
+                  <Coins className="size-4" /> {m.tipCoins}-coin tip
+                </span>
+              )}
+              {m.tipCoins && m.body === `Sent a ${m.tipCoins}-coin tip` ? null : m.body}
+              </div>
             {contractCard && m.contractId && <ContractCard contractId={m.contractId} />}
             <span className="px-1 text-xs text-violet-600">
               {format(m._creationTime, "h:mm a")}

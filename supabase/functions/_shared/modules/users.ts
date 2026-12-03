@@ -513,6 +513,7 @@ const settingsValidator = v.object({
   marketingEmails: opt,
   webPush: opt,
   messagesFrom: opt,
+  dmTipCoins: opt,
   socialFeature: opt,
   promoteProfile: opt,
   paymentMethods: v.optional(v.array(v.string(), PAYMENT_METHODS.length)),

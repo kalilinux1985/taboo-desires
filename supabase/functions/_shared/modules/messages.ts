@@ -1,5 +1,5 @@
 import { AppError } from "../core/errors.ts";
-import { acceptsNewMessages } from "../domain/sellerSettings.ts";
+import { acceptsNewMessages, dmTipCoins } from "../domain/sellerSettings.ts";
 import { mutation, query, type MutationCtx, type QueryCtx } from "../core/functions.ts";
 import type { Doc, Id } from "../core/schema.ts";
 import { sql } from "../core/sql.ts";
@@ -12,9 +12,12 @@ import {
 import { assertNotBlocked } from "./blocks.ts";
 import { queueEmail, throttleKey } from "../lib/email.ts";
 import { requireCapability } from "../lib/access.ts";
+import { sendCoinTip } from "../lib/coins.ts";
 
 const MAX_BODY = 2000;
 const INBOX_LIMIT = 50;
+/** Largest single tip, in coins */
+const MAX_TIP = 1000;
 
 function cleanBody(body: string): string {
   const trimmed = body.trim();
@@ -48,6 +51,7 @@ export async function appendMessage(
   senderId: Id<"users">,
   body: string,
   contractId?: Id<"contracts">,
+  tipCoins?: number,
 ) {
   await assertNotBlocked(ctx, convo.buyerId, convo.sellerId);
   await ctx.db.insert("messages", {
@@ -55,6 +59,7 @@ export async function appendMessage(
     senderId,
     body,
     ...(contractId ? { contractId } : {}),
+    ...(tipCoins ? { tipCoins } : {}),
   });
   const senderIsBuyer = senderId === convo.buyerId;
   await ctx.db.patch("conversations", convo._id, {
@@ -119,6 +124,28 @@ async function summarize(
   };
 }
 
+/**
+ * Sellers can ask for a coin tip before a new conversation starts. The buyer must confirm the
+ * exact amount (so a seller can't raise it between the buyer seeing it and sending). Returns the coins paid.
+ */
+async function collectStartTip(
+  ctx: MutationCtx,
+  sellerId: Id<"users">,
+  buyerId: Id<"users">,
+  confirmed: number | undefined,
+): Promise<number> {
+  const seller = await ctx.db.get("users", sellerId);
+  const owed = dmTipCoins(seller?.settings);
+  if (owed === 0) return 0;
+  if (confirmed !== owed)
+    throw new AppError({
+      code: "BAD_REQUEST",
+      message: `This seller asks for a ${owed}-coin tip to start a conversation`,
+    });
+  await sendCoinTip(ctx, buyerId, sellerId, owed);
+  return owed;
+}
+
 /** Starts (or continues) a conversation with the seller of a listing. */
 /** Sellers can turn off new conversations; buyers already talking to them can still write. */
 async function assertSellerAcceptsBuyer(
@@ -140,8 +167,8 @@ async function assertSellerAcceptsBuyer(
 }
 
 export const start = mutation({
-  args: { listingId: v.id("listings"), body: v.string() },
-  handler: async (ctx, { listingId, body }) => {
+  args: { listingId: v.id("listings"), body: v.string(), tip: v.optional(v.number()) },
+  handler: async (ctx, { listingId, body, tip }) => {
     // Starting a conversation about a listing is shopping; sellers only reply
     await requireCapability(ctx, "message");
     const user = await requireCapability(ctx, "buy");
@@ -160,6 +187,7 @@ export const start = mutation({
       sql`where listing_id = ${listingId}::uuid and buyer_id = ${user._id}::uuid`,
     );
     if (!existing) await assertSellerAcceptsBuyer(ctx, listing.sellerId, user._id);
+    const paid = existing ? 0 : await collectStartTip(ctx, listing.sellerId, user._id, tip);
     const convo =
       existing ??
       (await ctx.db.get(
@@ -181,15 +209,15 @@ export const start = mutation({
         message: "Conversation missing",
       });
 
-    await appendMessage(ctx, convo, user._id, text);
+    await appendMessage(ctx, convo, user._id, text, undefined, paid || undefined);
     return convo._id;
   },
 });
 
 /** Message a seller from their profile: one direct conversation per buyer and seller. */
 export const startWithSeller = mutation({
-  args: { sellerId: v.id("users"), body: v.string() },
-  handler: async (ctx, { sellerId, body }) => {
+  args: { sellerId: v.id("users"), body: v.string(), tip: v.optional(v.number()) },
+  handler: async (ctx, { sellerId, body, tip }) => {
     await requireCapability(ctx, "message");
     const user = await requireCapability(ctx, "buy");
     const text = cleanBody(body);
@@ -204,6 +232,7 @@ export const startWithSeller = mutation({
       sql`where listing_id is null and buyer_id = ${user._id}::uuid and seller_id = ${sellerId}::uuid`,
     );
     if (!existing) await assertSellerAcceptsBuyer(ctx, sellerId, user._id);
+    const paid = existing ? 0 : await collectStartTip(ctx, sellerId, user._id, tip);
     const convo =
       existing ??
       (await ctx.db.get(
@@ -220,7 +249,7 @@ export const startWithSeller = mutation({
       ));
     if (!convo)
       throw new AppError({ code: "NOT_FOUND", message: "Conversation missing" });
-    await appendMessage(ctx, convo, user._id, text);
+    await appendMessage(ctx, convo, user._id, text, undefined, paid || undefined);
     return convo._id;
   },
 });
@@ -232,6 +261,43 @@ export const send = mutation({
     const { user, convo } = await requireParticipant(ctx, conversationId);
     await appendMessage(ctx, convo, user._id, cleanBody(body));
     return null;
+  },
+});
+
+/** A buyer tips the seller in a conversation: the coins move now, and the tip shows in the thread. */
+export const sendTip = mutation({
+  args: { conversationId: v.id("conversations"), amount: v.number(), note: v.optional(v.string()) },
+  handler: async (ctx, { conversationId, amount, note }) => {
+    const { user, convo, isBuyer } = await requireParticipant(ctx, conversationId);
+    await requireCapability(ctx, "buy");
+    if (!isBuyer) throw new AppError({ code: "FORBIDDEN", message: "Only buyers can tip sellers" });
+    const coins = Math.trunc(amount);
+    if (!Number.isFinite(coins) || coins < 1 || coins > MAX_TIP)
+      throw new AppError({ code: "BAD_REQUEST", message: `Tips are 1 to ${MAX_TIP} coins` });
+    await sendCoinTip(ctx, user._id, convo.sellerId, coins);
+    const text = note?.trim() ? cleanBody(note) : `Sent a ${coins}-coin tip`;
+    await appendMessage(ctx, convo, user._id, text, undefined, coins);
+    return null;
+  },
+});
+
+/** What a buyer owes to start a conversation with this seller: 0 once they're already talking. */
+export const tipRequirement = query({
+  args: { sellerId: v.optional(v.id("users")), listingId: v.optional(v.id("listings")) },
+  handler: async (ctx, { sellerId, listingId }) => {
+    const listing = listingId ? await ctx.db.get("listings", listingId) : null;
+    const sellerRef = listing?.sellerId ?? sellerId;
+    const me = await getCurrentUserDoc(ctx);
+    if (!me || !sellerRef) return { coins: 0, alreadyTalking: false };
+    const seller = await ctx.db.get("users", sellerRef);
+    if (!seller) return { coins: 0, alreadyTalking: false };
+    const talking = await ctx.db.first(
+      "conversations",
+      listingId
+        ? sql`where listing_id = ${listingId}::uuid and buyer_id = ${me._id}::uuid`
+        : sql`where listing_id is null and buyer_id = ${me._id}::uuid and seller_id = ${seller._id}::uuid`,
+    );
+    return { coins: talking ? 0 : dmTipCoins(seller.settings), alreadyTalking: !!talking };
   },
 });
 

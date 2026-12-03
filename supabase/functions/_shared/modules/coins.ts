@@ -46,6 +46,9 @@ export const mine = query({
           return order?.sellerId ?? listing?.sellerId;
         case "refund_sale":
           return order?.buyerId;
+        case "tip":
+        case "tip_received":
+          return r.actorId;
         default:
           return undefined;
       }
