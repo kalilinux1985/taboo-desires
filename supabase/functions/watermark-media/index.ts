@@ -1,4 +1,4 @@
-// Stamps the buyer's username, diagonally and faintly, onto the photos of an
+// Stamps the buyer's username, small and faint in the bottom-left corner, onto the photos of an
 // Instant Content unlock. Only sellers who turned on "Watermark photos I sell"
 // get stamped copies: the unlock is flagged at grant time (unlocks.watermarked)
 // and each photo's copy is recorded in unlocks.watermark_copies. The buyer only
