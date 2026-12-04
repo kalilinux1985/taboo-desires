@@ -27,19 +27,6 @@ export function unlockExpiry(unlock: Doc<"unlocks"> | null): number | null {
   return new Date(unlock.grantedAt).getTime() + UNLOCK_HOURS * 3_600_000;
 }
 
-/**
- * The watermark fields for a grant. Photos are stamped only when the seller had
- * "Watermark photos I sell" on at grant time. Copies made for an earlier grant
- * are kept (same buyer, same photos), and failed attempts are dropped so they retry.
- */
-export function grantWatermark(seller: Doc<"users"> | null, previous: Doc<"unlocks"> | null) {
-  const watermarked = seller?.settings?.watermarkPhotos === "yes";
-  const kept = Object.fromEntries(
-    Object.entries(previous?.watermarkCopies ?? {}).filter(([, c]) => c.copy),
-  );
-  return { watermarked, watermarkCopies: watermarked ? kept : {} };
-}
-
 /** Only the seller and buyers with a granted, unexpired unlock may see the original files. */
 export async function canViewLocked(
   ctx: QueryCtx,

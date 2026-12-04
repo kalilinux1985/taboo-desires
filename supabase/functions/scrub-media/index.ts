@@ -1,9 +1,9 @@
-// Server-side privacy check for every uploaded photo and video. Removes GPS
-// location, camera details and dates, overwriting the file with the clean
-// copy, and records the result in public.media_scrubs. Nothing can be
-// attached to a listing, post or profile until its file is marked "clean"
-// (see _shared/lib/files.ts), so a file uploaded without the site's own
-// upload form (which cleans in the browser first) is still cleaned here.
+// Server-side check for every uploaded photo and video, recorded in public.media_scrubs.
+// Photos are watermarked with the owner's username and re-encoded, which removes GPS
+// location, camera details and dates. Videos only have their location removed.
+// Nothing can be attached to a listing, post or profile until its file is marked "clean"
+// (see _shared/lib/files.ts), so a file uploaded without the site's own upload form
+// (which cleans in the browser first) is still checked here.
 //
 // Called two ways, both safe to repeat:
 //   - by the browser right after an upload: { "storageId": "bucket/owner/uuid" }
@@ -16,7 +16,8 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import postgres from "npm:postgres@3.4.5";
-import { blankXmpGps, boxHeader, cleanJpeg, scanBox, scrubMoov, sniff, stripPng, stripWebp } from "./strip-core.ts";
+import { boxHeader, scanBox, scrubMoov, sniff } from "./strip-core.ts";
+import { stamp } from "./stamp.ts";
 
 const BUCKETS = new Set(["public-media", "private-media"]);
 const IMAGE_MAX = 25 * 1024 * 1024;
@@ -139,18 +140,20 @@ async function scrub(bucket: string, name: string): Promise<Result> {
   if (kind === "other") return reject(bucket, name, "unsupported or unknown format");
   if (size > IMAGE_MAX) return reject(bucket, name, "photo too large");
 
+  // Every image is watermarked with its owner's username and re-encoded as a JPEG, which drops
+  // its metadata (GPS, camera, dates) too. The owner is the first part of the path.
+  const owner = name.split("/")[0];
+  const [who] = await db`select coalesce(username, 'member') as username from public.users where id = ${owner}::uuid`;
   const original = new Uint8Array(await (await fetch(head.url)).arrayBuffer());
-  if (kind === "gif") {
-    if (blankXmpGps(original)) await overwrite(bucket, name, original, "image/gif");
-    await record(storageId, "clean", "gif");
-    return "clean";
+  let stamped: Uint8Array;
+  try {
+    stamped = await stamp(original, String(who?.username ?? "member"));
+  } catch (e) {
+    console.error("watermark failed", storageId, e);
+    return reject(bucket, name, "photo could not be watermarked");
   }
-  const cleaned = kind === "png" ? stripPng(original) : kind === "webp" ? stripWebp(original) : cleanJpeg(original);
-  if (cleaned === original) return reject(bucket, name, "damaged photo");
-  const type = kind === "png" ? "image/png" : kind === "webp" ? "image/webp" : "image/jpeg";
-  if (cleaned.length !== original.length || cleaned.some((b, i) => b !== original[i]))
-    await overwrite(bucket, name, cleaned, type);
-  await record(storageId, "clean", `${kind}: ${original.length - cleaned.length} bytes removed`);
+  await overwrite(bucket, name, stamped, "image/jpeg");
+  await record(storageId, "clean", `${kind}: watermarked`);
   return "clean";
 }
 
