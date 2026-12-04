@@ -72,16 +72,7 @@ export const SETTING_FIELDS = [
     /** Shown as an on/off switch for this device, not saved with the other settings */
     perDevice: true,
   },
-  {
-    key: "watermarkPhotos",
-    label: "Watermark Photos I Sell",
-    choices: YES_NO,
-    defaultValue: "no",
-    hint: "Stamp your username faintly in the bottom-left of the photos in your Instant Content when they unlock. Videos are not watermarked.",
-    /** Shown in its own Instant Content section of the settings form */
-    section: "content",
-  },
-  {
+   {
     key: "messagesFrom",
     label: "Receive Messages From All Buyers",
     choices: [

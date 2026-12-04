@@ -33,8 +33,3 @@ verify_jwt = true
 # Supabase Auth's Send Email hook. Auth sends no JWT; each call is signed with
 # SEND_EMAIL_HOOK_SECRET and the function checks that signature itself.
 verify_jwt = false
-
-[functions.watermark-media]
-# Called by the buyer's browser right after an unlock (with the member's token) and by a pg_cron
-# sweep (with the publishable key). Only stamps photos of granted unlocks; safe to repeat.
-verify_jwt = true

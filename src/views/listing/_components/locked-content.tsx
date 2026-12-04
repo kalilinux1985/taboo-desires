@@ -62,9 +62,7 @@ export function UnlockedMedia({ media }: { media: NonNullable<Locked["media"]> }
             <a key={m.storageId} href={m.url} target="_blank" rel="noreferrer" className="cursor-pointer">
               <img src={m.url} alt="" className="w-full rounded-[5px] object-cover" />
             </a>
-          ) : (
-            <PreparingPhoto key={m.storageId} status={m.status} className="aspect-[4/3]" />
-          ),
+          ) : null,
         )}
       </div>
     </section>
@@ -216,8 +214,6 @@ export function UnlockBox({
     setBusy(true);
     try {
       await payUnlock({ listingId });
-      // Stamp the photos now (a sweep also runs every minute, so a failed call is fine)
-      void supabase.functions.invoke("watermark-media", { body: { listingId } });
       toast.success("Unlocked! Enjoy.");
     } catch (e) {
       toast.error(getErrorMessage(e, "Payment didn't go through"));
@@ -271,7 +267,7 @@ export function UnlockBox({
           <AlertDialogHeader>
             <AlertDialogTitle>Unlock for {formatCoins(cost)}?</AlertDialogTitle>
             <AlertDialogDescription>
-              It unlocks right away for 24 hours. You'll have {formatCoins(balance - cost)} left. Photos may carry the seller's username as a watermark.
+              It unlocks right away for 24 hours. You'll have {formatCoins(balance - cost)} left.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -298,18 +294,6 @@ export function AccessNotice({ expiresAt }: { expiresAt: number | null }) {
   );
 }
 
-/** A stamped photo that isn't ready yet, or couldn't be stamped (the buyer never gets the original instead). */
-function PreparingPhoto({ status, className }: { status: "ready" | "preparing" | "failed"; className: string }) {
-  const failed = status === "failed";
-  return (
-    <div className={cn(className, "flex w-full items-center justify-center p-4 text-center")}>
-      <p className={cn(SERIF, "text-[13px] text-white")}>
-        {failed ? "This photo couldn't be prepared. Message the seller." : "Preparing your photo…"}
-      </p>
-    </div>
-  );
-}
-
 /** Instant Content: the "Included Content" tiles. Locked items show an icon; unlocked ones the real media. */
 export function IncludedContent({ locked }: { locked: Locked }) {
   const total = locked.photoCount + locked.videoCount;
@@ -333,9 +317,7 @@ export function IncludedContent({ locked }: { locked: Locked }) {
                   <ZoomImage key={m.storageId} src={m.url} className={cn(TILE, "w-full")}>
                     <img src={m.url} alt="" className="size-full object-cover" />
                   </ZoomImage>
-                ) : (
-                  <PreparingPhoto key={m.storageId} status={m.status} className={TILE} />
-                ),
+                ) : null,
               )
             : [
                 ...Array.from({ length: locked.photoCount }, (_, i) => (

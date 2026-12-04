@@ -388,17 +388,8 @@ async function lockedView(
       ? getUnlock(ctx, listing._id, me._id)
       : null,
   ]);
-  // A buyer of a watermarked unlock sees each photo's stamped copy, never the original
-  const stamped = canView && unlock?.watermarked && me?._id !== listing.sellerId;
-  const urls = canView
-    ? await Promise.all(
-        media.map((m) => {
-          if (!stamped || m.kind !== "image") return ctx.storage.getUrl(m.storageId);
-          const copy = unlock?.watermarkCopies?.[m.storageId]?.copy;
-          return copy ? ctx.storage.getUrl(copy) : null;
-        }),
-      )
-    : [];
+  // Every image is watermarked when it is uploaded (see scrub-media), so the stored file is the one to show
+  const urls = canView ? await Promise.all(media.map((m) => ctx.storage.getUrl(m.storageId))) : [];
   return {
     photoCount: media.filter((m) => m.kind === "image").length,
     videoCount: media.filter((m) => m.kind === "video").length,
@@ -407,14 +398,7 @@ async function lockedView(
       unlock?.status === "granted" && !canView ? ("expired" as const) : (unlock?.status ?? null),
     unlockExpiresAt: canView && unlock ? unlockExpiry(unlock) : null,
     media: canView
-      ? media.map((m, i) => {
-          const url = urls[i] ?? null;
-          // A stamped photo that isn't ready yet: "preparing", or "failed" if it couldn't be stamped
-          let status: "ready" | "preparing" | "failed" = "ready";
-          if (stamped && m.kind === "image" && !url)
-            status = unlock?.watermarkCopies?.[m.storageId]?.failed ? "failed" : "preparing";
-          return { storageId: m.storageId, kind: m.kind, url, status, durationSec: m.durationSec };
-        })
+      ? media.map((m, i) => ({ storageId: m.storageId, kind: m.kind, url: urls[i], durationSec: m.durationSec }))
       : null,
   };
 }

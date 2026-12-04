@@ -11,7 +11,7 @@ import { getCurrentUserDoc, publicSellerName } from "../lib/auth.ts";
 import { requireCapability } from "../lib/access.ts";
 import { moveCoins, payCoins } from "../lib/coins.ts";
 import { queueEmail } from "../lib/email.ts";
-import { getUnlock, grantWatermark } from "../lib/lockedContent.ts";
+import { getUnlock } from "../lib/lockedContent.ts";
 import { bumpStats } from "../lib/sellerStats.ts";
 import { requireAdmin } from "../lib/subscription.ts";
 import { createOrder } from "./orders.ts";
@@ -115,10 +115,9 @@ export const payUnlock = mutation({
     const amount = coinsFor(listing.priceCents);
     await payCoins(ctx, me._id, listing.sellerId, amount, { buyer: "unlock", seller: "unlock_sale" }, { listingId, actorId: me._id });
     const seller = await ctx.db.get("users", listing.sellerId);
-    const watermark = grantWatermark(seller, existing);
-    if (existing) await ctx.db.patch("unlocks", existing._id, { status: "granted", requestedAt: now, grantedAt: now, ...watermark });
+    if (existing) await ctx.db.patch("unlocks", existing._id, { status: "granted", requestedAt: now, grantedAt: now });
     else
-      await ctx.db.insert("unlocks", { listingId, buyerId: me._id, sellerId: listing.sellerId, status: "granted", requestedAt: now, grantedAt: now, ...watermark });
+      await ctx.db.insert("unlocks", { listingId, buyerId: me._id, sellerId: listing.sellerId, status: "granted", requestedAt: now, grantedAt: now });
     await bumpStats(ctx, listing.sellerId, { salesCount: 1 });
     if (seller)
       await queueEmail(ctx, {
