@@ -134,7 +134,7 @@ export default function LabelDialog({ orderId, shipsTo }: { orderId: Id<"orders"
         </DialogHeader>
 
         {mode === "test" && (
-          <p className="rounded-[5px] border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+          <p className="rounded-[5px] border border-[#5B21B6] bg-[#141519] px-3 py-2 text-sm text-white">
             Test mode: labels are free samples and can't be mailed.
           </p>
         )}

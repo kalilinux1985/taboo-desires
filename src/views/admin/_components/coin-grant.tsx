@@ -57,7 +57,7 @@ export default function CoinGrant() {
             <Label htmlFor="grant-note">Note (optional, shown in their history)</Label>
             <Input id="grant-note" value={note} maxLength={200} onChange={(e) => setNote(e.target.value)} placeholder="Testing" />
           </div>
-          <Button type="submit" disabled={busy} className="w-fit cursor-pointer bg-[#7c3aed] text-white hover:bg-[#7c3aed]/85">
+          <Button type="submit" disabled={busy} className="w-fit cursor-pointer bg-[#5B21B6] text-white hover:bg-[#5B21B6]/85">
             Update balance
           </Button>
         </form>

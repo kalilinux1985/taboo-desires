@@ -187,8 +187,8 @@
   --scroll-fade-block: linear-gradient(
     to bottom,
     transparent 0,
-    #000 var(--scroll-fade-t, 0px),
-    #000 calc(100% - var(--scroll-fade-b, 0px)),
+    #0C0F15 var(--scroll-fade-t, 0px),
+    #0C0F15 calc(100% - var(--scroll-fade-b, 0px)),
     transparent 100%
   );
   -webkit-mask-image: var(--scroll-fade-mask, var(--scroll-fade-block));
@@ -227,8 +227,8 @@
   --scroll-fade-block: linear-gradient(
     to bottom,
     transparent 0,
-    #000 var(--scroll-fade-t, 0px),
-    #000 calc(100% - var(--scroll-fade-b, 0px)),
+    #0C0F15 var(--scroll-fade-t, 0px),
+    #0C0F15 calc(100% - var(--scroll-fade-b, 0px)),
     transparent 100%
   );
   -webkit-mask-image: var(--scroll-fade-mask, var(--scroll-fade-block));
@@ -267,16 +267,16 @@
   --scroll-fade-inline: linear-gradient(
     to right,
     transparent 0,
-    #000 var(--scroll-fade-s, 0px),
-    #000 calc(100% - var(--scroll-fade-e, 0px)),
+    #0C0F15 var(--scroll-fade-s, 0px),
+    #0C0F15 calc(100% - var(--scroll-fade-e, 0px)),
     transparent 100%
   );
   &:where([dir="rtl"], [dir="rtl"] *) {
     --scroll-fade-inline: linear-gradient(
       to left,
       transparent 0,
-      #000 var(--scroll-fade-s, 0px),
-      #000 calc(100% - var(--scroll-fade-e, 0px)),
+      #0C0F15 var(--scroll-fade-s, 0px),
+      #0C0F15 calc(100% - var(--scroll-fade-e, 0px)),
       transparent 100%
     );
   }
@@ -312,8 +312,8 @@
   --scroll-fade-mask: linear-gradient(
     to bottom,
     transparent 0,
-    #000 var(--scroll-fade-t, 0px),
-    #000 100%
+    #0C0F15 var(--scroll-fade-t, 0px),
+    #0C0F15 100%
   );
   -webkit-mask-image: var(--scroll-fade-mask);
   mask-image: var(--scroll-fade-mask);
@@ -341,8 +341,8 @@
   );
   --scroll-fade-mask: linear-gradient(
     to bottom,
-    #000 0,
-    #000 calc(100% - var(--scroll-fade-b, 0px)),
+    #0C0F15 0,
+    #0C0F15 calc(100% - var(--scroll-fade-b, 0px)),
     transparent 100%
   );
   -webkit-mask-image: var(--scroll-fade-mask);
@@ -375,8 +375,8 @@
   --scroll-fade-mask: linear-gradient(
     to right,
     transparent 0,
-    #000 var(--scroll-fade-s, 0px),
-    #000 100%
+    #0C0F15 var(--scroll-fade-s, 0px),
+    #0C0F15 100%
   );
   -webkit-mask-image: var(--scroll-fade-mask);
   mask-image: var(--scroll-fade-mask);
@@ -404,8 +404,8 @@
   );
   --scroll-fade-mask: linear-gradient(
     to right,
-    #000 0,
-    #000 calc(100% - var(--scroll-fade-e, 0px)),
+    #0C0F15 0,
+    #0C0F15 calc(100% - var(--scroll-fade-e, 0px)),
     transparent 100%
   );
   -webkit-mask-image: var(--scroll-fade-mask);
@@ -438,15 +438,15 @@
   --scroll-fade-mask: linear-gradient(
     to right,
     transparent 0,
-    #000 var(--scroll-fade-s, 0px),
-    #000 100%
+    #0C0F15 var(--scroll-fade-s, 0px),
+    #0C0F15 100%
   );
   &:where([dir="rtl"], [dir="rtl"] *) {
     --scroll-fade-mask: linear-gradient(
       to left,
       transparent 0,
-      #000 var(--scroll-fade-s, 0px),
-      #000 100%
+      #0C0F15 var(--scroll-fade-s, 0px),
+      #0C0F15 100%
     );
   }
   -webkit-mask-image: var(--scroll-fade-mask);
@@ -475,15 +475,15 @@
   );
   --scroll-fade-mask: linear-gradient(
     to right,
-    #000 0,
-    #000 calc(100% - var(--scroll-fade-e, 0px)),
+    #0C0F15 0,
+    #0C0F15 calc(100% - var(--scroll-fade-e, 0px)),
     transparent 100%
   );
   &:where([dir="rtl"], [dir="rtl"] *) {
     --scroll-fade-mask: linear-gradient(
       to left,
-      #000 0,
-      #000 calc(100% - var(--scroll-fade-e, 0px)),
+      #0C0F15 0,
+      #0C0F15 calc(100% - var(--scroll-fade-e, 0px)),
       transparent 100%
     );
   }

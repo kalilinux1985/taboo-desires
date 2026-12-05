@@ -34,31 +34,31 @@ function FilterPanel({
         type="button"
         onClick={() => setMobileOpen((o) => !o)}
         aria-expanded={mobileOpen}
-        className="flex w-full cursor-pointer items-center justify-between rounded-[5px] border bg-card px-4 py-3 font-bold shadow-[0_14px_34px_-8px_rgba(0,0,0,0.3)] lg:hidden"
+        className="flex w-full cursor-pointer items-center justify-between rounded-[5px] border bg-card px-4 py-3 font-bold shadow-[0_14px_34px_-8px_rgba(12,15,21,0.3)] lg:hidden"
       >
         <span className="flex items-center gap-2">
-          <SlidersHorizontal className="size-4 text-violet-600" /> Filters
+          <SlidersHorizontal className="size-4 text-[#5B21B6]" /> Filters
           {active > 0 && (
-            <span className="rounded-full bg-violet-600 px-2 font-mono text-xs text-white">
+            <span className="rounded-full bg-[#5B21B6] px-2 font-mono text-xs text-white">
               {active}
             </span>
           )}
         </span>
         <ChevronDown
-          className={cn("size-4 text-violet-600 transition-transform", mobileOpen && "rotate-180")}
+          className={cn("size-4 text-[#5B21B6] transition-transform", mobileOpen && "rotate-180")}
         />
       </Button>
 
       <div className={cn("pt-3 lg:block lg:pt-0", !mobileOpen && "hidden")}>
         <div className="flex items-center justify-between pb-1">
           <p className="flex items-center gap-2 text-sm font-extrabold uppercase tracking-[0.16em]">
-            <SlidersHorizontal className="size-4 text-violet-600" /> Filter
+            <SlidersHorizontal className="size-4 text-[#5B21B6]" /> Filter
           </p>
           {active > 0 && (
             <Button variant="plain" size="none"
               type="button"
               onClick={onClear}
-              className="cursor-pointer text-xs font-bold text-violet-600 hover:underline"
+              className="cursor-pointer text-xs font-bold text-[#5B21B6] hover:underline"
             >
               Clear all
             </Button>
@@ -114,7 +114,7 @@ function CtaPanel({
     <div
       className={cn(
         "relative flex min-w-0 flex-col gap-5 overflow-hidden px-6 py-8 sm:px-10 sm:py-10",
-        tone === "sell" ? "bg-primary" : "border bg-[#202227]",
+        tone === "sell" ? "bg-primary" : "border bg-[#202128]",
       )}
     >
       {tone === "buy" && (
@@ -124,14 +124,14 @@ function CtaPanel({
         />
       )}
       <div className="relative flex items-start gap-4">
-        <span className="flex size-13 shrink-0 items-center justify-center rounded-[5px] bg-[#202227] text-white">
+        <span className="flex size-13 shrink-0 items-center justify-center rounded-[5px] bg-[#202128] text-white">
           <Icon className="size-6" />
         </span>
         <div>
           <h2
             className={cn(
               "font-display text-3xl italic leading-tight",
-              tone === "sell" ? "text-white" : "text-violet-600",
+              tone === "sell" ? "text-white" : "text-[#5B21B6]",
             )}
           >
             {title}
@@ -145,7 +145,7 @@ function CtaPanel({
             <Check
               className={cn(
                 "mt-0.5 size-4 shrink-0",
-                tone === "sell" ? "text-accent-foreground" : "text-violet-600",
+                tone === "sell" ? "text-accent-foreground" : "text-[#5B21B6]",
               )}
               strokeWidth={3}
             />
@@ -155,7 +155,7 @@ function CtaPanel({
       </ul>
       <Link
         href={to}
-        className="relative w-fit cursor-pointer rounded-[5px] bg-[#7c3aed] px-8 py-3 font-extrabold text-white transition-transform hover:-translate-y-0.5"
+        className="relative w-fit cursor-pointer rounded-[5px] bg-[#5B21B6] px-8 py-3 font-extrabold text-white transition-transform hover:-translate-y-0.5"
       >
         {action}
       </Link>
@@ -182,7 +182,7 @@ export default function ShopLanding() {
           </p>
           <h1 className="mt-1.5 font-display text-4xl leading-tight text-balance md:text-5xl">
             Shop for{" "}
-            <em className="text-violet-600">
+            <em className="text-[#5B21B6]">
               Used {category ? category.label : "Intimates"}
             </em>
           </h1>
@@ -206,7 +206,7 @@ export default function ShopLanding() {
 
       <Link
         href="/signin"
-        className="group flex cursor-pointer items-center justify-center gap-3 rounded-[5px] border border-violet-bright bg-primary px-4 py-6 text-xl font-extrabold text-primary-foreground shadow-[0_18px_40px_-18px_rgb(124_58_237/0.65)] transition-colors hover:bg-violet-bright"
+        className="group flex cursor-pointer items-center justify-center gap-3 rounded-[5px] border border-[#5B21B6] bg-primary px-4 py-6 text-xl font-extrabold text-primary-foreground shadow-[0_18px_40px_-18px_rgb(124_58_237/0.65)] transition-colors hover:bg-[#5B21B6]"
       >
         Get Started
         <ArrowRight className="size-6 transition-transform group-hover:translate-x-1" />

@@ -60,12 +60,12 @@ import { Detail, INNER, NURMA, OUTER, SANS, SERIF, SectionTitle, joinedAgo } fro
 /** Full-width violet action (Message Seller / Buy now) */
 const WIDE_ACTION = cn(
   SERIF,
-  "flex h-[50px] w-full cursor-pointer items-center justify-center rounded-[5px] bg-[#7c3aed] text-[13px] uppercase tracking-[0.08em] text-white transition-colors hover:bg-[#7c3aed] disabled:cursor-default disabled:opacity-60",
+  "flex h-[50px] w-full cursor-pointer items-center justify-center rounded-[5px] bg-[#5B21B6] text-[13px] uppercase tracking-[0.08em] text-white transition-colors hover:bg-[#5B21B6] disabled:cursor-default disabled:opacity-60",
 );
 /** Outlined violet action (View ALL Items) */
 const WIDE_OUTLINED = cn(
   SERIF,
-  "inline-flex h-[41px] cursor-pointer items-center justify-center rounded-[5px] border-2 border-[#7c3aed] px-6 text-[13px] tracking-[0.06em] text-[#7c3aed] transition-colors hover:bg-[#7c3aed] hover:text-white",
+  "inline-flex h-[41px] cursor-pointer items-center justify-center rounded-[5px] border-2 border-[#5B21B6] px-6 text-[13px] tracking-[0.06em] text-[#5B21B6] transition-colors hover:bg-[#5B21B6] hover:text-white",
 );
 /** "Payment Methods" style sub-heading inside the seller card */
 const SUBHEAD = cn(SERIF, "text-[20px] leading-tight text-white");
@@ -83,7 +83,7 @@ function Gallery({
   const current = images[active] ?? images[0];
   return (
     <div className="flex flex-col gap-3">
-      <div className="relative aspect-[8/5] overflow-hidden rounded-[5px] bg-[#202227] shadow-[0_6px_14px_rgba(0,0,0,0.35)]">
+      <div className="relative aspect-[8/5] overflow-hidden rounded-[5px] bg-[#202128] shadow-[0_6px_14px_rgba(12,15,21,0.35)]">
         {/* Click to see the whole picture in a popup */}
         {current && (
           <ZoomImage src={current.url} alt={title} className="size-full">
@@ -92,7 +92,7 @@ function Gallery({
         )}
         {locked && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#0c0f15]/30 text-white">
-            <span className="flex size-14 items-center justify-center rounded-full text-[#7c3aed] drop-shadow-md">
+            <span className="flex size-14 items-center justify-center rounded-full text-[#5B21B6] drop-shadow-md">
               <Lock className="size-6" />
             </span>
             <span className={cn(SERIF, "text-2xl")}>Locked content</span>
@@ -108,7 +108,7 @@ function Gallery({
               onClick={() => setActive(i)}
               className={cn(
                 "aspect-square cursor-pointer overflow-hidden rounded-[5px] border-2",
-                i === active ? "border-[#7c3aed]" : "border-transparent opacity-70 hover:opacity-100",
+                i === active ? "border-[#5B21B6]" : "border-transparent opacity-70 hover:opacity-100",
               )}
             >
               <img src={img.url} alt="" className="size-full object-cover" />
@@ -208,10 +208,10 @@ function SellerCard({ seller }: { seller: Seller }) {
       <ProfileAvatar
         name={seller.name}
         url={seller.avatarUrl}
-        className="size-[90px] shrink-0 rounded-[5px] bg-[#202227] text-3xl text-white/40"
+        className="size-[90px] shrink-0 rounded-[5px] bg-[#202128] text-3xl text-white/40"
       />
       <div className="flex min-w-0 flex-1 flex-col">
-        <span className={cn(SANS, "flex items-center gap-1 text-[13px] text-[#7c3aed]")}>
+        <span className={cn(SANS, "flex items-center gap-1 text-[13px] text-[#5B21B6]")}>
           {seller.isPro && <BadgeCheck className="size-[15px]" strokeWidth={1.75} />}
           {seller.isPro ? "Premium Seller" : "Seller"}
         </span>
@@ -220,12 +220,12 @@ function SellerCard({ seller }: { seller: Seller }) {
         </span>
         <span className={cn(SANS, "mt-1.5 flex flex-wrap items-center gap-x-8 gap-y-1 text-[13px] text-white")}>
           <span className="flex items-center gap-1" title={`${reviewCount} review${reviewCount === 1 ? "" : "s"}`}>
-            <Star className="size-[14px] text-[#7c3aed]" strokeWidth={1.75} />
+            <Star className="size-[14px] text-[#5B21B6]" strokeWidth={1.75} />
             {(rating ?? 0).toFixed(1)} ({reviewCount})
           </span>
           {seller.verified && (
             <span className="flex items-center gap-1">
-              <CircleCheck className="size-[14px] text-[#7c3aed]" strokeWidth={1.75} /> ID Verified
+              <CircleCheck className="size-[14px] text-[#5B21B6]" strokeWidth={1.75} /> ID Verified
             </span>
           )}
         </span>
@@ -266,10 +266,10 @@ function MoreFromSeller({ seller, currentId }: { seller: Seller; currentId: Id<"
           {seller.name}
         </Link>{" "}
         currently has{" "}
-        <span className="text-[#7c3aed]">
+        <span className="text-[#5B21B6]">
           {seller.activeListings} {seller.activeListings === 1 ? "item" : "items"} available
         </span>{" "}
-        &amp; joined Taboo Desires <span className="text-[#7c3aed]">{joinedAgo(seller.memberSince)}</span>
+        &amp; joined Taboo Desires <span className="text-[#5B21B6]">{joinedAgo(seller.memberSince)}</span>
       </p>
       <Link href={profile} className={cn(WIDE_OUTLINED, "self-start")}>
         View ALL Items from {seller.name}
@@ -336,13 +336,13 @@ function InstantContentView({
               ) : (
                 <p className="text-[14px] text-[#ffffff]">No description.</p>
               )}
-              <p className={cn(SERIF, "text-[26px] leading-none text-[#7c3aed]")}>${(listing.priceCents / 100).toFixed(2)} USD</p>
+              <p className={cn(SERIF, "text-[26px] leading-none text-[#5B21B6]")}>${(listing.priceCents / 100).toFixed(2)} USD</p>
               <h2 className={SUBHEAD}>Payment Methods</h2>
               <p className="flex items-center gap-2 text-[14px] text-white">
                 <CoinIcon className="size-5" /> Taboo Coins · unlocks instantly
               </p>
             </div>
-            <div className="mt-[22px] border-t border-[#7c3aed] pt-[22px]">
+            <div className="mt-[22px] border-t border-[#5B21B6] pt-[22px]">
               {listing.isOwner ? (
                 <OwnerActions listingId={listing._id} status={listing.status} isAuction={false} canDelete />
               ) : (
@@ -447,14 +447,14 @@ export default function ListingPage() {
                   className="gap-2 text-[16px] leading-[26px] [&>button]:h-[14px] [&>button]:px-1.5 [&>button]:py-0 [&>button]:text-[7px] [&>button]:uppercase [&>p]:text-white"
                 />
               )}
-              <p className={cn(SERIF, "text-[26px] leading-none text-[#7c3aed]")}>${(listing.priceCents / 100).toFixed(2)} USD</p>
+              <p className={cn(SERIF, "text-[26px] leading-none text-[#5B21B6]")}>${(listing.priceCents / 100).toFixed(2)} USD</p>
               <h2 className={SUBHEAD}>Payment Methods</h2>
               {!listing.isOwner && !buyBlocked && listing.status === "active" && listing.saleType === "fixed" && (
                 <CoinPay listingId={listing._id} priceCents={listing.priceCents} title={listing.title} />
               )}
             </div>
 
-            <div className="mt-[22px] border-t border-[#7c3aed] px-[10px] pt-[18px]">
+            <div className="mt-[22px] border-t border-[#5B21B6] px-[10px] pt-[18px]">
               {listing.isOwner ? (
                 // Only the seller sees these: they can't message themselves
                 <OwnerActions

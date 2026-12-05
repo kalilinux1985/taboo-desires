@@ -57,9 +57,9 @@ function TipMenu({ conversationId }: { conversationId: Id<"conversations"> }) {
           disabled={busy}
           aria-label="Send a coin tip"
           title="Send a coin tip"
-          className="h-11 shrink-0 cursor-pointer gap-1.5 rounded-[5px] border border-violet-600/60 px-3 text-white hover:bg-violet-600/20"
+          className="h-11 shrink-0 cursor-pointer gap-1.5 rounded-[5px] border border-[#5B21B6]/60 px-3 text-white hover:bg-[#5B21B6]/20"
         >
-          {busy ? <Spinner /> : <Coins className="size-5 text-violet-600" />}{" "}
+          {busy ? <Spinner /> : <Coins className="size-5 text-[#5B21B6]" />}{" "}
           <span className="hidden sm:inline">Tip</span>
         </Button>
       </DropdownMenuTrigger>
@@ -145,9 +145,9 @@ function Composer({
             onClick={() => setContractOpen(true)}
             aria-label="Send a contract"
             title="Send a contract"
-            className="h-11 shrink-0 cursor-pointer gap-1.5 rounded-[5px] border border-violet-600/60 px-3 text-white hover:bg-violet-600/20"
+            className="h-11 shrink-0 cursor-pointer gap-1.5 rounded-[5px] border border-[#5B21B6]/60 px-3 text-white hover:bg-[#5B21B6]/20"
           >
-            <FileSignature className="size-5 text-violet-600" /> <span className="hidden sm:inline">Contract</span>
+            <FileSignature className="size-5 text-[#5B21B6]" /> <span className="hidden sm:inline">Contract</span>
           </Button>
           <ContractDialog conversationId={conversationId} open={contractOpen} onOpenChange={setContractOpen} />
         </>
@@ -167,7 +167,7 @@ function Composer({
         size="icon"
         variant="ghost"
         disabled={!body.trim() || sending}
-        className="size-11 shrink-0 cursor-pointer text-violet-600 hover:bg-transparent hover:text-violet-600"
+        className="size-11 shrink-0 cursor-pointer text-[#5B21B6] hover:bg-transparent hover:text-[#5B21B6]"
         aria-label="Send message"
       >
         {sending ? <Spinner /> : <Send className="size-6" />}
@@ -180,11 +180,11 @@ function TypingBubble({ other }: { other: { name: string; avatarUrl: string | nu
   return (
     <div className="flex max-w-[80%] items-start gap-2 self-start" aria-live="polite">
       <ProfileAvatar name={other.name} url={other.avatarUrl} className="mt-0.5 size-9 rounded-[5px] text-sm" />
-      <div className="flex items-center gap-1 rounded-[5px] bg-[#202227] px-4 py-3" aria-label={`${other.name} is typing`}>
+      <div className="flex items-center gap-1 rounded-[5px] bg-[#202128] px-4 py-3" aria-label={`${other.name} is typing`}>
         {[0, 1, 2].map((i) => (
           <span
             key={i}
-            className="size-2 animate-bounce rounded-full bg-violet-600"
+            className="size-2 animate-bounce rounded-full bg-[#5B21B6]"
             style={{ animationDelay: `${i * 150}ms` }}
           />
         ))}
@@ -246,18 +246,18 @@ function MessageList({
             <div
               className={cn(
                 "whitespace-pre-wrap break-words rounded-[5px] border px-4 py-2 text-base",
-                mine ? "border-[#59595b40] bg-[#0C0F15] text-foreground" : "border-transparent bg-[#202227] text-foreground/90",
+                mine ? "border-[#59595b40] bg-[#0C0F15] text-foreground" : "border-transparent bg-[#202128] text-foreground/90",
               )}
             >
               {!!m.tipCoins && (
-                <span className="mb-1 inline-flex items-center gap-1 text-sm font-medium text-violet-600">
+                <span className="mb-1 inline-flex items-center gap-1 text-sm font-medium text-[#5B21B6]">
                   <Coins className="size-4" /> {m.tipCoins}-coin tip
                 </span>
               )}
               {m.tipCoins && m.body === `Sent a ${m.tipCoins}-coin tip` ? null : m.body}
               </div>
             {contractCard && m.contractId && <ContractCard contractId={m.contractId} />}
-            <span className="px-1 text-xs text-violet-600">
+            <span className="px-1 text-xs text-[#5B21B6]">
               {format(m._creationTime, "h:mm a")}
               {receipt && <span className="text-muted-foreground"> · {receipt}</span>}
             </span>
@@ -274,7 +274,7 @@ function MessageList({
               </div>
             )}
             {newDay && (
-              <p className="py-2 text-center text-sm text-violet-600">{format(m._creationTime, "MMM d, yyyy h:mm a")}</p>
+              <p className="py-2 text-center text-sm text-[#5B21B6]">{format(m._creationTime, "MMM d, yyyy h:mm a")}</p>
             )}
           </div>
         );
@@ -337,7 +337,7 @@ export default function ConversationThread({
         <ProfileAvatar name={convo.other.name} url={convo.other.avatarUrl} className="size-12 rounded-[5px] text-xl" />
         <div className="flex min-w-0 flex-1 flex-col">
           <p className="truncate text-lg font-bold">{convo.other.name}</p>
-          <p className={cn("truncate text-sm", otherTyping ? "text-violet-600" : "text-muted-foreground")}>
+          <p className={cn("truncate text-sm", otherTyping ? "text-[#5B21B6]" : "text-muted-foreground")}>
             {otherTyping
               ? "Typing…"
               : convo.otherLastSeenAt
@@ -349,7 +349,7 @@ export default function ConversationThread({
         </div>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon-sm" aria-label="Conversation options" className="cursor-pointer text-violet-600">
+            <Button variant="ghost" size="icon-sm" aria-label="Conversation options" className="cursor-pointer text-[#5B21B6]">
               <EllipsisVertical />
             </Button>
           </DropdownMenuTrigger>

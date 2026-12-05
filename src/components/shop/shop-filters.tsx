@@ -335,11 +335,11 @@ export function FilterGroups({
         const chosen = selection[group.key] ?? [];
         return (
           <AccordionItem key={group.key} value={group.key} className="border-b border-[#59595b40]">
-            <AccordionTrigger className="cursor-pointer items-center py-2 text-[15px] font-bold hover:no-underline [&>svg]:translate-y-0 [&>svg]:text-violet-600">
+            <AccordionTrigger className="cursor-pointer items-center py-2 text-[15px] font-bold hover:no-underline [&>svg]:translate-y-0 [&>svg]:text-[#5B21B6]">
               <span>
                 {group.label}
                 {chosen.length > 0 && (
-                  <span className="ml-2 rounded-full bg-violet-600 px-1.5 font-mono text-[11px] text-white">
+                  <span className="ml-2 rounded-full bg-[#5B21B6] px-1.5 font-mono text-[11px] text-white">
                     {chosen.length}
                   </span>
                 )}

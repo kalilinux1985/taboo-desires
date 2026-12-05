@@ -41,7 +41,7 @@ export default function AgeGate({ children }: { children?: ReactNode }) {
     <AlertDialog open={verified === false}>
       <AlertDialogContent>
         <AlertDialogHeader className="items-center text-center sm:items-center sm:text-center">
-          <div className="flex size-12 items-center justify-center rounded-full text-violet-600">
+          <div className="flex size-12 items-center justify-center rounded-full text-[#5B21B6]">
             <ShieldAlert className="size-6" />
           </div>
           <AlertDialogTitle className="font-display text-3xl">

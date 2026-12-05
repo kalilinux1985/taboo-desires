@@ -47,9 +47,9 @@ export default function VerificationPanel() {
   const rejected = state.status === "rejected";
 
   return (
-    <Card data-slot="card" className="flex flex-col gap-4 rounded-[5px] border border-sky-400/30 bg-sky-400/5 p-5 sm:flex-row sm:items-center sm:justify-between">
+    <Card data-slot="card" className="flex flex-col gap-4 rounded-[5px] border border-[#5B21B6]/30 bg-[#5B21B6]/5 p-5 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex min-w-0 gap-4">
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-sky-400/15 text-white">
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#5B21B6]/15 text-white">
           {pending ? <Clock /> : rejected ? <ShieldAlert /> : <BadgeCheck />}
         </span>
         <div className="min-w-0">

@@ -18,7 +18,7 @@ const buttonVariants = cva(
           "bg-secondary text-secondary-foreground hover:bg-secondary/80",
         ghost:
           "hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50",
-        link: "text-violet-600 underline-offset-4 hover:underline",
+        link: "text-[#5B21B6] underline-offset-4 hover:underline",
         // No look of its own: the caller's classes style it (still a shadcn Button underneath)
         plain: "gap-0 rounded-none text-[length:inherit] font-[inherit] whitespace-normal [&_svg:not([class*='size-'])]:size-6",
       },

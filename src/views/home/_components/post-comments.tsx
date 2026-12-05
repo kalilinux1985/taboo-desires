@@ -34,7 +34,7 @@ function SmallAvatar({ name, url }: { name: string; url: string | null }) {
       name={name}
       url={url}
       className={cn(
-        "bg-[#202227] text-sm text-white/40",
+        "bg-[#202128] text-sm text-white/40",
         profile ? "size-[27px] rounded-[5px]" : "size-[31px] rounded-full",
       )}
     />
@@ -42,10 +42,10 @@ function SmallAvatar({ name, url }: { name: string; url: string | null }) {
 }
 
 /** Comment box: the grey page color with an inner shadow (colors and shadow come from .comment-surface). */
-const COMMENT_BOX = "comment-surface rounded-[5px] bg-background shadow-[inset_0_3px_8px_rgba(0,0,0,0.28),inset_0_0_3px_rgba(0,0,0,0.28)]";
+const COMMENT_BOX = "comment-surface rounded-[5px] bg-background shadow-[inset_0_3px_8px_rgba(12,15,21,0.28),inset_0_0_3px_rgba(12,15,21,0.28)]";
 /** Profile comment box: the same, with a thin border. */
 const PROFILE_BOX =
-  "comment-surface rounded-[5px] border border-[#59595b40] bg-background shadow-[inset_0_3px_8px_rgba(0,0,0,0.28),inset_0_0_3px_rgba(0,0,0,0.28)]";
+  "comment-surface rounded-[5px] border border-[#59595b40] bg-background shadow-[inset_0_3px_8px_rgba(12,15,21,0.28),inset_0_0_3px_rgba(12,15,21,0.28)]";
 const boxClass = (v: Variant) => (v === "profile" ? PROFILE_BOX : COMMENT_BOX);
 
 const LINK_ACTION = "flex cursor-pointer items-center gap-1.5 transition-colors hover:text-white";
@@ -108,7 +108,7 @@ function CommentForm({
         type="submit"
         aria-label="Send"
         disabled={!body.trim() || sending}
-        className="absolute right-2 top-1/2 flex size-7 -translate-y-1/2 cursor-pointer items-center justify-center text-violet-600 disabled:cursor-default"
+        className="absolute right-2 top-1/2 flex size-7 -translate-y-1/2 cursor-pointer items-center justify-center text-[#5B21B6] disabled:cursor-default"
       >
         {sending ? <Spinner /> : <Send className="size-4" />}
       </Button>
@@ -170,7 +170,7 @@ function CommentItem({
               <span className="flex shrink-0 items-center gap-2 text-[10px] text-white">
                 <span title={new Date(comment._creationTime).toLocaleString()}>{shortAge(comment._creationTime)}</span>
                 {comment.canDelete ? (
-                  <Button variant="plain" size="none" type="button" aria-label="Delete comment" onClick={remove_} className="cursor-pointer hover:text-red-500">
+                  <Button variant="plain" size="none" type="button" aria-label="Delete comment" onClick={remove_} className="cursor-pointer hover:text-white">
                     <Trash2 className="size-3" />
                   </Button>
                 ) : (
@@ -191,7 +191,7 @@ function CommentItem({
                 title="Reply"
                 className={TEXT_ACTION}
               >
-                <MessageCircle className="size-4 text-violet-600" />
+                <MessageCircle className="size-4 text-[#5B21B6]" />
               </Button>
             </Authenticated>
             <div className="flex items-center gap-2.5">
@@ -203,7 +203,7 @@ function CommentItem({
                 onClick={like}
                 className={cn(TEXT_ACTION, "flex items-center gap-1.5")}
               >
-                <ThumbsUp className="size-4 text-violet-600" />
+                <ThumbsUp className="size-4 text-[#5B21B6]" />
                 <span>{comment.likeCount}</span>
               </Button>
               <LikerAvatars likers={comment.likers} total={comment.likeCount} size="sm" />
@@ -250,7 +250,7 @@ function CommentItem({
                   type="button"
                   aria-label="Delete comment"
                   onClick={() => remove({ commentId: comment._id }).catch((e) => toast.error(getErrorMessage(e, "Could not delete")))}
-                  className="cursor-pointer hover:text-red-500"
+                  className="cursor-pointer hover:text-white"
                 >
                   <Trash2 className="size-3" />
                 </Button>
@@ -269,9 +269,9 @@ function CommentItem({
               onClick={() => setReplying((r) => !r)}
               aria-label={`Reply to ${comment.author.name}`}
               title="Reply"
-              className={cn(LINK_ACTION, replying && "text-violet-600")}
+              className={cn(LINK_ACTION, replying && "text-[#5B21B6]")}
             >
-              <Reply className="size-4 text-violet-600" />
+              <Reply className="size-4 text-[#5B21B6]" />
             </Button>
           </Authenticated>
           <Button variant="plain" size="none"
@@ -284,8 +284,8 @@ function CommentItem({
             title={comment.likedByMe ? "Unlike" : "Like"}
             className={LINK_ACTION}
           >
-            <Heart className={cn("size-3.5", comment.likedByMe ? "text-violet-600" : "text-violet-600")} strokeWidth={comment.likedByMe ? 3 : 2} />
-            <span className={cn(comment.likedByMe && "text-violet-600")}>{comment.likeCount}</span>
+            <Heart className={cn("size-3.5", comment.likedByMe ? "text-[#5B21B6]" : "text-[#5B21B6]")} strokeWidth={comment.likedByMe ? 3 : 2} />
+            <span className={cn(comment.likedByMe && "text-[#5B21B6]")}>{comment.likeCount}</span>
           </Button>
           {isTop && comment.replyCount > 0 && (
             <Button variant="plain" size="none"
@@ -296,7 +296,7 @@ function CommentItem({
               title={showReplies ? "Hide replies" : "Show replies"}
               className={cn(LINK_ACTION, showReplies && "text-white")}
             >
-              <MessagesSquare className="size-3.5 text-violet-600" />
+              <MessagesSquare className="size-3.5 text-[#5B21B6]" />
               {comment.replyCount}
             </Button>
           )}
@@ -397,7 +397,7 @@ export default function PostComments({
       </Authenticated>
       <Unauthenticated>
         <p className="text-[13px] text-white">
-          <Link href="/signin" className="cursor-pointer text-violet-600 hover:underline">
+          <Link href="/signin" className="cursor-pointer text-[#5B21B6] hover:underline">
             Sign in
           </Link>{" "}
           to comment.

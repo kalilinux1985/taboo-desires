@@ -43,7 +43,7 @@ type CommentRow = {
 };
 
 /** Same look as the activity feed's comments: comment box with avatar on top, then grey comment bubbles. */
-const COMMENT_BOX = "comment-surface rounded-[5px] bg-background shadow-[inset_0_3px_8px_rgba(0,0,0,0.28),inset_0_0_3px_rgba(0,0,0,0.28)]";
+const COMMENT_BOX = "comment-surface rounded-[5px] bg-background shadow-[inset_0_3px_8px_rgba(12,15,21,0.28),inset_0_0_3px_rgba(12,15,21,0.28)]";
 
 /** Comments on one photo, styled like the feed. Photos on a post use the feed's own comments (with replies and likes). */
 function CommentsPanel({ photo }: { photo: Photo }) {
@@ -83,7 +83,7 @@ function OwnPhotoComments({ photo }: { photo: Photo }) {
     <div className="mt-1.5 flex flex-col gap-5">
       {isAuthenticated ? (
         <div className="flex items-center gap-1.5">
-          <ProfileAvatar name={me?.name ?? "?"} url={me?.avatarUrl ?? null} className="size-[31px] rounded-full bg-[#202227] text-sm text-white/40" />
+          <ProfileAvatar name={me?.name ?? "?"} url={me?.avatarUrl ?? null} className="size-[31px] rounded-full bg-[#202128] text-sm text-white/40" />
           <form onSubmit={submit} className="relative min-w-0 flex-1">
             <Input
               value={text}
@@ -99,7 +99,7 @@ function OwnPhotoComments({ photo }: { photo: Photo }) {
               type="submit"
               aria-label="Send"
               disabled={!text.trim() || busy}
-              className="absolute right-2 top-1/2 flex size-7 -translate-y-1/2 cursor-pointer items-center justify-center text-violet-600 disabled:cursor-default"
+              className="absolute right-2 top-1/2 flex size-7 -translate-y-1/2 cursor-pointer items-center justify-center text-[#5B21B6] disabled:cursor-default"
             >
               {busy ? <Spinner /> : <Send className="size-4" />}
             </Button>
@@ -107,7 +107,7 @@ function OwnPhotoComments({ photo }: { photo: Photo }) {
         </div>
       ) : (
         <p className="text-[13px] text-white">
-          <Link href="/signin" className="cursor-pointer text-violet-600 hover:underline">
+          <Link href="/signin" className="cursor-pointer text-[#5B21B6] hover:underline">
             Sign in
           </Link>{" "}
           to comment.
@@ -123,7 +123,7 @@ function OwnPhotoComments({ photo }: { photo: Photo }) {
               return (
                 <li key={c._id} className="flex gap-1.5">
                   <Link href={profile} className="h-fit shrink-0 cursor-pointer">
-                    <ProfileAvatar name={c.author.name} url={c.author.avatarUrl} className="size-[31px] rounded-full bg-[#202227] text-sm text-white/40" />
+                    <ProfileAvatar name={c.author.name} url={c.author.avatarUrl} className="size-[31px] rounded-full bg-[#202128] text-sm text-white/40" />
                   </Link>
                   <div className={cn(COMMENT_BOX, "flex min-h-[84px] min-w-0 flex-1 flex-col gap-1 px-[15px] py-2.5")}>
                     <div className="flex items-start justify-between gap-3">
@@ -133,7 +133,7 @@ function OwnPhotoComments({ photo }: { photo: Photo }) {
                       <span className="flex shrink-0 items-center gap-2 text-[10px] text-white">
                         <span title={new Date(c._creationTime).toLocaleString()}>{shortAge(c._creationTime)}</span>
                         {c.canDelete && (
-                          <Button variant="plain" size="none" type="button" aria-label="Delete comment" onClick={() => remove(c._id)} className="cursor-pointer hover:text-red-500">
+                          <Button variant="plain" size="none" type="button" aria-label="Delete comment" onClick={() => remove(c._id)} className="cursor-pointer hover:text-white">
                             <Trash2 className="size-3" />
                           </Button>
                         )}
@@ -184,9 +184,9 @@ function PhotoCard({ photo, isMe, onRemove }: { photo: Photo; isMe: boolean; onR
 
   return (
     // Outer frame around an inner card, as in the design
-    <div className="rounded-[3px] border border-[#59595b40] bg-[#202227] p-[14px] shadow-[0_4px_12px_rgba(0,0,0,0.35)]">
+    <div className="rounded-[3px] border border-[#59595b40] bg-[#202128] p-[14px] shadow-[0_4px_12px_rgba(12,15,21,0.35)]">
       <div className="group relative flex min-w-0 flex-col overflow-hidden rounded-[3px] border border-[#59595b40] bg-[#141519]">
-        <div className="relative aspect-square overflow-hidden bg-[#202227]">
+        <div className="relative aspect-square overflow-hidden bg-[#202128]">
           <ZoomImage src={photo.url} className="size-full">
             <img src={photo.url} alt={photo.caption} loading="lazy" className="size-full object-cover" />
           </ZoomImage>
@@ -215,7 +215,7 @@ function PhotoCard({ photo, isMe, onRemove }: { photo: Photo; isMe: boolean; onR
               aria-expanded={commenting}
               className="flex cursor-pointer items-center gap-0.5"
             >
-              {photo.commentCount} <MessageSquare className="size-[15px] text-[#7c3aed]" strokeWidth={1.75} />
+              {photo.commentCount} <MessageSquare className="size-[15px] text-[#5B21B6]" strokeWidth={1.75} />
             </Button>
             <Button
               variant="plain"
@@ -226,7 +226,7 @@ function PhotoCard({ photo, isMe, onRemove }: { photo: Photo; isMe: boolean; onR
               aria-pressed={photo.likedByMe}
               className="flex cursor-pointer items-center gap-0.5"
             >
-              {photo.likeCount} <Heart className={cn("size-[15px] text-[#7c3aed]", photo.likedByMe && "fill-current")} strokeWidth={1.75} />
+              {photo.likeCount} <Heart className={cn("size-[15px] text-[#5B21B6]", photo.likedByMe && "fill-current")} strokeWidth={1.75} />
             </Button>
             <span className="flex min-w-0 flex-wrap items-center gap-1 text-xs [&>a]:size-5">
               <LikerAvatars likers={photo.likers} total={photo.likeCount} postId={photo.postId ?? undefined} size="sm" />
@@ -300,15 +300,15 @@ export function PhotosTab({
         <div className="flex flex-col gap-1.5">
           <h2 className={cn(SERIF, "flex flex-wrap items-baseline gap-x-3 leading-tight")}>
             <span className="text-[26px] text-white">Photos</span>
-            <span className="text-[26px] text-[#7c3aed]">
+            <span className="text-[26px] text-[#5B21B6]">
               {total} {total === 1 ? "Image" : "Images"}
             </span>
           </h2>
-          <span className="h-0.5 w-[76px] bg-[#7c3aed]" />
+          <span className="h-0.5 w-[76px] bg-[#5B21B6]" />
         </div>
         {isMe && room > 0 && (
-          <Button type="button" variant="outline" onClick={() => setAdding(true)} className="h-[38px] cursor-pointer gap-2 border-2 border-[#7c3aed] text-white hover:bg-[#7c3aed]/20">
-            <ImagePlus className="size-4 text-[#7c3aed]" /> Add photo
+          <Button type="button" variant="outline" onClick={() => setAdding(true)} className="h-[38px] cursor-pointer gap-2 border-2 border-[#5B21B6] text-white hover:bg-[#5B21B6]/20">
+            <ImagePlus className="size-4 text-[#5B21B6]" /> Add photo
             {limit !== undefined && (
               <span className="font-mono text-xs text-white">
                 {ownCount ?? total}/{limit}
@@ -328,7 +328,7 @@ export function PhotosTab({
       </p>
 
       {/* Albums */}
-      <div role="tablist" aria-label="Photo albums" className="flex flex-wrap items-center gap-[18px] rounded-[3px] bg-[#141519] px-[10px] py-[16px] pb-[24px] shadow-[0_4px_12px_rgba(0,0,0,0.35)]">
+      <div role="tablist" aria-label="Photo albums" className="flex flex-wrap items-center gap-[18px] rounded-[3px] bg-[#141519] px-[10px] py-[16px] pb-[24px] shadow-[0_4px_12px_rgba(12,15,21,0.35)]">
         {[{ _id: "all" as const, name: "All Photos", photos: total }, ...(albums ?? [])].map((a) => (
           <Button
             key={a._id}
@@ -341,7 +341,7 @@ export function PhotosTab({
             className={cn(
               SERIF,
               "h-[32px] shrink-0 cursor-pointer rounded-[3px] border-2 bg-transparent px-[10px] text-[15px]",
-              album === a._id ? "border-[#7c3aed] text-[#7c3aed]" : "border-[#59595b40] text-white hover:border-[#7c3aed]",
+              album === a._id ? "border-[#5B21B6] text-[#5B21B6]" : "border-[#59595b40] text-white hover:border-[#5B21B6]",
             )}
           >
             {a.name} ({a.photos})
@@ -354,7 +354,7 @@ export function PhotosTab({
                 type="button"
                 variant="plain"
                 size="none"
-                className={cn(SERIF, "h-[32px] shrink-0 cursor-pointer gap-2 rounded-[3px] border-2 border-red-500 px-[10px] text-[15px] text-red-500 hover:bg-red-500/10")}
+                className={cn(SERIF, "h-[32px] shrink-0 cursor-pointer gap-2 rounded-[3px] border-2 border-[#5B21B6] px-[10px] text-[15px] text-white hover:bg-[#5B21B6]/10")}
               >
                 <Trash2 className="size-4" /> Delete album
               </Button>
@@ -369,7 +369,7 @@ export function PhotosTab({
               </AlertDialogHeader>
               <AlertDialogFooter>
                 <AlertDialogCancel className="cursor-pointer">Cancel</AlertDialogCancel>
-                <AlertDialogAction onClick={deleteAlbum} className="cursor-pointer bg-red-600 text-white hover:bg-red-700">
+                <AlertDialogAction onClick={deleteAlbum} className="cursor-pointer bg-[#5B21B6] text-white hover:bg-[#5B21B6]">
                   Delete album and photos
                 </AlertDialogAction>
               </AlertDialogFooter>
@@ -403,24 +403,24 @@ export function PhotosTab({
 /** PREVIOUS / NEXT bar under a paged grid. */
 export function Pager({ page, hasNext, onGo }: { page: number; hasNext: boolean; onGo: (page: number) => void }) {
   return (
-    <div className="mt-[44px] grid grid-cols-2 overflow-hidden border-2 border-[#7c3aed]">
+    <div className="mt-[44px] grid grid-cols-2 overflow-hidden border-2 border-[#5B21B6]">
       <Button
         type="button"
         variant="ghost"
         disabled={page === 0}
         onClick={() => onGo(Math.max(0, page - 1))}
-        className={cn(SANS, "h-[86px] cursor-pointer gap-4 rounded-none border-r-2 border-[#7c3aed] text-[30px] uppercase tracking-[0.02em] text-white hover:bg-[#7c3aed]/20 [&_svg]:size-7")}
+        className={cn(SANS, "h-[86px] cursor-pointer gap-4 rounded-none border-r-2 border-[#5B21B6] text-[30px] uppercase tracking-[0.02em] text-white hover:bg-[#5B21B6]/20 [&_svg]:size-7")}
       >
-        <ChevronLeft className="text-[#7c3aed]" /> Previous
+        <ChevronLeft className="text-[#5B21B6]" /> Previous
       </Button>
       <Button
         type="button"
         variant="ghost"
         disabled={!hasNext}
         onClick={() => onGo(page + 1)}
-        className={cn(SANS, "h-[86px] cursor-pointer gap-4 rounded-none text-[30px] uppercase tracking-[0.02em] text-white hover:bg-[#7c3aed]/20 [&_svg]:size-7")}
+        className={cn(SANS, "h-[86px] cursor-pointer gap-4 rounded-none text-[30px] uppercase tracking-[0.02em] text-white hover:bg-[#5B21B6]/20 [&_svg]:size-7")}
       >
-        Next <ChevronRight className="text-[#7c3aed]" />
+        Next <ChevronRight className="text-[#5B21B6]" />
       </Button>
     </div>
   );

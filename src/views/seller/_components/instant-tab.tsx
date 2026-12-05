@@ -28,9 +28,9 @@ function InstantCard({ listing }: { listing: Item }) {
   const media = mediaLabel(listing);
   const profileHref = listing.sellerUsername ? `/${listing.sellerUsername}` : `/seller/${listing.sellerId}`;
   return (
-    <div className="rounded-[5px] border border-[#59595b40] bg-[#202227] p-[10px] shadow-[0_6px_14px_rgba(0,0,0,0.35)]">
-      <div className="relative flex min-w-0 flex-col overflow-hidden rounded-[5px] border border-[#59595b40] bg-[#141519] shadow-[0_4px_10px_rgba(0,0,0,0.3)]">
-        <div className="relative aspect-[1.57] bg-[#202227]">
+    <div className="rounded-[5px] border border-[#59595b40] bg-[#202128] p-[10px] shadow-[0_6px_14px_rgba(12,15,21,0.35)]">
+      <div className="relative flex min-w-0 flex-col overflow-hidden rounded-[5px] border border-[#59595b40] bg-[#141519] shadow-[0_4px_10px_rgba(12,15,21,0.3)]">
+        <div className="relative aspect-[1.57] bg-[#202128]">
           <Link href={`/listing/${listing._id}`} className="absolute inset-0 block cursor-pointer overflow-hidden">
             {listing.imageUrl ? (
               <img src={listing.imageUrl} alt={listing.title} loading="lazy" className="size-full object-cover" />
@@ -44,7 +44,7 @@ function InstantCard({ listing }: { listing: Item }) {
           <Link
             href={profileHref}
             aria-label={`${listing.sellerName}'s profile`}
-            className="absolute bottom-[-4px] left-[16px] flex size-[66px] cursor-pointer items-center justify-center overflow-hidden rounded-[3px] bg-[#202227]"
+            className="absolute bottom-[-4px] left-[16px] flex size-[66px] cursor-pointer items-center justify-center overflow-hidden rounded-[3px] bg-[#202128]"
           >
             {listing.sellerAvatarUrl ? (
               <img src={listing.sellerAvatarUrl} alt="" className="size-full object-cover" />
@@ -54,22 +54,22 @@ function InstantCard({ listing }: { listing: Item }) {
           </Link>
         </div>
         <div className="flex min-h-[186px] flex-1 flex-col px-[11px] pb-[12px] pt-[16px]">
-          <Link href={profileHref} className={cn(NURMA, "truncate text-[18px] leading-tight text-[#7c3aed] hover:underline")}>
+          <Link href={profileHref} className={cn(NURMA, "truncate text-[18px] leading-tight text-[#5B21B6] hover:underline")}>
             {listing.sellerName}
           </Link>
-          <Link href={`/listing/${listing._id}`} className={cn(SERIF, "mt-0.5 truncate text-[17px] font-bold text-[#7c3aed] hover:underline")}>
+          <Link href={`/listing/${listing._id}`} className={cn(SERIF, "mt-0.5 truncate text-[17px] font-bold text-[#5B21B6] hover:underline")}>
             {listing.title}
           </Link>
           <p className={cn(SERIF, "mt-2.5 flex items-center gap-1.5 pl-[18px] text-[14px] text-white")}>
             {media.video ? (
-              <Video className="size-[18px] text-[#7c3aed]" strokeWidth={1.75} />
+              <Video className="size-[18px] text-[#5B21B6]" strokeWidth={1.75} />
             ) : (
-              <Images className="size-[16px] text-[#7c3aed]" strokeWidth={1.75} />
+              <Images className="size-[16px] text-[#5B21B6]" strokeWidth={1.75} />
             )}
-            <span className="text-[#7c3aed]">{media.text}</span> ready to be unlocked!
+            <span className="text-[#5B21B6]">{media.text}</span> ready to be unlocked!
           </p>
           <p className={cn(SERIF, "mt-3 line-clamp-2 text-[15px] leading-[20px] text-white")}>{listing.description}</p>
-          <span className={cn(SERIF, "mt-auto pt-3 text-[21px] text-[#7c3aed] tabular-nums")}>
+          <span className={cn(SERIF, "mt-auto pt-3 text-[21px] text-[#5B21B6] tabular-nums")}>
             ${(listing.priceCents / 100).toFixed(2)} <span className="text-[13px]">USD</span>
           </span>
         </div>
@@ -77,7 +77,7 @@ function InstantCard({ listing }: { listing: Item }) {
           listingId={listing._id}
           sellerId={listing.sellerId}
           variant="bookmark"
-          className="absolute bottom-[14px] right-[12px] text-[#7c3aed] [&_svg]:size-[17px]"
+          className="absolute bottom-[14px] right-[12px] text-[#5B21B6] [&_svg]:size-[17px]"
         />
       </div>
     </div>
@@ -104,11 +104,11 @@ export function InstantTab({ sellerId, total: allCount, isMe }: { sellerId: Id<"
       <div className="flex flex-col gap-1.5">
         <h2 className={cn(NURMA, "flex flex-wrap items-baseline gap-x-1.5 leading-tight")}>
           <span className="text-[27px] text-white">Instant Content</span>
-          <span className="text-[25px] text-[#7c3aed]">
+          <span className="text-[25px] text-[#5B21B6]">
             {allCount} {allCount === 1 ? "Item" : "Items"}
           </span>
         </h2>
-        <span className="h-[3px] w-[62px] rounded-full bg-[#7c3aed]" />
+        <span className="h-[3px] w-[62px] rounded-full bg-[#5B21B6]" />
       </div>
         {isMe && <PostContentButton />}
       </div>
