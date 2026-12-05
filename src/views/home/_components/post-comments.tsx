@@ -6,7 +6,7 @@ import ReportButton from "@/components/report-button.tsx";
 import { useBackendAuth, usePaginatedQuery, useMutation, useQuery } from "@/lib/backend/react.tsx";
 import { Authenticated, Unauthenticated } from "@/lib/backend/react.tsx";
 import Link from "next/link";
-import { Heart, MessageCircle, MessagesSquare, Reply, Send, ThumbsUp, Trash2 } from "lucide-react";
+import { MessageSquare, MessageSquareHeart, Reply, Send, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { api } from "@/lib/backend/api.ts";
 import type { FunctionReturnType, Id } from "@/lib/backend/types.ts";
@@ -35,7 +35,7 @@ function SmallAvatar({ name, url }: { name: string; url: string | null }) {
       url={url}
       className={cn(
         "bg-[#202128] text-sm text-white/40",
-        profile ? "size-[27px] rounded-[5px]" : "size-[31px] rounded-full",
+        profile ? "size-[27px] rounded-[2px]" : "size-[31px] rounded-[2px]",
       )}
     />
   );
@@ -110,7 +110,7 @@ function CommentForm({
         disabled={!body.trim() || sending}
         className="absolute right-2 top-1/2 flex size-7 -translate-y-1/2 cursor-pointer items-center justify-center text-[#5B21B6] disabled:cursor-default"
       >
-        {sending ? <Spinner /> : <Send className="size-4" />}
+        {sending ? <Spinner /> : <Send color="#7f22fe" strokeWidth={1.75} className="size-4" />}
       </Button>
     </form>
   );
@@ -191,7 +191,7 @@ function CommentItem({
                 title="Reply"
                 className={TEXT_ACTION}
               >
-                <MessageCircle className="size-4 text-[#5B21B6]" />
+                <Reply color="#7f22fe" strokeWidth={1.75} className="size-4" />
               </Button>
             </Authenticated>
             <div className="flex items-center gap-2.5">
@@ -203,7 +203,7 @@ function CommentItem({
                 onClick={like}
                 className={cn(TEXT_ACTION, "flex items-center gap-1.5")}
               >
-                <ThumbsUp className="size-4 text-[#5B21B6]" />
+                <MessageSquareHeart color="#7f22fe" strokeWidth={1.75} className="size-4" />
                 <span>{comment.likeCount}</span>
               </Button>
               <LikerAvatars likers={comment.likers} total={comment.likeCount} size="sm" />
@@ -271,7 +271,7 @@ function CommentItem({
               title="Reply"
               className={cn(LINK_ACTION, replying && "text-[#5B21B6]")}
             >
-              <Reply className="size-4 text-[#5B21B6]" />
+              <Reply color="#7f22fe" strokeWidth={1.75} className="size-4" />
             </Button>
           </Authenticated>
           <Button variant="plain" size="none"
@@ -284,7 +284,7 @@ function CommentItem({
             title={comment.likedByMe ? "Unlike" : "Like"}
             className={LINK_ACTION}
           >
-            <Heart className={cn("size-3.5", comment.likedByMe ? "text-[#5B21B6]" : "text-[#5B21B6]")} strokeWidth={comment.likedByMe ? 3 : 2} />
+            <MessageSquareHeart color="#7f22fe" strokeWidth={1.75} className="size-3.5" />
             <span className={cn(comment.likedByMe && "text-[#5B21B6]")}>{comment.likeCount}</span>
           </Button>
           {isTop && comment.replyCount > 0 && (
@@ -296,7 +296,7 @@ function CommentItem({
               title={showReplies ? "Hide replies" : "Show replies"}
               className={cn(LINK_ACTION, showReplies && "text-white")}
             >
-              <MessagesSquare className="size-3.5 text-[#5B21B6]" />
+              <MessageSquare color="#7f22fe" strokeWidth={1.75} className="size-3.5" />
               {comment.replyCount}
             </Button>
           )}
