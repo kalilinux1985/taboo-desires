@@ -3,7 +3,7 @@ import ReportButton from "@/components/report-button.tsx";
 import ZoomImage from "@/components/zoom-image.tsx";
 import Link from "next/link";
 import { useMutation } from "@/lib/backend/react.tsx";
-import { Clock, Heart, Lock, MessageCircle, MoreHorizontal, Trash2 } from "lucide-react";
+import { Clock, Lock, MessageSquare, MessageSquareHeart, MoreHorizontal, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { api } from "@/lib/backend/api.ts";
 import { Button } from "@/components/ui/button.tsx";
@@ -101,11 +101,11 @@ export default function PostCard({ item, online }: { item: FeedItem; online: boo
 
   return (
     <article className="flex gap-3 rounded-[5px] border border-[#59595b40] bg-[#202128] p-4 shadow-[0_14px_34px_-8px_rgba(12,15,21,0.3)] sm:gap-4">
-      <Link href={profile} className="relative h-fit shrink-0 cursor-pointer rounded-[4px] outline-none ring-0 focus:outline-none focus-visible:outline-none focus-visible:ring-0">
+      <Link href={profile} className="relative h-fit shrink-0 cursor-pointer rounded-[2px] outline-none ring-0 focus:outline-none focus-visible:outline-none focus-visible:ring-0">
         <ProfileAvatar
           name={item.author.name}
           url={item.author.avatarUrl}
-          className="size-12 rounded-[4px] border-0 bg-[#202128] text-xl text-white/40 sm:size-14 sm:text-2xl"
+          className="size-12 rounded-[2px] border-0 bg-[#202128] text-xl text-white/40 sm:size-14 sm:text-2xl"
         />
         {online && (
           <span
@@ -167,7 +167,7 @@ export default function PostCard({ item, online }: { item: FeedItem; online: boo
             title="Comments"
             className={cn(action, "border-r border-[#59595b40] pr-3", showComments && "text-white")}
           >
-            <MessageCircle className="size-4 text-[#5B21B6]" />
+            <MessageSquare color="#7f22fe" strokeWidth={1.75} className="size-4" />
             <span>{item.commentCount}</span>
           </Button>
           <Button variant="plain" size="none"
@@ -178,7 +178,7 @@ export default function PostCard({ item, online }: { item: FeedItem; online: boo
             title={item.likedByMe ? "Unlike" : "Like"}
             className={action}
           >
-            <Heart className={cn("size-4", item.likedByMe ? "text-[#5B21B6]" : "text-[#5B21B6]")} strokeWidth={item.likedByMe ? 3 : 2} />
+            <MessageSquareHeart color="#7f22fe" strokeWidth={1.75} className="size-4" />
             <span className={cn(item.likedByMe && "text-[#5B21B6]")}>{item.likeCount}</span>
           </Button>
           <span className="flex min-w-0 items-center gap-1 text-xs [&>a]:size-5">
