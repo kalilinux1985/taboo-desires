@@ -49,7 +49,7 @@ export default function CoinsPage() {
         </header>
 
         {isAuthenticated && (
-          <Card data-slot="card" className="flex-row items-center justify-between gap-4 rounded-[5px] border-[#59595b40] bg-[#202227] p-6">
+          <Card data-slot="card" className="flex-row items-center justify-between gap-4 rounded-[5px] border-[#59595b40] bg-[#202128] p-6">
             <div>
               <p className="text-sm text-white/70">Your balance</p>
               <p className="mt-1 flex items-center gap-2 text-3xl font-bold tabular-nums">
@@ -70,7 +70,7 @@ export default function CoinsPage() {
               <Card
                 key={p.coins}
                 data-slot="card"
-                className="relative gap-3 rounded-[5px] border-[#59595b40] bg-[#202227] p-5"
+                className="relative gap-3 rounded-[5px] border-[#59595b40] bg-[#202128] p-5"
               >
                 <p className="flex items-center gap-2 text-2xl font-bold">
                   <CoinIcon className="size-6" /> {p.coins.toLocaleString("en-US")}
@@ -79,7 +79,7 @@ export default function CoinsPage() {
                 <Button
                   type="button"
                   onClick={() => (isAuthenticated ? toast("Buying coins is coming soon") : signin())}
-                  className="mt-1 h-10 cursor-pointer rounded-[5px] bg-[#7c3aed] text-white hover:bg-[#7c3aed]/85"
+                  className="mt-1 h-10 cursor-pointer rounded-[5px] bg-[#5B21B6] text-white hover:bg-[#5B21B6]/85"
                 >
                   Buy for ${(p.priceCents / 100).toFixed(2)}
                 </Button>
@@ -97,7 +97,7 @@ export default function CoinsPage() {
             ) : !data || data.history.length === 0 ? (
               <p className="text-sm text-white/70">No coin activity yet.</p>
             ) : (
-              <Card data-slot="card" className="gap-0 overflow-hidden rounded-[5px] border-[#59595b40] bg-[#202227] p-0">
+              <Card data-slot="card" className="gap-0 overflow-hidden rounded-[5px] border-[#59595b40] bg-[#202128] p-0">
                 {data.history.map((h) => (
                   <div key={h._id} className="flex items-center justify-between gap-4 border-b border-[#59595b40] px-4 py-3 last:border-0">
                     <div className="min-w-0">
@@ -114,7 +114,7 @@ export default function CoinsPage() {
                       <p className="text-xs text-white/60">{format(h._creationTime, "MMM d, yyyy h:mm a")}</p>
                     </div>
                     <div className="shrink-0 text-right">
-                      <p className={cn("text-sm font-semibold tabular-nums", h.delta > 0 ? "text-green-500" : "text-white")}>
+                      <p className={cn("text-sm font-semibold tabular-nums", h.delta > 0 ? "text-white" : "text-white")}>
                         {h.delta > 0 ? "+" : ""}
                         {h.delta.toLocaleString("en-US")}
                       </p>

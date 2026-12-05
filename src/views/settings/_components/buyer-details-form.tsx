@@ -63,13 +63,13 @@ export default function BuyerDetailsForm({ initial }: { initial: BuyerDetails })
             <div key={field.key} className="grid gap-2">
               <Label htmlFor={id}>
                 {field.label}
-                {required && <span className="text-red-500">*</span>}
+                {required && <span className="text-white">*</span>}
               </Label>
               <Select
                 value={value ?? (required ? "" : NONE)}
                 onValueChange={(v) => setDetails((d) => ({ ...d, [field.key]: v === NONE ? undefined : v }))}
               >
-                <SelectTrigger id={id} aria-required={required} className={cn("w-full cursor-pointer", required && !value && "ring-1 ring-red-500/70")}>
+                <SelectTrigger id={id} aria-required={required} className={cn("w-full cursor-pointer", required && !value && "ring-1 ring-[#5B21B6]/70")}>
                   <SelectValue placeholder={required ? "Required: choose one" : "Choose"} />
                 </SelectTrigger>
                 <SelectContent className="settings-menu max-h-72 bg-[#111317] shadow-none">

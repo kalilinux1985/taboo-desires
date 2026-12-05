@@ -19,7 +19,7 @@ export default function FindMembers({ accountType }: { accountType: "seller" | "
     <div className="mx-auto w-full max-w-5xl px-4 py-8">
       <h1 className="pb-4 text-2xl font-bold text-white">{title}</h1>
       <div className="relative mb-6 max-w-md">
-        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-violet-600" />
+        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#5B21B6]" />
         <Input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
@@ -42,7 +42,7 @@ export default function FindMembers({ accountType }: { accountType: "seller" | "
             <Link
               key={m._id}
               href={`/seller/${m._id}`}
-              className="flex flex-col items-center gap-2 rounded-[5px] p-2 text-center transition-colors hover:bg-[#202227]"
+              className="flex flex-col items-center gap-2 rounded-[5px] p-2 text-center transition-colors hover:bg-[#202128]"
             >
               <ProfileAvatar name={m.name} url={m.avatarUrl} className="size-16 text-2xl" />
               <span className="flex max-w-full items-center gap-1 text-sm font-medium text-white">

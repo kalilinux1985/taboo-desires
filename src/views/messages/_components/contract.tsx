@@ -42,10 +42,10 @@ export function buildSchedule(totalCents: number, count: number, first: string, 
 }
 
 const STATUS: Record<ContractData["status"], { label: string; className: string }> = {
-  pending: { label: "Waiting for buyer", className: "bg-violet-600 text-white" },
-  accepted: { label: "Accepted", className: "bg-green-600 text-white" },
-  rejected: { label: "Rejected", className: "bg-red-600 text-white" },
-  cancelled: { label: "Withdrawn", className: "bg-[#202227] text-white" },
+  pending: { label: "Waiting for buyer", className: "bg-[#5B21B6] text-white" },
+  accepted: { label: "Accepted", className: "bg-[#5B21B6] text-white" },
+  rejected: { label: "Rejected", className: "bg-[#5B21B6] text-white" },
+  cancelled: { label: "Withdrawn", className: "bg-[#202128] text-white" },
 };
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
@@ -63,7 +63,7 @@ export function ContractTerms({ c }: { c: Omit<ContractData, "role" | "comments"
     <div className="flex flex-col">
       <Row label="Item">
         {c.itemUrl ? (
-          <a href={c.listingId ? `/listing/${c.listingId}` : c.itemUrl} target={c.listingId ? undefined : "_blank"} rel="noreferrer" className="inline-flex items-center gap-1 text-violet-600 hover:underline">
+          <a href={c.listingId ? `/listing/${c.listingId}` : c.itemUrl} target={c.listingId ? undefined : "_blank"} rel="noreferrer" className="inline-flex items-center gap-1 text-[#5B21B6] hover:underline">
             <span className="truncate">{c.itemTitle}</span> <ExternalLink className="size-3.5 shrink-0" />
           </a>
         ) : (
@@ -79,14 +79,14 @@ export function ContractTerms({ c }: { c: Omit<ContractData, "role" | "comments"
       </Row>
       {c.paymentMethod && <Row label="Paid by">{c.paymentMethod}</Row>}
       <div className="mt-2 overflow-hidden rounded-[5px] border border-[#59595b40]">
-        <div className="grid grid-cols-[2.5rem_1fr_auto] bg-[#202227] px-3 py-1.5 text-xs uppercase tracking-wide text-white/70">
+        <div className="grid grid-cols-[2.5rem_1fr_auto] bg-[#202128] px-3 py-1.5 text-xs uppercase tracking-wide text-white/70">
           <span>#</span>
           <span>Due date</span>
           <span>Amount</span>
         </div>
         {c.schedule.map((p, i) => (
           <div key={i} className="grid grid-cols-[2.5rem_1fr_auto] border-t border-[#59595b40] px-3 py-1.5 text-sm text-white">
-            <span className="text-violet-600">{i + 1}</span>
+            <span className="text-[#5B21B6]">{i + 1}</span>
             <span>{dateLabel(p.dueDate)}</span>
             <span className="tabular-nums">{usd(p.amountCents)}</span>
           </div>
@@ -124,9 +124,9 @@ export function ContractCardView({
   const pending = c.status === "pending";
 
   return (
-    <div className="w-full max-w-[460px] overflow-hidden rounded-[5px] border border-violet-600/60 bg-[#141519] shadow-[0_6px_16px_rgba(0,0,0,0.35)]">
-      <div className="flex items-center gap-3 bg-violet-600/15 px-4 py-3">
-        <span className="flex size-9 items-center justify-center rounded-[5px] bg-violet-600 text-white">
+    <div className="w-full max-w-[460px] overflow-hidden rounded-[5px] border border-[#5B21B6]/60 bg-[#141519] shadow-[0_6px_16px_rgba(12,15,21,0.35)]">
+      <div className="flex items-center gap-3 bg-[#5B21B6]/15 px-4 py-3">
+        <span className="flex size-9 items-center justify-center rounded-[5px] bg-[#5B21B6] text-white">
           <FileSignature className="size-5" />
         </span>
         <div className="min-w-0 flex-1">
@@ -144,9 +144,9 @@ export function ContractCardView({
         <div className="flex flex-col gap-2 border-t border-[#59595b40] px-4 py-3">
           <p className="text-xs uppercase tracking-wide text-white/70">Comments</p>
           {c.comments.map((m) => (
-            <div key={m._id} className="rounded-[5px] bg-[#202227] px-3 py-2">
+            <div key={m._id} className="rounded-[5px] bg-[#202128] px-3 py-2">
               <p className="text-xs">
-                <span className="font-bold text-violet-600">{m.mine ? "You" : m.authorName}</span>{" "}
+                <span className="font-bold text-[#5B21B6]">{m.mine ? "You" : m.authorName}</span>{" "}
                 <span className="text-white/60">{format(m._creationTime, "MMM d, h:mm a")}</span>
               </p>
               <p className="mt-0.5 whitespace-pre-wrap break-words text-sm text-white">{m.body}</p>
@@ -171,7 +171,7 @@ export function ContractCardView({
             <Button type="button" variant="ghost" size="sm" className="cursor-pointer" onClick={() => setCommenting(false)}>
               Cancel
             </Button>
-            <Button type="submit" size="sm" disabled={busy || !text.trim()} className="cursor-pointer bg-violet-600 text-white hover:bg-violet-600">
+            <Button type="submit" size="sm" disabled={busy || !text.trim()} className="cursor-pointer bg-[#5B21B6] text-white hover:bg-[#5B21B6]">
               <Send /> Post comment
             </Button>
           </div>
@@ -181,26 +181,26 @@ export function ContractCardView({
       <div className="flex flex-wrap items-center gap-2 border-t border-[#59595b40] bg-[#141519] px-4 py-3">
         {pending && c.role === "buyer" && (
           <>
-            <Button size="sm" disabled={busy} onClick={onAccept} className="cursor-pointer bg-green-600 text-white hover:bg-green-500">
+            <Button size="sm" disabled={busy} onClick={onAccept} className="cursor-pointer bg-[#5B21B6] text-white hover:bg-[#5B21B6]">
               <Check /> Accept
             </Button>
-            <Button size="sm" disabled={busy} onClick={onReject} className="cursor-pointer bg-red-600 text-white hover:bg-red-500">
+            <Button size="sm" disabled={busy} onClick={onReject} className="cursor-pointer bg-[#5B21B6] text-white hover:bg-[#5B21B6]">
               <X /> Reject
             </Button>
           </>
         )}
         {!commenting && (
-          <Button size="sm" variant="outline" disabled={busy} onClick={() => setCommenting(true)} className="cursor-pointer border-violet-600 text-white hover:bg-violet-600/20">
+          <Button size="sm" variant="outline" disabled={busy} onClick={() => setCommenting(true)} className="cursor-pointer border-[#5B21B6] text-white hover:bg-[#5B21B6]/20">
             <MessageSquarePlus /> Add comment
           </Button>
         )}
         {pending && c.role === "seller" && (
-          <Button size="sm" variant="ghost" disabled={busy} onClick={onWithdraw} className="ml-auto cursor-pointer text-red-500 hover:bg-red-500/10 hover:text-red-500">
+          <Button size="sm" variant="ghost" disabled={busy} onClick={onWithdraw} className="ml-auto cursor-pointer text-white hover:bg-[#5B21B6]/10 hover:text-white">
             Withdraw
           </Button>
         )}
         {c.status === "accepted" && (
-          <Link href="/orders" className="ml-auto text-sm text-violet-600 hover:underline">
+          <Link href="/orders" className="ml-auto text-sm text-[#5B21B6] hover:underline">
             View order
           </Link>
         )}
@@ -362,7 +362,7 @@ export function ContractFormFields({
       <div className="flex flex-col gap-1.5">
         <Label>Payment schedule</Label>
         <div className="overflow-hidden rounded-[5px] border border-[#59595b40]">
-          <div className="grid grid-cols-[2.5rem_1fr_8rem] bg-[#202227] px-3 py-1.5 text-xs uppercase tracking-wide text-white/70">
+          <div className="grid grid-cols-[2.5rem_1fr_8rem] bg-[#202128] px-3 py-1.5 text-xs uppercase tracking-wide text-white/70">
             <span>#</span>
             <span>Due date</span>
             <span>Amount</span>
@@ -372,7 +372,7 @@ export function ContractFormFields({
           ) : (
             values.schedule.map((p, i) => (
               <div key={i} className="grid grid-cols-[2.5rem_1fr_8rem] items-center gap-2 border-t border-[#59595b40] px-3 py-1.5">
-                <span className="text-sm text-violet-600">{i + 1}</span>
+                <span className="text-sm text-[#5B21B6]">{i + 1}</span>
                 <Input
                   type="date"
                   value={p.dueDate}
@@ -398,7 +398,7 @@ export function ContractFormFields({
           )}
         </div>
         {values.schedule.length > 0 && (
-          <p className={cn("text-xs", sum === totalCents ? "text-green-500" : "text-red-500")}>
+          <p className={cn("text-xs", sum === totalCents ? "text-white" : "text-white")}>
             Payments add up to {usd(sum)} of {usd(totalCents)}
             {sum === totalCents ? " ✓" : ". Adjust the amounts so they match the total."}
           </p>
@@ -474,7 +474,7 @@ export function ContractDialog({
         <form onSubmit={submit} className="flex flex-col gap-5">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <FileSignature className="size-5 text-violet-600" /> New sales contract
+              <FileSignature className="size-5 text-[#5B21B6]" /> New sales contract
             </DialogTitle>
             <DialogDescription>Set the price and payment plan. The buyer can accept, reject or comment on it here in Messages.</DialogDescription>
           </DialogHeader>
@@ -483,7 +483,7 @@ export function ContractDialog({
             <Button type="button" variant="ghost" className="cursor-pointer" onClick={() => onOpenChange(false)}>
               Cancel
             </Button>
-            <Button type="submit" disabled={busy} className="cursor-pointer bg-violet-600 text-white hover:bg-violet-600">
+            <Button type="submit" disabled={busy} className="cursor-pointer bg-[#5B21B6] text-white hover:bg-[#5B21B6]">
               {busy ? <Spinner /> : <Send />} Send contract
             </Button>
           </DialogFooter>

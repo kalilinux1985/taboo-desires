@@ -48,7 +48,7 @@ function BigPrice({ cents }: { cents: number }) {
   const dollars = Math.floor(cents / 100);
   const rest = String(cents % 100).padStart(2, "0");
   return (
-    <p className="flex items-baseline justify-center font-display text-violet-600">
+    <p className="flex items-baseline justify-center font-display text-[#5B21B6]">
       <span className="text-6xl font-bold tracking-tight">${dollars}</span>
       <span className="text-2xl font-bold">.{rest}</span>
     </p>
@@ -89,9 +89,9 @@ function PlanActions({ months, mine }: { months: number; mine: Mine | null }) {
 
 function PlanCard({ months, discount, mine }: { months: number; discount: number; mine: Mine | null | undefined }) {
   return (
-    <div className="relative flex flex-col gap-4 overflow-hidden rounded-[5px] border bg-card p-6 text-center shadow-[0_14px_34px_-8px_rgba(0,0,0,0.3)]">
+    <div className="relative flex flex-col gap-4 overflow-hidden rounded-[5px] border bg-card p-6 text-center shadow-[0_14px_34px_-8px_rgba(12,15,21,0.3)]">
       {discount > 0 && (
-        <span className="absolute -right-10 top-6 w-36 rotate-45 bg-violet-600 py-1 text-center text-[11px] font-bold uppercase tracking-wider text-white">
+        <span className="absolute -right-10 top-6 w-36 rotate-45 bg-[#5B21B6] py-1 text-center text-[11px] font-bold uppercase tracking-wider text-white">
           Save {discount}%
         </span>
       )}
@@ -122,7 +122,7 @@ function CurrentPlan({ mine }: { mine: Mine | null | undefined }) {
     return (
       <div className="flex flex-col items-center gap-2 rounded-[5px] border border-primary/30 bg-primary/10 p-4 text-sm sm:flex-row sm:justify-between">
         <p className="flex items-center gap-2">
-          <Clock className="size-4 shrink-0 text-violet-600" />
+          <Clock className="size-4 shrink-0 text-[#5B21B6]" />
           {mine.plan === "pro" && mine.expiresAt ? "Your renewal request is being reviewed." : "Your Premium request is being reviewed."}
         </p>
         <Button
@@ -143,7 +143,7 @@ function CurrentPlan({ mine }: { mine: Mine | null | undefined }) {
   if (mine.plan === "pro" && mine.expiresAt && Date.parse(mine.expiresAt) > Date.now()) {
     return (
       <p className="flex items-center justify-center gap-2 rounded-[5px] border border-primary/30 bg-primary/10 p-4 text-center text-sm">
-        <CircleCheck className="size-4 text-violet-600" />
+        <CircleCheck className="size-4 text-[#5B21B6]" />
         You're Premium until {format(new Date(mine.expiresAt), "MMM d, yyyy")}. Pick a plan below to extend it.
       </p>
     );
@@ -156,7 +156,7 @@ function Plans() {
   const mine = useQuery(api.subscriptions.mine, access ? {} : "skip");
   if (access && access.accountType === "buyer" && !access.isAdmin) {
     return (
-      <p className="rounded-[5px] border bg-card p-6 text-center text-muted-foreground shadow-[0_14px_34px_-8px_rgba(0,0,0,0.3)]">
+      <p className="rounded-[5px] border bg-card p-6 text-center text-muted-foreground shadow-[0_14px_34px_-8px_rgba(12,15,21,0.3)]">
         Premium is for sellers. Buyer accounts are always free.
       </p>
     );
@@ -189,7 +189,7 @@ export default function PricingPage() {
       <div className="pointer-events-none absolute left-1/2 top-0 h-[480px] w-[900px] -translate-x-1/2 rounded-full bg-primary/15 blur-3xl" />
       {reason && (
         <p className="relative flex items-center justify-center gap-2 bg-primary/25 px-4 py-2.5 text-center text-sm font-semibold">
-          <Lock className="size-4 shrink-0 text-violet-600" /> {reason}
+          <Lock className="size-4 shrink-0 text-[#5B21B6]" /> {reason}
         </p>
       )}
       <div className="relative mx-auto flex max-w-6xl flex-col gap-8 px-4 py-10 md:py-16">
@@ -200,19 +200,19 @@ export default function PricingPage() {
           className="flex flex-col items-center gap-3 border-b pb-8 text-center"
         >
           <h1 className="flex flex-wrap items-center justify-center gap-x-3 font-display text-4xl text-balance md:text-6xl">
-            <Medal className="size-10 text-violet-600 md:size-12" /> Become Premium &amp; start making money!
+            <Medal className="size-10 text-[#5B21B6] md:size-12" /> Become Premium &amp; start making money!
           </h1>
-          <p className="text-lg font-semibold text-violet-600">One sale can cover your whole plan.</p>
+          <p className="text-lg font-semibold text-[#5B21B6]">One sale can cover your whole plan.</p>
         </motion.header>
 
-        <ul className="mx-auto flex w-full max-w-2xl flex-col items-center gap-2 rounded-[5px] border bg-card/60 px-5 py-5 text-center shadow-[0_14px_34px_-8px_rgba(0,0,0,0.3)]">
+        <ul className="mx-auto flex w-full max-w-2xl flex-col items-center gap-2 rounded-[5px] border bg-card/60 px-5 py-5 text-center shadow-[0_14px_34px_-8px_rgba(12,15,21,0.3)]">
           {PERKS.map((p) => (
             <li key={p} className="flex items-center gap-2">
-              <CircleCheck className="size-4 shrink-0 text-violet-600" /> {p}
+              <CircleCheck className="size-4 shrink-0 text-[#5B21B6]" /> {p}
             </li>
           ))}
           <li className="flex items-center gap-2 font-bold">
-            <CircleCheck className="size-4 shrink-0 text-violet-600" /> Save up to 50% with longer plans!
+            <CircleCheck className="size-4 shrink-0 text-[#5B21B6]" /> Save up to 50% with longer plans!
           </li>
         </ul>
 
@@ -223,11 +223,11 @@ export default function PricingPage() {
           <ul className="grid gap-3 sm:grid-cols-2">
             {FEATURES.map((f) => (
               <li key={f} className="flex items-start gap-2 text-sm">
-                <Check className="mt-0.5 size-4 shrink-0 text-violet-600" /> {f}
+                <Check className="mt-0.5 size-4 shrink-0 text-[#5B21B6]" /> {f}
               </li>
             ))}
           </ul>
-          <div className="rounded-[5px] border bg-card p-5 text-sm text-muted-foreground shadow-[0_14px_34px_-8px_rgba(0,0,0,0.3)]">
+          <div className="rounded-[5px] border bg-card p-5 text-sm text-muted-foreground shadow-[0_14px_34px_-8px_rgba(12,15,21,0.3)]">
             <p className="pb-1 font-semibold text-foreground">How does Premium work?</p>
             Pick a plan and send your request. Our team reviews it and switches Premium on for
             your shop, usually within a day. Your plan starts once it's approved, and choosing

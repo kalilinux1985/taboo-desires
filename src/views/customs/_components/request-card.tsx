@@ -22,7 +22,7 @@ type Action = "accept" | "decline" | "cancel";
 
 const STATUS_STYLE: Record<CustomStatus, string> = {
   pending: "bg-primary text-primary-foreground",
-  accepted: "bg-emerald-600 text-white",
+  accepted: "bg-[#5B21B6] text-white",
   declined: "bg-secondary text-muted-foreground",
   cancelled: "bg-secondary text-muted-foreground",
 };
@@ -99,13 +99,13 @@ export default function RequestCard({ request: r, role }: { request: CustomReque
           <p className="text-xs text-muted-foreground">
             {isCountered ? `Budget ${formatPrice(r.budgetCents)} · Current offer` : "Budget"}
           </p>
-          <p className="text-2xl font-bold text-violet-600">{formatPrice(r.offerCents)}</p>
+          <p className="text-2xl font-bold text-[#5B21B6]">{formatPrice(r.offerCents)}</p>
           {isCountered && r.note && (
             <p className="max-w-md pt-1 text-sm italic text-muted-foreground">
               {r.lastOfferByMe ? "You" : "They"}: "{r.note}"
             </p>
           )}
-          {status && <p className="pt-1 text-xs text-violet-600">{status}</p>}
+          {status && <p className="pt-1 text-xs text-[#5B21B6]">{status}</p>}
         </div>
 
         {r.status === "pending" && (

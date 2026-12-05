@@ -62,9 +62,9 @@ export default function UserMenu() {
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label="Account menu"
-        className="cursor-pointer rounded-[5px] outline-none ring-offset-2 ring-offset-[#191a1f] transition hover:ring-2 hover:ring-violet-600/60 focus-visible:ring-2 focus-visible:ring-violet-600"
+        className="cursor-pointer rounded-[5px] outline-none ring-offset-2 ring-offset-[#141519] transition hover:ring-2 hover:ring-[#5B21B6]/60 focus-visible:ring-2 focus-visible:ring-[#5B21B6]"
       >
-        <ProfileAvatar name={me.name} url={me.avatarUrl} className="size-[41px] rounded-[5px] text-lg text-violet-600" />
+        <ProfileAvatar name={me.name} url={me.avatarUrl} className="size-[41px] rounded-[5px] text-lg text-[#5B21B6]" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-60 bg-[#141519]/90">
         <DropdownMenuLabel className="flex items-center gap-3 py-2">
@@ -75,7 +75,7 @@ export default function UserMenu() {
           </div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem asChild className="cursor-pointer transition-colors hover:bg-transparent focus:bg-transparent [&:hover_.coin-cta]:text-violet-600 [&:focus_.coin-cta]:text-violet-600">
+        <DropdownMenuItem asChild className="cursor-pointer transition-colors hover:bg-transparent focus:bg-transparent [&:hover_.coin-cta]:text-[#5B21B6] [&:focus_.coin-cta]:text-[#5B21B6]">
           <Link href="/coins" aria-label={`${balance.toLocaleString("en-US")} Taboo Coins. Buy more or view transactions`} className="items-center gap-3 py-2">
             <CoinIcon className="size-6" />
             <span className="min-w-0 flex-1">
@@ -88,11 +88,11 @@ export default function UserMenu() {
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         {links.map((l) => (
-          <DropdownMenuItem key={l.to} asChild className="cursor-pointer transition-colors hover:bg-transparent hover:text-violet-600 focus:bg-transparent focus:text-violet-600 [&:hover_svg]:text-violet-600 [&:focus_svg]:text-violet-600">
+          <DropdownMenuItem key={l.to} asChild className="cursor-pointer transition-colors hover:bg-transparent hover:text-[#5B21B6] focus:bg-transparent focus:text-[#5B21B6] [&:hover_svg]:text-[#5B21B6] [&:focus_svg]:text-[#5B21B6]">
             <Link href={l.to}>
               <l.icon /> {l.label}
               {!!l.count && (
-                <span className="ml-auto rounded-full bg-violet-600 px-1.5 text-[11px] font-semibold text-white">
+                <span className="ml-auto rounded-full bg-[#5B21B6] px-1.5 text-[11px] font-semibold text-white">
                   {l.count}
                 </span>
               )}
@@ -101,7 +101,7 @@ export default function UserMenu() {
         ))}
         <DropdownMenuSeparator />
         {explore.map((l) => (
-          <DropdownMenuItem key={l.to} asChild className="cursor-pointer transition-colors hover:bg-transparent hover:text-violet-600 focus:bg-transparent focus:text-violet-600 [&:hover_svg]:text-violet-600 [&:focus_svg]:text-violet-600">
+          <DropdownMenuItem key={l.to} asChild className="cursor-pointer transition-colors hover:bg-transparent hover:text-[#5B21B6] focus:bg-transparent focus:text-[#5B21B6] [&:hover_svg]:text-[#5B21B6] [&:focus_svg]:text-[#5B21B6]">
             <Link href={l.to}>
               <l.icon /> {l.label}
             </Link>
@@ -109,7 +109,7 @@ export default function UserMenu() {
         ))}
         <DropdownMenuSeparator />
         <DropdownMenuItem
-          className="cursor-pointer transition-colors hover:bg-transparent hover:text-violet-600 focus:bg-transparent focus:text-violet-600 [&:hover_svg]:text-violet-600 [&:focus_svg]:text-violet-600"
+          className="cursor-pointer transition-colors hover:bg-transparent hover:text-[#5B21B6] focus:bg-transparent focus:text-[#5B21B6] [&:hover_svg]:text-[#5B21B6] [&:focus_svg]:text-[#5B21B6]"
           variant="destructive"
           onSelect={() => {
             void signout();

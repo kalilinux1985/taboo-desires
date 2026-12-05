@@ -36,7 +36,7 @@ import RepostDialog from "./repost-dialog.tsx";
 
 const PAGE = 10;
 const PILL_OUTLINE =
-  "h-10 cursor-pointer gap-1.5 rounded-[5px] border-2 border-violet-bright bg-transparent px-4 font-bold text-violet-600 hover:bg-violet-600/20 hover:text-violet-600";
+  "h-10 cursor-pointer gap-1.5 rounded-[5px] border-2 border-[#5B21B6] bg-transparent px-4 font-bold text-[#5B21B6] hover:bg-[#5B21B6]/20 hover:text-[#5B21B6]";
 
 function FeedSkeleton() {
   return (
@@ -79,9 +79,9 @@ export default function ActivityFeed() {
         className="flex flex-col gap-2"
       >
         <h1 className="flex flex-wrap items-baseline gap-x-3 [font-family:var(--font-nurma),Arial,sans-serif] font-normal text-4xl md:text-5xl">
-          Activity <span className="text-2xl text-violet-600 md:text-3xl">What&apos;s happening?</span>
+          Activity <span className="text-2xl text-[#5B21B6] md:text-3xl">What&apos;s happening?</span>
         </h1>
-        <span className="h-1 w-24 rounded-full bg-violet-600" />
+        <span className="h-1 w-24 rounded-full bg-[#5B21B6]" />
       </motion.header>
 
       <div className="flex items-center justify-between gap-3 pt-6">

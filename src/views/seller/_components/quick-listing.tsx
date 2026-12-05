@@ -164,25 +164,25 @@ function QuickListingForm({ onPosted }: { onPosted: () => void }) {
           disabled={uploading || photos.length >= MAX_PHOTOS}
           className="flex cursor-pointer items-center gap-2 rounded-[5px] px-3 py-1.5 text-sm disabled:opacity-50"
         >
-          {uploading ? <Spinner /> : <ImageIcon className="size-4 text-violet-600" />} Photo
+          {uploading ? <Spinner /> : <ImageIcon className="size-4 text-[#5B21B6]" />} Photo
         </Button>
         {canList || access === undefined ? (
           <Button variant="plain" size="none"
             type="submit"
             disabled={posting || !canList}
-            className="flex cursor-pointer items-center gap-2 rounded-[5px] px-3 py-1.5 text-sm font-semibold hover:bg-violet-bright disabled:opacity-50"
+            className="flex cursor-pointer items-center gap-2 rounded-[5px] px-3 py-1.5 text-sm font-semibold hover:bg-[#5B21B6] disabled:opacity-50"
           >
             {posting && <Spinner />} Post Listing
           </Button>
         ) : (
-          <Link href="/pricing" className="text-sm font-semibold text-violet-600 hover:underline">
+          <Link href="/pricing" className="text-sm font-semibold text-[#5B21B6] hover:underline">
             Go Pro to post listings
           </Link>
         )}
       </div>
       <p className="text-xs text-white">
         Need sizes, wear time or an auction?{" "}
-        <Link href="/sell" className="text-violet-600 hover:underline">Use the full listing form</Link>
+        <Link href="/sell" className="text-[#5B21B6] hover:underline">Use the full listing form</Link>
       </p>
     </form>
   );
@@ -203,7 +203,7 @@ export default function CreateListingButton({ className }: { className?: string 
         <Button
           className={cn(
             // Phones: fills the right column's height, icon above the words
-            "h-auto cursor-pointer flex-col gap-1 whitespace-normal rounded-[5px] bg-violet-600 px-2 py-2 text-center font-bold leading-tight text-white hover:bg-violet-bright md:h-9 md:flex-row md:whitespace-nowrap md:px-4",
+            "h-auto cursor-pointer flex-col gap-1 whitespace-normal rounded-[5px] bg-[#5B21B6] px-2 py-2 text-center font-bold leading-tight text-white hover:bg-[#5B21B6] md:h-9 md:flex-row md:whitespace-nowrap md:px-4",
             className,
           )}
         >
@@ -211,10 +211,10 @@ export default function CreateListingButton({ className }: { className?: string 
         </Button>
       </DialogTrigger>
       <DialogContent
-        className={cn(profileFontVars, TEXT_FONT, "max-h-[90vh] overflow-y-auto border-[#59595b40] bg-[#202227] sm:max-w-lg")}
+        className={cn(profileFontVars, TEXT_FONT, "max-h-[90vh] overflow-y-auto border-[#59595b40] bg-[#202128] sm:max-w-lg")}
       >
         <DialogHeader>
-          <DialogTitle className={cn(HEADING_FONT, "w-fit border-b-2 border-violet-bright pb-0.5 text-2xl font-normal")}>
+          <DialogTitle className={cn(HEADING_FONT, "w-fit border-b-2 border-[#5B21B6] pb-0.5 text-2xl font-normal")}>
             Create a Listing
           </DialogTitle>
           <DialogDescription className="text-white">

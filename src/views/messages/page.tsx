@@ -77,7 +77,7 @@ function InboxList({ activeId, search }: { activeId?: string; search: string }) 
                 {c.lastMessagePreview}
               </p>
             </div>
-            {c.unread && <span className="size-2.5 shrink-0 rounded-full bg-violet-600" />}
+            {c.unread && <span className="size-2.5 shrink-0 rounded-full bg-[#5B21B6]" />}
           </Link>
         </li>
       ))}
@@ -95,20 +95,20 @@ function Inbox() {
       <div className="flex min-h-0 flex-1 overflow-hidden border-x md:rounded-[5px] md:border">
         <aside
           className={cn(
-            "flex w-full shrink-0 flex-col border-r bg-[#202227] md:w-96",
+            "flex w-full shrink-0 flex-col border-r bg-[#202128] md:w-96",
             conversationId && "hidden md:flex",
           )}
         >
           <div className="flex items-center gap-3 border-b border-[#59595b40] px-5 py-5">
             <h1 className="font-display text-2xl">Active Chats</h1>
             {unreadCount > 0 && (
-              <span className="rounded-[5px] bg-violet-600 px-2 py-0.5 text-sm font-semibold text-white">{unreadCount}</span>
+              <span className="rounded-[5px] bg-[#5B21B6] px-2 py-0.5 text-sm font-semibold text-white">{unreadCount}</span>
             )}
             <Link
               href="/browse"
               aria-label="Start a chat: find a listing to ask about"
               title="Start a chat from a listing"
-              className="ml-auto cursor-pointer text-violet-600 hover:text-violet-600"
+              className="ml-auto cursor-pointer text-[#5B21B6] hover:text-[#5B21B6]"
             >
               <MessageSquarePlus className="size-6" />
             </Link>

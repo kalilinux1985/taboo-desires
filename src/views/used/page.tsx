@@ -56,7 +56,7 @@ export default function ShopCategoryPage({ page }: { page: ShopPage }) {
   return (
     <div className="flex flex-col">
       <section className="bg-[#0c0f15]/30 px-4 py-6 text-center md:py-8">
-        <h1 className="font-display text-4xl font-bold text-balance text-violet-600 sm:text-5xl md:text-6xl">
+        <h1 className="font-display text-4xl font-bold text-balance text-[#5B21B6] sm:text-5xl md:text-6xl">
           {page.title}
         </h1>
         {/* Sellers post locked photos and videos from the Instant Content pages */}
@@ -71,7 +71,7 @@ export default function ShopCategoryPage({ page }: { page: ShopPage }) {
         <aside aria-label="Filters" className="hidden lg:block">
           <div className="flex items-center justify-between pb-3 pl-4 pt-2">
             <p className="flex items-center gap-2 text-lg uppercase">
-              <Funnel className="size-5 text-violet-600" /> Filter
+              <Funnel className="size-5 text-[#5B21B6]" /> Filter
             </p>
             {active > 0 && (
               <Button type="button" variant="link" size="xs" onClick={clear} className="cursor-pointer font-bold">
@@ -88,9 +88,9 @@ export default function ShopCategoryPage({ page }: { page: ShopPage }) {
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <p className="text-2xl">
-                Shop for <span className="text-violet-600">{page.shopFor}</span>
+                Shop for <span className="text-[#5B21B6]">{page.shopFor}</span>
               </p>
-              <div className="mt-1.5 h-0.5 w-16 bg-violet-600" />
+              <div className="mt-1.5 h-0.5 w-16 bg-[#5B21B6]" />
             </div>
             <div className="flex items-end gap-3">
               <Button onClick={() => setFiltersOpen(true)} className="h-10 cursor-pointer lg:hidden">
@@ -102,7 +102,7 @@ export default function ShopCategoryPage({ page }: { page: ShopPage }) {
               <div className="flex flex-col gap-1 text-sm uppercase">
                 Sort by:
                 <Select value={sort} onValueChange={(v) => setSort(v as Sort)}>
-                  <SelectTrigger className="h-10 min-w-48 cursor-pointer border-2 border-violet-600 normal-case sm:min-w-72">
+                  <SelectTrigger className="h-10 min-w-48 cursor-pointer border-2 border-[#5B21B6] normal-case sm:min-w-72">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -128,7 +128,7 @@ export default function ShopCategoryPage({ page }: { page: ShopPage }) {
         >
           <SheetHeader className="border-b border-[#59595b40]">
             <SheetTitle className="flex items-center gap-2 text-lg">
-              <Funnel className="size-5 text-violet-600" /> Filter
+              <Funnel className="size-5 text-[#5B21B6]" /> Filter
             </SheetTitle>
             <SheetDescription>Narrow {page.shopFor.toLowerCase()} by price, listed date and seller details.</SheetDescription>
           </SheetHeader>

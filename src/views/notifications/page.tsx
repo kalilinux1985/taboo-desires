@@ -59,7 +59,7 @@ function NotificationList() {
     );
   }
   return (
-    <ul className="flex flex-col divide-y divide-[#59595b40] rounded-[5px] border bg-card shadow-[0_14px_34px_-8px_rgba(0,0,0,0.3)]">
+    <ul className="flex flex-col divide-y divide-[#59595b40] rounded-[5px] border bg-card shadow-[0_14px_34px_-8px_rgba(12,15,21,0.3)]">
       {items.map((n, i) => {
         const { icon: IconComponent, text, href } = describe(n, me?._id);
         return (
@@ -67,11 +67,11 @@ function NotificationList() {
             <Link
               href={href}
               className={cn(
-                "flex items-start gap-3 px-4 py-3 transition-colors hover:bg-[#202227]",
+                "flex items-start gap-3 px-4 py-3 transition-colors hover:bg-[#202128]",
                 n.unread && "bg-primary/15",
               )}
             >
-              <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/25 text-violet-600">
+              <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/25 text-[#5B21B6]">
                 <IconComponent className="size-4" />
               </span>
               <span className="flex min-w-0 flex-1 flex-col">
@@ -80,7 +80,7 @@ function NotificationList() {
                   {formatDistanceToNow(n.at, { addSuffix: true })}
                 </span>
               </span>
-              {n.unread && <span aria-label="New" className="mt-2 size-2 shrink-0 rounded-full bg-violet-600" />}
+              {n.unread && <span aria-label="New" className="mt-2 size-2 shrink-0 rounded-full bg-[#5B21B6]" />}
             </Link>
           </li>
         );
@@ -93,7 +93,7 @@ export default function NotificationsPage() {
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-6 px-4 py-10">
       <header className="flex flex-col gap-2 border-b pb-6">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-violet-600">Last 30 days</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#5B21B6]">Last 30 days</p>
         <h1 className="font-display text-4xl md:text-6xl">Notifications</h1>
       </header>
       <RequireAuth message="Sign in to see your notifications.">

@@ -33,7 +33,7 @@ export function Logo({ className }: { className?: string }) {
       href="/"
       className={cn("font-display text-2xl italic leading-none", className)}
     >
-      Taboo <span className="text-violet-600">Desires</span>
+      Taboo <span className="text-[#5B21B6]">Desires</span>
     </Link>
   );
 }
@@ -44,10 +44,10 @@ export function Logo({ className }: { className?: string }) {
 
 /** Square dark button used for the header icons. */
 export const HEADER_ICON_BUTTON =
-  "relative flex size-[41px] shrink-0 cursor-pointer items-center justify-center rounded-[5px] text-violet-600 transition-colors hover:text-violet-600";
+  "relative flex size-[41px] shrink-0 cursor-pointer items-center justify-center rounded-[5px] text-[#5B21B6] transition-colors hover:text-[#5B21B6]";
 
 const COUNT_BADGE =
-  "absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-violet-600 px-1 font-sans text-[10px] font-bold text-white";
+  "absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#5B21B6] px-1 font-sans text-[10px] font-bold text-white";
 
 /** Round logo mark (links home). */
 export function LogoMark({ className }: { className?: string }) {
@@ -56,7 +56,7 @@ export function LogoMark({ className }: { className?: string }) {
       href="/"
       aria-label="Taboo Desires home"
       className={cn(
-        "flex size-[42px] shrink-0 items-center justify-center rounded-full bg-violet-600 font-display text-lg italic leading-none text-white",
+        "flex size-[42px] shrink-0 items-center justify-center rounded-full bg-[#5B21B6] font-display text-lg italic leading-none text-white",
         className,
       )}
     >
@@ -106,7 +106,7 @@ function ShopMenu({ label, short, section }: (typeof MENUS)[number]) {
   const links = SHOP_SECTIONS.find((s) => s.label === section)?.links ?? [];
   return (
     <DropdownMenu modal={false}>
-      <DropdownMenuTrigger className="flex cursor-pointer items-center gap-1 whitespace-nowrap font-serif text-[13px] uppercase text-white outline-none transition-colors hover:text-violet-600 focus-visible:text-white data-[state=open]:text-white xl:text-[15px]">
+      <DropdownMenuTrigger className="flex cursor-pointer items-center gap-1 whitespace-nowrap font-serif text-[13px] uppercase text-white outline-none transition-colors hover:text-[#5B21B6] focus-visible:text-white data-[state=open]:text-white xl:text-[15px]">
         <span className="xl:hidden">{short}</span>
         <span className="hidden xl:inline">{label}</span>
         <ChevronDown className="size-3.5 text-white" strokeWidth={1.75} />
@@ -119,7 +119,7 @@ function ShopMenu({ label, short, section }: (typeof MENUS)[number]) {
         {links.map((l) => {
           const href = "page" in l ? shopPageHref(l.page) : l.href;
           return (
-            <DropdownMenuItem key={href} asChild className="cursor-pointer rounded-none border-b border-[#59595b40] px-2 py-[5px] text-[13px] xl:text-[15px] leading-tight text-white transition-colors last:border-b-0 hover:bg-transparent hover:text-violet-600 focus:bg-transparent focus:text-violet-600">
+            <DropdownMenuItem key={href} asChild className="cursor-pointer rounded-none border-b border-[#59595b40] px-2 py-[5px] text-[13px] xl:text-[15px] leading-tight text-white transition-colors last:border-b-0 hover:bg-transparent hover:text-[#5B21B6] focus:bg-transparent focus:text-[#5B21B6]">
               <Link href={href}>{l.label}</Link>
             </DropdownMenuItem>
           );
@@ -141,7 +141,7 @@ function HeaderSearch() {
     setOpen(false);
   };
   const field = (autoFocus: boolean) => (
-    <form onSubmit={submit} role="search" className="flex h-[41px] w-full items-center gap-2.5 rounded-[5px] bg-[#141519] px-3 shadow-[inset_0_3px_8px_rgba(0,0,0,0.28),inset_0_0_3px_rgba(0,0,0,0.28)]">
+    <form onSubmit={submit} role="search" className="flex h-[41px] w-full items-center gap-2.5 rounded-[5px] bg-[#141519] px-3 shadow-[inset_0_3px_8px_rgba(12,15,21,0.28),inset_0_0_3px_rgba(12,15,21,0.28)]">
       <Search className="size-5 shrink-0 text-white" strokeWidth={1.5} />
       <Input
         value={text}
@@ -209,11 +209,11 @@ function Footer() {
         <Logo className="text-xl" />
         <div className="flex flex-col gap-2 sm:items-end">
           <nav aria-label="Legal" className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
-            <Link href="/terms" className="transition-colors hover:text-violet-600">Terms</Link>
-            <Link href="/privacy" className="transition-colors hover:text-violet-600">Privacy</Link>
-            <Link href="/content-policy" className="transition-colors hover:text-violet-600">Content policy</Link>
-            <Link href="/copyright" className="transition-colors hover:text-violet-600">Copyright</Link>
-            <Link href="/report" className="transition-colors hover:text-violet-600">Report content</Link>
+            <Link href="/terms" className="transition-colors hover:text-[#5B21B6]">Terms</Link>
+            <Link href="/privacy" className="transition-colors hover:text-[#5B21B6]">Privacy</Link>
+            <Link href="/content-policy" className="transition-colors hover:text-[#5B21B6]">Content policy</Link>
+            <Link href="/copyright" className="transition-colors hover:text-[#5B21B6]">Copyright</Link>
+            <Link href="/report" className="transition-colors hover:text-[#5B21B6]">Report content</Link>
           </nav>
           <p className="text-sm text-muted-foreground">
             18+ only. 0% commission. &copy; {new Date().getFullYear()} Taboo Desires

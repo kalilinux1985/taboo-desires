@@ -66,12 +66,12 @@ export default function ProfilePostCard({
           <ProfileAvatar
             name={item.author.name}
             url={item.author.avatarUrl}
-            className="size-[37px] rounded-[5px] bg-[#202227] text-base text-white/40"
+            className="size-[37px] rounded-[5px] bg-[#202128] text-base text-white/40"
           />
         </Link>
         <div className="flex min-w-0 flex-1 flex-col">
           {label && (
-            <span className="text-[9px] font-bold uppercase tracking-[0.12em] text-[#7c3aed]">{label}</span>
+            <span className="text-[9px] font-bold uppercase tracking-[0.12em] text-[#5B21B6]">{label}</span>
           )}
           <p className="flex min-w-0 items-baseline gap-2 text-white">
             <Link href={profile} className="cursor-pointer truncate text-[15px] tracking-[0.03em] hover:underline">
@@ -128,7 +128,7 @@ export default function ProfilePostCard({
           title="Comments"
           className={cn(ACTION, showComments && "text-white")}
         >
-          <MessageCircle className="size-4 text-violet-600" />
+          <MessageCircle className="size-4 text-[#5B21B6]" />
           <span>{item.commentCount}</span>
         </Button>
         <div className="flex items-center gap-2.5">
@@ -140,7 +140,7 @@ export default function ProfilePostCard({
             title={item.likedByMe ? "Unlike" : "Like"}
             className={cn(ACTION, item.likedByMe && "text-white")}
           >
-            <ThumbsUp className="size-4 text-violet-600" />
+            <ThumbsUp className="size-4 text-[#5B21B6]" />
             <span>{item.likeCount}</span>
           </Button>
           <LikerAvatars likers={item.likers} total={item.likeCount} postId={item._id} size="sm" />

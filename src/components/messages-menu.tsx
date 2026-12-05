@@ -46,7 +46,7 @@ function DropdownList({ onPick }: { onPick: () => void }) {
             <ProfileAvatar name={c.other.name} url={c.other.avatarUrl} className="size-10 rounded-[5px] text-lg" />
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="flex items-baseline justify-between gap-2">
-                <span className={cn("truncate text-sm transition-colors group-hover:text-violet-600", c.unread ? "font-bold" : "font-medium")}>{c.other.name}</span>
+                <span className={cn("truncate text-sm transition-colors group-hover:text-[#5B21B6]", c.unread ? "font-bold" : "font-medium")}>{c.other.name}</span>
                 <span className="shrink-0 text-[10px] text-muted-foreground">
                   {formatDistanceToNowStrict(new Date(c.lastMessageAt))}
                 </span>
@@ -57,7 +57,7 @@ function DropdownList({ onPick }: { onPick: () => void }) {
                 {c.lastMessagePreview}
               </span>
             </span>
-            {c.unread && <span aria-label="Unread" className="size-2 shrink-0 rounded-full bg-violet-600" />}
+            {c.unread && <span aria-label="Unread" className="size-2 shrink-0 rounded-full bg-[#5B21B6]" />}
           </Link>
         </li>
       ))}

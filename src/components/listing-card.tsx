@@ -32,7 +32,7 @@ export function ListingCard({ listing }: { listing: ListingCardData }) {
       href={`/listing/${listing._id}`}
       className="group flex cursor-pointer flex-col gap-2"
     >
-      <div className="relative aspect-square overflow-hidden rounded-[5px] bg-muted shadow-[0_14px_34px_-8px_rgba(0,0,0,0.3)]">
+      <div className="relative aspect-square overflow-hidden rounded-[5px] bg-muted shadow-[0_14px_34px_-8px_rgba(12,15,21,0.3)]">
         {listing.imageUrl && (
           <img
             src={listing.imageUrl}
@@ -59,7 +59,7 @@ export function ListingCard({ listing }: { listing: ListingCardData }) {
           className="absolute right-2 top-2"
         />
         {listing.isLocked && listing.status === "active" && (
-          <span className="absolute right-12 top-2 flex size-8 items-center justify-center rounded-full text-violet-600 drop-shadow-md">
+          <span className="absolute right-12 top-2 flex size-8 items-center justify-center rounded-full text-[#5B21B6] drop-shadow-md">
             <Lock className="size-4" />
           </span>
         )}

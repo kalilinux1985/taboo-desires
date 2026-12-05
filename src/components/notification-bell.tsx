@@ -21,14 +21,14 @@ const DROPDOWN_COUNT = 6;
 
 function NewCount() {
   const count = useQuery(api.notifications.unreadCount, {});
-  return count ? <span className="font-display text-sm text-violet-600">{count} new</span> : null;
+  return count ? <span className="font-display text-sm text-[#5B21B6]">{count} new</span> : null;
 }
 
 function CountBadge() {
   const count = useQuery(api.notifications.unreadCount, {});
   if (!count) return null;
   return (
-    <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-violet-600 px-1 text-[10px] font-bold text-white">
+    <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#5B21B6] px-1 text-[10px] font-bold text-white">
       {count > 9 ? "9+" : count}
     </span>
   );
@@ -49,10 +49,10 @@ function RequestActions({ followerId }: { followerId: Id<"users"> }) {
   if (done) return <span className="mt-2 block text-sm text-muted-foreground">{done === "accepted" ? "Accepted" : "Deleted"}</span>;
   return (
     <span className="mt-2 flex gap-6 font-display text-base">
-      <Button type="button" variant="link" size="xs" onClick={() => void answer(true)} className="h-auto cursor-pointer p-0 font-display text-base text-violet-600">
+      <Button type="button" variant="link" size="xs" onClick={() => void answer(true)} className="h-auto cursor-pointer p-0 font-display text-base text-[#5B21B6]">
         Accept
       </Button>
-      <Button type="button" variant="link" size="xs" onClick={() => void answer(false)} className="h-auto cursor-pointer p-0 font-display text-base text-red-600">
+      <Button type="button" variant="link" size="xs" onClick={() => void answer(false)} className="h-auto cursor-pointer p-0 font-display text-base text-white">
         Delete
       </Button>
     </span>
@@ -92,7 +92,7 @@ function DropdownList({ onPick }: { onPick: () => void }) {
         const who = n.actor ?? "Someone";
         const rest = text.startsWith(who) ? text.slice(who.length) : ` ${text}`;
         const isRequest = n.kind === "follow" && n.title === "pending" && n.actorId;
-        const rowClass = cn("flex items-start gap-3 rounded-[5px] p-3 transition-colors", n.unread && "bg-[#202227]");
+        const rowClass = cn("flex items-start gap-3 rounded-[5px] p-3 transition-colors", n.unread && "bg-[#202128]");
         const body = (
           <>
             <ProfileAvatar name={who} url={n.actorAvatarUrl} className="size-12 rounded-[5px] text-xl" />
@@ -101,7 +101,7 @@ function DropdownList({ onPick }: { onPick: () => void }) {
               {rest}
               {isRequest && n.actorId && <RequestActions followerId={n.actorId} />}
             </span>
-            <span className="shrink-0 text-xs text-violet-600">{shortAgo(n.at)}</span>
+            <span className="shrink-0 text-xs text-[#5B21B6]">{shortAgo(n.at)}</span>
           </>
         );
         return (
@@ -109,7 +109,7 @@ function DropdownList({ onPick }: { onPick: () => void }) {
             {isRequest ? (
               <div className={rowClass}>{body}</div>
             ) : (
-              <Link href={href} onClick={onPick} className={cn(rowClass, "hover:bg-[#202227]")}>
+              <Link href={href} onClick={onPick} className={cn(rowClass, "hover:bg-[#202128]")}>
                 {body}
               </Link>
             )}
@@ -190,7 +190,7 @@ export default function NotificationBell({
             variant="link"
             size="xs"
             onClick={() => void markSeen({}).catch(() => {})}
-            className="ml-auto h-auto cursor-pointer p-0 font-display text-sm text-violet-600"
+            className="ml-auto h-auto cursor-pointer p-0 font-display text-sm text-[#5B21B6]"
           >
             Clear all
           </Button>
@@ -203,7 +203,7 @@ export default function NotificationBell({
         <Button
           asChild
           variant="ghost"
-          className="h-auto cursor-pointer rounded-none border-t border-[#59595b40] py-4 font-display text-xl text-violet-600 hover:text-violet-600"
+          className="h-auto cursor-pointer rounded-none border-t border-[#59595b40] py-4 font-display text-xl text-[#5B21B6] hover:text-[#5B21B6]"
         >
           <Link href="/notifications" onClick={() => onOpenChange(false)}>
             View All Notifications

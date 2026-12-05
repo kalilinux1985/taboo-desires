@@ -41,7 +41,7 @@ export default function ExpandableBio({ text, className }: { text: string; class
           aria-expanded={open}
           aria-controls="profile-bio"
           onClick={() => setOpen((o) => !o)}
-          className="cursor-pointer rounded-[5px] border border-violet-bright px-3 py-1 text-xs font-bold text-violet-600 transition-colors hover:bg-violet-bright hover:text-white"
+          className="cursor-pointer rounded-[5px] border border-[#5B21B6] px-3 py-1 text-xs font-bold text-[#5B21B6] transition-colors hover:bg-[#5B21B6] hover:text-white"
         >
           {open ? "− See Less" : "+ See More"}
         </Button>

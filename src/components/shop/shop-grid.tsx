@@ -24,7 +24,7 @@ export function ShopCard({ listing }: { listing: ListingCardData }) {
   return (
     <Link
       href={`/listing/${listing._id}`}
-      className="group flex min-w-0 cursor-pointer flex-col overflow-hidden rounded-[5px] border border-[#59595b40] bg-card shadow-[0_14px_34px_-8px_rgba(0,0,0,0.3)] transition-[transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-violet-bright"
+      className="group flex min-w-0 cursor-pointer flex-col overflow-hidden rounded-[5px] border border-[#59595b40] bg-card shadow-[0_14px_34px_-8px_rgba(12,15,21,0.3)] transition-[transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-[#5B21B6]"
     >
       <div className="relative aspect-[5/3] bg-muted">
         <div className="absolute inset-0 overflow-hidden">
@@ -58,7 +58,7 @@ export function ShopCard({ listing }: { listing: ListingCardData }) {
         </span>
       </div>
       <div className="flex flex-1 flex-col gap-1.5 p-4 pr-20">
-        <p className="flex min-w-0 items-center gap-2 text-xs font-extrabold text-violet-600">
+        <p className="flex min-w-0 items-center gap-2 text-xs font-extrabold text-[#5B21B6]">
           <span className="truncate">{listing.sellerName}</span>
           {listing.sellerCountry && (
             <span className="shrink-0 rounded-[5px] border px-1 font-mono text-[10px] font-bold text-muted-foreground">
@@ -75,13 +75,13 @@ export function ShopCard({ listing }: { listing: ListingCardData }) {
       <div className="flex flex-wrap items-center gap-3 px-4 pb-4">
         <span className="text-2xl font-extrabold tabular-nums">
           {formatPrice(listing.priceCents)}
-          <span className="ml-1 font-mono text-[11px] text-violet-600">USD</span>
+          <span className="ml-1 font-mono text-[11px] text-[#5B21B6]">USD</span>
         </span>
         {liveAuction ? (
-          <span className="flex items-center gap-1.5 rounded-[5px] border border-rose-400 px-3 py-1 text-xs font-extrabold text-red-500">
+          <span className="flex items-center gap-1.5 rounded-[5px] border border-[#5B21B6] px-3 py-1 text-xs font-extrabold text-white">
             <Gavel className="size-3.5" /> {liveAuction.bidCount}{" "}
             {liveAuction.bidCount === 1 ? "bid" : "bids"} ·{" "}
-            <Countdown endsAt={liveAuction.endsAt} className="text-red-500" />
+            <Countdown endsAt={liveAuction.endsAt} className="text-white" />
           </span>
         ) : (
           <span className="rounded-[5px] bg-primary px-3 py-1 text-xs font-extrabold text-primary-foreground">
@@ -114,7 +114,7 @@ export function ShopGrid({
     return (
       <div className={cn("grid gap-6", className)}>
         {Array.from({ length: 4 }).map((_, i) => (
-          <div key={i} className="overflow-hidden rounded-[5px] border border-[#59595b40] bg-card shadow-[0_14px_34px_-8px_rgba(0,0,0,0.3)]">
+          <div key={i} className="overflow-hidden rounded-[5px] border border-[#59595b40] bg-card shadow-[0_14px_34px_-8px_rgba(12,15,21,0.3)]">
             <Skeleton className="aspect-[5/3] w-full rounded-none" />
             <div className="flex flex-col gap-2 p-4">
               <Skeleton className="h-3 w-1/3" />
@@ -173,7 +173,7 @@ export function CategoryCard({ listing }: { listing: ListingCardData }) {
   return (
     <Link
       href={`/listing/${listing._id}`}
-      className="group flex min-w-0 cursor-pointer flex-col overflow-hidden rounded-[5px] border border-[#59595b40] bg-[#141519] shadow-[0_14px_34px_-8px_rgba(0,0,0,0.3)] transition-colors hover:border-violet-bright"
+      className="group flex min-w-0 cursor-pointer flex-col overflow-hidden rounded-[5px] border border-[#59595b40] bg-[#141519] shadow-[0_14px_34px_-8px_rgba(12,15,21,0.3)] transition-colors hover:border-[#5B21B6]"
     >
       <div className="relative aspect-[16/9] overflow-hidden bg-muted">
         {listing.imageUrl && (
@@ -193,7 +193,7 @@ export function CategoryCard({ listing }: { listing: ListingCardData }) {
             listing.sellerName.slice(0, 1).toUpperCase()
           )}
         </span>
-        <p className="flex min-w-0 items-center gap-2 text-sm text-violet-600">
+        <p className="flex min-w-0 items-center gap-2 text-sm text-[#5B21B6]">
           <span className="truncate">{listing.sellerName}</span>
           {listing.sellerVerified && <VerifiedBadge />}
         </p>
@@ -202,14 +202,14 @@ export function CategoryCard({ listing }: { listing: ListingCardData }) {
           {listing.description || [listing.brand, listing.size && `Size ${listing.size}`].filter(Boolean).join(" · ")}
         </p>
         <div className="mt-3 flex items-end justify-between gap-3">
-          <span className="text-2xl text-violet-600 tabular-nums">
+          <span className="text-2xl text-[#5B21B6] tabular-nums">
             {formatPrice(listing.priceCents)}
             <span className="ml-1 text-sm">USD</span>
           </span>
           <span className="flex items-center gap-3">
             {liveAuction && (
-              <span className="flex items-center gap-1 text-xs text-red-500">
-                <Gavel className="size-3.5" /> {liveAuction.bidCount} · <Countdown endsAt={liveAuction.endsAt} className="text-red-500" />
+              <span className="flex items-center gap-1 text-xs text-white">
+                <Gavel className="size-3.5" /> {liveAuction.bidCount} · <Countdown endsAt={liveAuction.endsAt} className="text-white" />
               </span>
             )}
             <FavoriteButton listingId={listing._id} sellerId={listing.sellerId} variant="bookmark" className="[&_svg]:size-6" />
@@ -275,7 +275,7 @@ export function CategoryGrid({
   };
   return (
     <div className="flex flex-col gap-10">
-      <div className="rounded-[5px] border bg-[#141519] p-5 shadow-[0_14px_34px_-8px_rgba(0,0,0,0.3)]">
+      <div className="rounded-[5px] border bg-[#141519] p-5 shadow-[0_14px_34px_-8px_rgba(12,15,21,0.3)]">
         {shown.length === 0 ? (
           <div className="flex justify-center py-24">
             <Spinner />
@@ -288,24 +288,24 @@ export function CategoryGrid({
           </div>
         )}
       </div>
-      <div className="grid grid-cols-2 rounded-[5px] border border-violet-600">
+      <div className="grid grid-cols-2 rounded-[5px] border border-[#5B21B6]">
         <Button
           type="button"
           variant="ghost"
           onClick={() => setPage((p) => Math.max(0, p - 1))}
           disabled={page === 0}
-          className="h-auto cursor-pointer gap-2 rounded-none border-r border-violet-600 py-4 uppercase tracking-wide hover:bg-violet-600/20"
+          className="h-auto cursor-pointer gap-2 rounded-none border-r border-[#5B21B6] py-4 uppercase tracking-wide hover:bg-[#5B21B6]/20"
         >
-          <ChevronLeft className="size-5 text-violet-600" /> Previous
+          <ChevronLeft className="size-5 text-[#5B21B6]" /> Previous
         </Button>
         <Button
           type="button"
           variant="ghost"
           onClick={next}
           disabled={!canNext}
-          className="h-auto cursor-pointer gap-2 rounded-none py-4 uppercase tracking-wide hover:bg-violet-600/20"
+          className="h-auto cursor-pointer gap-2 rounded-none py-4 uppercase tracking-wide hover:bg-[#5B21B6]/20"
         >
-          Next <ChevronRight className="size-5 text-violet-600" />
+          Next <ChevronRight className="size-5 text-[#5B21B6]" />
         </Button>
       </div>
     </div>

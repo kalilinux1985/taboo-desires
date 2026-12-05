@@ -202,7 +202,7 @@ function FilterPill({ label, onClear }: { label: string; onClear: () => void }) 
     <Button variant="plain" size="none"
       type="button"
       onClick={onClear}
-      className="flex cursor-pointer items-center gap-1.5 rounded-[5px] border border-violet-bright bg-primary px-3 py-1 text-sm font-semibold text-primary-foreground"
+      className="flex cursor-pointer items-center gap-1.5 rounded-[5px] border border-[#5B21B6] bg-primary px-3 py-1 text-sm font-semibold text-primary-foreground"
     >
       {label} <X className="size-3.5" aria-label="Remove filter" />
     </Button>

@@ -70,11 +70,11 @@ function NavLink({
       href={href}
       onClick={onNavigate}
       className={cn(
-        "flex items-center gap-3 rounded-[5px] px-3 py-1.5 text-lg text-white transition-colors hover:bg-[#202227]",
-        active && "bg-[#202227]",
+        "flex items-center gap-3 rounded-[5px] px-3 py-1.5 text-lg text-white transition-colors hover:bg-[#202128]",
+        active && "bg-[#202128]",
       )}
     >
-      <IconComponent className="size-5 shrink-0 text-violet-600" />
+      <IconComponent className="size-5 shrink-0 text-[#5B21B6]" />
       <span className="flex-1">{label}</span>
       {trailing && <span className="text-sm tabular-nums text-white/70">{trailing}</span>}
       {!!badge && (
@@ -95,13 +95,13 @@ function ShopSection({
 }) {
   return (
     <Collapsible className="group/section">
-      <CollapsibleTrigger className="flex w-full cursor-pointer items-center gap-2 rounded-[5px] px-3 py-1.5 text-left text-base text-white transition-colors hover:bg-[#202227]">
-        <ChevronRight className="size-4 shrink-0 text-violet-600 transition-transform group-data-[state=open]/section:rotate-90" />
+      <CollapsibleTrigger className="flex w-full cursor-pointer items-center gap-2 rounded-[5px] px-3 py-1.5 text-left text-base text-white transition-colors hover:bg-[#202128]">
+        <ChevronRight className="size-4 shrink-0 text-[#5B21B6] transition-transform group-data-[state=open]/section:rotate-90" />
         <span>{section.label}</span>
-        <ChevronDown className="size-4 shrink-0 text-violet-600 transition-transform group-data-[state=open]/section:rotate-180" />
+        <ChevronDown className="size-4 shrink-0 text-[#5B21B6] transition-transform group-data-[state=open]/section:rotate-180" />
       </CollapsibleTrigger>
       <CollapsibleContent className="data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down overflow-hidden">
-        <ul className="mx-1 mb-2 mt-1 rounded-[5px] bg-[#202227] py-1.5">
+        <ul className="mx-1 mb-2 mt-1 rounded-[5px] bg-[#202128] py-1.5">
           {section.links.map((l) => {
             const href = "page" in l ? shopPageHref(l.page) : l.href;
             return (
@@ -109,7 +109,7 @@ function ShopSection({
               <Link
                 href={href}
                 onClick={onNavigate}
-                className="mx-1.5 block rounded-[5px] px-4 py-2.5 text-base transition-colors hover:bg-[#202227]"
+                className="mx-1.5 block rounded-[5px] px-4 py-2.5 text-base transition-colors hover:bg-[#202128]"
               >
                 {l.label}
               </Link>
@@ -126,13 +126,13 @@ function AccountHeader({ onNavigate }: { onNavigate: () => void }) {
   const { isLoading, isAuthenticated } = useBackendAuth();
   const me = useQuery(api.users.menu, isAuthenticated ? {} : "skip");
   if (isLoading || (isAuthenticated && me === undefined)) {
-    return <div className="mx-auto size-[52px] animate-pulse rounded-[3px] bg-[#202227]" />;
+    return <div className="mx-auto size-[52px] animate-pulse rounded-[3px] bg-[#202128]" />;
   }
   if (!me) {
     return (
       <div className="flex flex-col items-center gap-3 text-center">
         <p className="font-display text-2xl italic">
-          Taboo <span className="text-violet-600">Desires</span>
+          Taboo <span className="text-[#5B21B6]">Desires</span>
         </p>
         <Button asChild className="cursor-pointer">
           <Link href="/signin" onClick={onNavigate}>
@@ -151,7 +151,7 @@ function AccountHeader({ onNavigate }: { onNavigate: () => void }) {
       <ProfileAvatar
         name={me.name}
         url={me.avatarUrl}
-        className="size-[52px] rounded-[3px] bg-[#202227] text-2xl text-primary"
+        className="size-[52px] rounded-[3px] bg-[#202128] text-2xl text-primary"
       />
       <span className="max-w-full truncate text-lg font-bold text-white">{me.name}</span>
     </Link>
@@ -211,7 +211,7 @@ function PremiumBanner({ onNavigate }: { onNavigate: () => void }) {
   const me = useQuery(api.users.menu, isAuthenticated ? {} : "skip");
   if (me?.isPro) {
     return (
-      <p className="flex items-center justify-center gap-2 py-2.5 text-base font-extrabold uppercase tracking-[0.04em] text-violet-600">
+      <p className="flex items-center justify-center gap-2 py-2.5 text-base font-extrabold uppercase tracking-[0.04em] text-[#5B21B6]">
         <BadgeCheck className="size-5" /> Pro member
       </p>
     );
@@ -220,11 +220,11 @@ function PremiumBanner({ onNavigate }: { onNavigate: () => void }) {
     <Link
       href="/pricing"
       onClick={onNavigate}
-      className="group flex items-center justify-center gap-2 py-2.5 text-base font-extrabold uppercase tracking-[0.04em] text-white transition-colors hover:bg-[#202227]"
+      className="group flex items-center justify-center gap-2 py-2.5 text-base font-extrabold uppercase tracking-[0.04em] text-white transition-colors hover:bg-[#202128]"
     >
-      <BadgeCheck className="size-5 text-violet-600" />
+      <BadgeCheck className="size-5 text-[#5B21B6]" />
       Go Premium
-      <ChevronRight className="size-5 text-violet-600 transition-transform group-hover:translate-x-1" />
+      <ChevronRight className="size-5 text-[#5B21B6] transition-transform group-hover:translate-x-1" />
     </Link>
   );
 }
@@ -251,7 +251,7 @@ export default function MobileNav() {
           variant="ghost"
           size="icon"
           aria-label="Open menu"
-          className="-ml-2 cursor-pointer text-violet-600 hover:text-violet-600 md:hidden"
+          className="-ml-2 cursor-pointer text-[#5B21B6] hover:text-[#5B21B6] md:hidden"
         >
           <Menu className="size-6" />
         </Button>
@@ -271,7 +271,7 @@ export default function MobileNav() {
             variant="ghost"
             size="icon"
             aria-label="Go back"
-            className="cursor-pointer text-violet-600 hover:text-violet-600"
+            className="cursor-pointer text-[#5B21B6] hover:text-[#5B21B6]"
             onClick={() => {
               close();
               router.back();
@@ -280,7 +280,7 @@ export default function MobileNav() {
             <ChevronLeft className="size-7" />
           </Button>
           <SheetClose asChild>
-            <Button variant="ghost" size="icon" aria-label="Close menu" className="cursor-pointer text-violet-600 hover:text-violet-600">
+            <Button variant="ghost" size="icon" aria-label="Close menu" className="cursor-pointer text-[#5B21B6] hover:text-[#5B21B6]">
               <SquareX className="size-5" />
             </Button>
           </SheetClose>
@@ -318,17 +318,17 @@ export default function MobileNav() {
                 close();
                 void signout();
               }}
-              className="flex cursor-pointer items-center gap-3 text-lg font-semibold uppercase text-white transition-colors hover:text-violet-600"
+              className="flex cursor-pointer items-center gap-3 text-lg font-semibold uppercase text-white transition-colors hover:text-[#5B21B6]"
             >
-              <LogOut className="size-5 text-red-500" /> Logout
+              <LogOut className="size-5 text-white" /> Logout
             </Button>
           ) : (
             <Link
               href="/signin"
               onClick={close}
-              className="flex items-center gap-3 text-lg font-semibold uppercase text-white transition-colors hover:text-violet-600"
+              className="flex items-center gap-3 text-lg font-semibold uppercase text-white transition-colors hover:text-[#5B21B6]"
             >
-              <LogIn className="size-5 text-violet-600" /> Sign in
+              <LogIn className="size-5 text-[#5B21B6]" /> Sign in
             </Link>
           )}
         </div>

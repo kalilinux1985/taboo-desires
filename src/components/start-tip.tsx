@@ -17,7 +17,7 @@ export function useStartTip(
 export function StartTipNotice({ coins }: { coins: number }) {
   if (!coins) return null;
   return (
-    <p className="rounded-[5px] border border-violet-600/60 bg-[#202227] p-3 text-sm text-white">
+    <p className="rounded-[5px] border border-[#5B21B6]/60 bg-[#202128] p-3 text-sm text-white">
       This seller asks for a {coins}-coin tip to start a conversation. The coins are charged when you send, and the seller keeps them.
     </p>
   );

@@ -100,7 +100,7 @@ export default function ReportsQueue() {
               <div className="flex flex-col gap-1 text-sm">
                 {r.target ? (
                   r.target.path ? (
-                    <Link href={r.target.path} target="_blank" className="flex w-fit cursor-pointer items-center gap-1 text-violet-600 hover:underline">
+                    <Link href={r.target.path} target="_blank" className="flex w-fit cursor-pointer items-center gap-1 text-[#5B21B6] hover:underline">
                       {r.target.label} <ExternalLink className="size-3.5" />
                     </Link>
                   ) : (

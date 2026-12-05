@@ -42,10 +42,10 @@ function SettingsInner({ kind }: { kind?: SettingsKind }) {
   const isSeller = kind === "seller";
   // Shown until age, country and gender are chosen (the site sends new members here after sign-up)
   const setupBanner = me.missingBasics.length > 0 && (
-    <div role="alert" className="rounded-[5px] border border-violet-600 bg-violet-600/15 p-4 text-sm text-white">
+    <div role="alert" className="rounded-[5px] border border-[#5B21B6] bg-[#5B21B6]/15 p-4 text-sm text-white">
       <p className="font-semibold">Welcome! One more step before you start.</p>
       <p className="mt-1">
-        Choose your <b>age</b>, <b>country</b> and <b>gender</b> below (marked <span className="text-red-500">*</span>), then save.
+        Choose your <b>age</b>, <b>country</b> and <b>gender</b> below (marked <span className="text-white">*</span>), then save.
         You can use the rest of the site once they're set.
       </p>
     </div>
@@ -141,7 +141,7 @@ export default function SettingsPage({ kind }: { kind?: SettingsKind }) {
     <div className="profile-design settings-design mx-auto flex max-w-2xl flex-col gap-8 px-4 py-10">
       <header className="flex flex-col gap-2 border-b pb-6">
         <h1 className="[font-family:var(--font-nurma),Arial,sans-serif] text-4xl md:text-6xl">Settings</h1>
-        <span className="h-1 w-16 rounded-full bg-violet-600" />
+        <span className="h-1 w-16 rounded-full bg-[#5B21B6]" />
       </header>
       <RequireAuth message="Sign in to manage your settings.">
         <SettingsInner kind={kind} />
