@@ -181,19 +181,21 @@ function CommentItem({
             <p className="whitespace-pre-wrap break-words text-[12px] leading-5 text-white">{comment.body}</p>
           </div>
 
-          {/* Same as the post's actions: outlined violet icons, reply first, then like with its count and likers */}
+          {/* Same order as the post: replies count, like with its likers, reply on the far right */}
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1 pl-0.5 text-[12px] text-white">
-            <Authenticated>
+            {isTop && comment.replyCount > 0 && (
               <Button variant="plain" size="none"
                 type="button"
-                onClick={() => setReplying((r) => !r)}
-                aria-label={`Reply to ${comment.author.name}`}
-                title="Reply"
-                className={TEXT_ACTION}
+                onClick={() => setShowReplies((s) => !s)}
+                aria-expanded={showReplies}
+                aria-label={`${showReplies ? "Hide" : "Show"} ${comment.replyCount} ${comment.replyCount === 1 ? "reply" : "replies"}`}
+                title={showReplies ? "Hide replies" : "Show replies"}
+                className={cn(TEXT_ACTION, "flex items-center gap-1.5", showReplies && "text-white")}
               >
-                <Reply color="#7f22fe" strokeWidth={1.75} className="size-4" />
+                <MessageSquare color="#7f22fe" strokeWidth={1.75} className="size-4" />
+                <span>{comment.replyCount}</span>
               </Button>
-            </Authenticated>
+            )}
             <div className="flex items-center gap-2.5">
               <Button variant="plain" size="none"
                 type="button"
@@ -208,18 +210,17 @@ function CommentItem({
               </Button>
               <LikerAvatars likers={comment.likers} total={comment.likeCount} size="sm" />
             </div>
-            {isTop && comment.replyCount > 0 && (
+            <Authenticated>
               <Button variant="plain" size="none"
                 type="button"
-                onClick={() => setShowReplies((s) => !s)}
-                aria-expanded={showReplies}
-                className={cn(TEXT_ACTION, showReplies && "text-white")}
+                onClick={() => setReplying((r) => !r)}
+                aria-label={`Reply to ${comment.author.name}`}
+                title="Reply"
+                className={cn(TEXT_ACTION, "ml-auto")}
               >
-                {showReplies
-                  ? "Hide replies"
-                  : `View ${comment.replyCount} ${comment.replyCount === 1 ? "reply" : "replies"}`}
+                <Reply color="#7f22fe" strokeWidth={1.75} className="size-4" />
               </Button>
-            )}
+            </Authenticated>
           </div>
 
           {replyForm}
@@ -262,44 +263,34 @@ function CommentItem({
           <p className="whitespace-pre-wrap break-words text-[13px] leading-5 text-white">{comment.body}</p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-7 gap-y-1 pl-0.5 text-[13px] text-white">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1 pl-0.5 text-[13px] text-white">
+          <div className="flex items-center gap-2.5">
+            <Button variant="plain" size="none"
+              type="button"
+              aria-pressed={comment.likedByMe}
+              onClick={() =>
+                toggleLike({ commentId: comment._id }).catch((e) => toast.error(getErrorMessage(e, "Sign in to like comments")))
+              }
+              aria-label={comment.likedByMe ? "Unlike comment" : "Like comment"}
+              title={comment.likedByMe ? "Unlike" : "Like"}
+              className={cn(LINK_ACTION, "flex items-center gap-1.5")}
+            >
+              <MessageSquareHeart color="#7f22fe" strokeWidth={1.75} className="size-3.5" />
+              <span className={cn(comment.likedByMe && "text-[#5B21B6]")}>{comment.likeCount}</span>
+            </Button>
+            <LikerAvatars likers={comment.likers} total={comment.likeCount} size="sm" />
+          </div>
           <Authenticated>
             <Button variant="plain" size="none"
               type="button"
               onClick={() => setReplying((r) => !r)}
               aria-label={`Reply to ${comment.author.name}`}
               title="Reply"
-              className={cn(LINK_ACTION, replying && "text-[#5B21B6]")}
+              className={cn(LINK_ACTION, "ml-auto", replying && "text-[#5B21B6]")}
             >
               <Reply color="#7f22fe" strokeWidth={1.75} className="size-4" />
             </Button>
           </Authenticated>
-          <Button variant="plain" size="none"
-            type="button"
-            aria-pressed={comment.likedByMe}
-            onClick={() =>
-              toggleLike({ commentId: comment._id }).catch((e) => toast.error(getErrorMessage(e, "Sign in to like comments")))
-            }
-            aria-label={comment.likedByMe ? "Unlike comment" : "Like comment"}
-            title={comment.likedByMe ? "Unlike" : "Like"}
-            className={LINK_ACTION}
-          >
-            <MessageSquareHeart color="#7f22fe" strokeWidth={1.75} className="size-3.5" />
-            <span className={cn(comment.likedByMe && "text-[#5B21B6]")}>{comment.likeCount}</span>
-          </Button>
-          {isTop && comment.replyCount > 0 && (
-            <Button variant="plain" size="none"
-              type="button"
-              onClick={() => setShowReplies((s) => !s)}
-              aria-expanded={showReplies}
-              aria-label={`${showReplies ? "Hide" : "Show"} ${comment.replyCount} ${comment.replyCount === 1 ? "reply" : "replies"}`}
-              title={showReplies ? "Hide replies" : "Show replies"}
-              className={cn(LINK_ACTION, showReplies && "text-white")}
-            >
-              <MessageSquare color="#7f22fe" strokeWidth={1.75} className="size-3.5" />
-              {comment.replyCount}
-            </Button>
-          )}
         </div>
 
         {replying && (
