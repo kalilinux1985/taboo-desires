@@ -264,6 +264,19 @@ function CommentItem({
         </div>
 
         <div className="flex flex-wrap items-center gap-x-5 gap-y-1 pl-0.5 text-[13px] text-white">
+          {isTop && comment.replyCount > 0 && (
+            <Button variant="plain" size="none"
+              type="button"
+              onClick={() => setShowReplies((s) => !s)}
+              aria-expanded={showReplies}
+              aria-label={`${showReplies ? "Hide" : "Show"} ${comment.replyCount} ${comment.replyCount === 1 ? "reply" : "replies"}`}
+              title={showReplies ? "Hide replies" : "Show replies"}
+              className={cn(LINK_ACTION, showReplies && "text-white")}
+            >
+              <MessageSquare color="#7f22fe" strokeWidth={1.75} className="size-3.5" />
+              <span className="text-white">{comment.replyCount}</span>
+            </Button>
+          )}
           <div className="flex items-center gap-2.5">
             <Button variant="plain" size="none"
               type="button"
