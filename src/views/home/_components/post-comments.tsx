@@ -193,7 +193,7 @@ function CommentItem({
                 className={cn(TEXT_ACTION, "flex items-center gap-1.5", showReplies && "text-white")}
               >
                 <MessageSquare color="#7f22fe" strokeWidth={1.75} className="size-4" />
-                <span>{comment.replyCount}</span>
+                <span className="text-white">{comment.replyCount}</span>
               </Button>
             )}
             <div className="flex items-center gap-2.5">
@@ -206,7 +206,7 @@ function CommentItem({
                 className={cn(TEXT_ACTION, "flex items-center gap-1.5")}
               >
                 <MessageSquareHeart color="#7f22fe" strokeWidth={1.75} className="size-4" />
-                <span>{comment.likeCount}</span>
+                <span className="text-white">{comment.likeCount}</span>
               </Button>
               <LikerAvatars likers={comment.likers} total={comment.likeCount} size="sm" />
             </div>
@@ -276,7 +276,7 @@ function CommentItem({
               className={cn(LINK_ACTION, "flex items-center gap-1.5")}
             >
               <MessageSquareHeart color="#7f22fe" strokeWidth={1.75} className="size-3.5" />
-              <span className={cn(comment.likedByMe && "text-[#5B21B6]")}>{comment.likeCount}</span>
+              <span className="text-white">{comment.likeCount}</span>
             </Button>
             <LikerAvatars likers={comment.likers} total={comment.likeCount} size="sm" />
           </div>

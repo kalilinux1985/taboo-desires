@@ -168,7 +168,7 @@ export default function PostCard({ item, online }: { item: FeedItem; online: boo
             className={cn(action, "border-r border-[#59595b40] pr-3", showComments && "text-white")}
           >
             <MessageSquare color="#7f22fe" strokeWidth={1.75} className="size-4" />
-            <span>{item.commentCount}</span>
+            <span className="text-white">{item.commentCount}</span>
           </Button>
           <Button variant="plain" size="none"
             type="button"
@@ -179,7 +179,7 @@ export default function PostCard({ item, online }: { item: FeedItem; online: boo
             className={action}
           >
             <MessageSquareHeart color="#7f22fe" strokeWidth={1.75} className="size-4" />
-            <span className={cn(item.likedByMe && "text-[#5B21B6]")}>{item.likeCount}</span>
+            <span className="text-white">{item.likeCount}</span>
           </Button>
           <span className="flex min-w-0 items-center gap-1 text-xs [&>a]:size-5">
             <LikerAvatars likers={item.likers} total={item.likeCount} postId={item._id} size="sm" />
