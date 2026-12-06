@@ -3563,6 +3563,7 @@ var COIN_PACKS = [
 ];
 var COIN_VALUE_CENTS = 10;
 var coinsFor = (priceCents) => Math.max(1, Math.ceil(Math.round(priceCents) / COIN_VALUE_CENTS));
+var UNLOCK_SERVICE_FEE_COINS = 5;
 var GRANT_MAX = 1e5;
 var formatCoins = (n) => `${n.toLocaleString("en-US")} ${n === 1 ? "coin" : "coins"}`;
 
@@ -3704,6 +3705,7 @@ var payUnlock = mutation({
     if (existing?.status === "granted" && existing.grantedAt && Date.parse(existing.grantedAt) + 24 * 36e5 > ctx.now())
       throw new AppError({ code: "CONFLICT", message: "You already have access" });
     const amount = coinsFor(listing.priceCents);
+    await moveCoins(ctx, me._id, -UNLOCK_SERVICE_FEE_COINS, "service_fee", { listingId });
     await payCoins(ctx, me._id, listing.sellerId, amount, { buyer: "unlock", seller: "unlock_sale" }, { listingId, actorId: me._id });
     const seller = await ctx.db.get("users", listing.sellerId);
     if (existing) await ctx.db.patch("unlocks", existing._id, { status: "granted", requestedAt: now, grantedAt: now });
