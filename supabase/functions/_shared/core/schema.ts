@@ -19,6 +19,7 @@ import type { SellerSettings } from "../domain/sellerSettings.ts";
 import type { Subcategory } from "../domain/subcategories.ts";
 import type { BuyerDetails } from "../domain/buyerDetails.ts";
 import type { OrderStatus, ShippingAddress } from "../domain/shipping.ts";
+import type { Currency } from "../domain/currency.ts";
 
 export type ReportType =
   | "nonconsensual_intimate"
@@ -133,7 +134,14 @@ type Fields = {
     brand: string;
     size: string;
     condition: Condition;
+    /** USD cents. Set when saved and not changed after, so the coin price is locked too */
     priceCents: number;
+    /** Currency the seller priced in (missing = USD) */
+    priceCurrency?: Currency;
+    /** The amount the seller typed, in priceCurrency's minor units */
+    priceLocalCents?: number;
+    /** USD per unit of priceCurrency, scaled by 1e6, used when the price was saved */
+    fxRateMicros?: number;
     imageIds: Id<"_storage">[];
     status: ListingStatus;
     /** The status a hidden listing goes back to */
@@ -301,6 +309,11 @@ type Fields = {
     kind: "ship_to" | "ship_from";
     address: ShippingAddress;
     updatedAt: string;
+  };
+  fxRates: {
+    currency: Currency;
+    usdPerUnitMicros: number;
+    fetchedAt: string;
   };
 };
 
@@ -471,6 +484,9 @@ export const TABLES: { [T in DbTable]: TableDef<T> } = {
       size: c("size"),
       condition: c("condition"),
       priceCents: c("price_cents", "int"),
+      priceCurrency: c("price_currency"),
+      priceLocalCents: c("price_local_cents", "int"),
+      fxRateMicros: c("fx_rate_micros", "int"),
       hiddenPrevStatus: c("hidden_prev_status"),
       imageIds: c("image_ids", "textArray"),
       status: c("status"),
@@ -692,6 +708,14 @@ export const TABLES: { [T in DbTable]: TableDef<T> } = {
       kind: c("kind"),
       address: c("address", "json"),
       updatedAt: c("updated_at", "ts"),
+    },
+  },
+  fxRates: {
+    sqlName: "fx_rates",
+    columns: {
+      currency: c("currency"),
+      usdPerUnitMicros: c("usd_per_unit_micros", "int"),
+      fetchedAt: c("fetched_at", "ts"),
     },
   },
 };

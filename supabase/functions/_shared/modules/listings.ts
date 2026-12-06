@@ -1,4 +1,6 @@
 import { AppError } from "../core/errors.ts";
+import { CURRENCIES, USD_RATE_MICROS, type Currency } from "../domain/currency.ts";
+import { quotePrice, type StoredPrice } from "../lib/fx.ts";
 import { liveOrderForListing } from "./orders.ts";
 import { mutation, query, type QueryCtx } from "../core/functions.ts";
 import type { Doc, Id } from "../core/schema.ts";
@@ -59,6 +61,9 @@ export const listingStatusValidator = v.union(
 export const saleTypeValidator = v.union(
   ...SALE_TYPES.map((s) => v.literal(s)),
 );
+export const currencyValidator = v.union(
+  ...CURRENCIES.map((c) => v.literal(c)),
+);
 export const mediaKindValidator = v.union(
   ...MEDIA_KINDS.map((k) => v.literal(k)),
 );
@@ -72,7 +77,9 @@ const listingFields = {
   brand: v.optional(v.string()),
   size: v.optional(v.string()),
   condition: v.optional(conditionValidator),
+  // The amount in priceCurrency's minor units (cents). Missing currency = USD.
   priceCents: v.number(),
+  priceCurrency: v.optional(currencyValidator),
   imageIds: v.array(v.storageId(), 20),
   // Paywalled listing: original files; imageIds then hold their blurred previews
   locked: v.optional(
@@ -126,6 +133,25 @@ function checkPhotoLimit(count: number, _planMax: number, alreadyHad = 0) {
       code: "BAD_REQUEST",
       message: "A listing can have 1 photo",
     });
+}
+
+/** Converts the seller's typed amount to USD, refusing amounts that aren't whole cents */
+async function priceInUsd(
+  ctx: QueryCtx,
+  fields: { priceCents: number; priceCurrency?: Currency },
+): Promise<StoredPrice> {
+  if (!Number.isInteger(fields.priceCents) || fields.priceCents < 1)
+    throw new AppError({ code: "BAD_REQUEST", message: "Enter a valid price" });
+  return await quotePrice(ctx, fields.priceCurrency ?? "USD", fields.priceCents);
+}
+
+function priceColumns(price: StoredPrice) {
+  return {
+    priceCents: price.priceCents,
+    priceCurrency: price.currency,
+    priceLocalCents: price.localCents,
+    fxRateMicros: price.rateMicros,
+  };
 }
 
 function cleanListing<T extends ListingInput>(input: T): T & { brand: string; size: string } {
@@ -498,7 +524,8 @@ export const create = mutation({
   },
   handler: async (ctx, { saleType, durationHours, locked, ...fields }) => {
     const user = await requireCapability(ctx, "list");
-    validateListing(fields);
+    const price = await priceInUsd(ctx, fields);
+    validateListing({ ...fields, priceCents: price.priceCents });
     await assertOwnFiles(ctx, fields.imageIds, user._id, "public");
     const limits = PLAN_LIMITS[await getPlan(ctx, user._id)];
     if (locked) {
@@ -532,6 +559,7 @@ export const create = mutation({
 
     const listingId = await ctx.db.insert("listings", {
       ...cleanListing(fields),
+      ...priceColumns(price),
       // No wear time asked any more: "custom wear" (agreed with the buyer)
       condition: fields.condition ?? "custom_wear",
       sellerId: user._id,
@@ -543,7 +571,7 @@ export const create = mutation({
       await createAuction(ctx, {
         listingId,
         sellerId: user._id,
-        startingBidCents: fields.priceCents,
+        startingBidCents: price.priceCents,
         durationHours,
       });
     }
@@ -556,7 +584,20 @@ export const update = mutation({
   args: { listingId: v.id("listings"), ...listingFields },
   handler: async (ctx, { listingId, locked, ...fields }) => {
     const listing = await requireOwnListing(ctx, listingId);
-    validateListing(fields);
+    const auction = await getAuctionByListing(ctx, listingId);
+    // Bids are in: the price and currency are fixed. Otherwise a price that didn't change keeps its saved rate.
+    const stored: StoredPrice = {
+      priceCents: listing.priceCents,
+      currency: listing.priceCurrency ?? "USD",
+      localCents: listing.priceLocalCents ?? listing.priceCents,
+      rateMicros: listing.fxRateMicros ?? USD_RATE_MICROS,
+    };
+    const unchanged =
+      (auction?.bidCount ?? 0) > 0 ||
+      ((fields.priceCurrency ?? "USD") === stored.currency &&
+        fields.priceCents === stored.localCents);
+    const price = unchanged ? stored : await priceInUsd(ctx, fields);
+    validateListing({ ...fields, priceCents: price.priceCents });
     await assertOwnFiles(
       ctx,
       fields.imageIds,
@@ -594,15 +635,14 @@ export const update = mutation({
         .filter((m) => !keptLocked.has(m.storageId))
         .map((m) => m.storageId),
     ];
-    const auction = await getAuctionByListing(ctx, listingId);
-    const priceCents = await syncAuctionPrice(ctx, auction, fields.priceCents);
+    const priceCents = await syncAuctionPrice(ctx, auction, price.priceCents);
     removed.forEach((id) => ctx.storage.delete(id));
     const { condition, ...rest } = cleanListing(fields);
     await ctx.db.patch("listings", listingId, {
       ...rest,
       // Keep the wear time an older listing had
       ...(condition ? { condition } : {}),
-      priceCents,
+      ...priceColumns({ ...price, priceCents }),
       ...(locked ? { paywall: { media: locked } } : {}),
     });
     return listingId;

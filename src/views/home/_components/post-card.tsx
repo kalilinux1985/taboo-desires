@@ -18,7 +18,7 @@ import VerifiedBadge from "@/components/verified-badge.tsx";
 import CountryFlag from "@/components/country-flag.tsx";
 import { useNow } from "@/hooks/use-now.ts";
 import { cn } from "@/lib/utils.ts";
-import { formatPrice, getErrorMessage } from "@/lib/listings.ts";
+import { getErrorMessage, listingPrice } from "@/lib/listings.ts";
 import { activityVerb, shortAge, type FeedItem } from "../_lib/feed.ts";
 import PostComments from "./post-comments.tsx";
 import LikerAvatars from "./liker-avatars.tsx";
@@ -62,7 +62,7 @@ export function ListingPreview({ listing }: { listing: NonNullable<FeedItem["lis
           <span className="truncate">{listing.title}</span>
         </span>
         <span className="shrink-0 text-xs font-bold">
-          {listing.status === "active" ? formatPrice(listing.priceCents) : listing.status === "sold" ? "Sold" : "Ended"}
+          {listing.status === "active" ? listingPrice(listing) : listing.status === "sold" ? "Sold" : "Ended"}
         </span>
       </div>
     </Link>

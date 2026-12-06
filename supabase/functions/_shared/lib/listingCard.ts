@@ -26,6 +26,8 @@ export async function toCard(ctx: QueryCtx, listing: Doc<"listings">) {
     condition: listing.condition,
     category: listing.category,
     priceCents: listing.priceCents,
+    priceCurrency: listing.priceCurrency ?? "USD",
+    priceLocalCents: listing.priceLocalCents ?? listing.priceCents,
     status: listing.status,
     saleType,
     isLocked: !!listing.paywall,

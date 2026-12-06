@@ -14,7 +14,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty.tsx";
-import { CONDITION_LABEL, formatPrice } from "@/lib/listings.ts";
+import { CONDITION_LABEL, listingPrice } from "@/lib/listings.ts";
 import Countdown from "@/components/countdown.tsx";
 import AccountBadge from "@/components/account-badge.tsx";
 import VerifiedBadge from "@/components/verified-badge.tsx";
@@ -79,7 +79,7 @@ export function ListingCard({ listing }: { listing: ListingCardData }) {
             {listing.brand}
           </p>
           <p className="shrink-0 font-mono text-sm font-bold">
-            {formatPrice(listing.priceCents)}
+            {listingPrice(listing)}
             {liveAuction && (
               <span className="pl-1 font-sans text-[10px] font-semibold uppercase text-muted-foreground">
                 bid

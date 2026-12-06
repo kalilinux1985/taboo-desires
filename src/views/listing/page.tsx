@@ -42,7 +42,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty.tsx";
-import { CATEGORY_LABEL, CONDITION_LABEL, getErrorMessage } from "@/lib/listings.ts";
+import { CATEGORY_LABEL, CONDITION_LABEL, getErrorMessage, listingPriceDetail } from "@/lib/listings.ts";
 import { cn } from "@/lib/utils.ts";
 import ProfileAvatar from "@/components/profile-avatar.tsx";
 import FavoriteButton from "@/components/favorite-button.tsx";
@@ -336,7 +336,7 @@ function InstantContentView({
               ) : (
                 <p className="text-[14px] text-[#ffffff]">No description.</p>
               )}
-              <p className={cn(SERIF, "text-[26px] leading-none text-[#5B21B6]")}>${(listing.priceCents / 100).toFixed(2)} USD</p>
+              <p className={cn(SERIF, "text-[26px] leading-none text-[#5B21B6]")}>{listingPriceDetail(listing)}</p>
               <h2 className={SUBHEAD}>Payment Methods</h2>
               <p className="flex items-center gap-2 text-[14px] text-white">
                 <CoinIcon className="size-5" /> Taboo Coins · unlocks instantly
@@ -447,7 +447,7 @@ export default function ListingPage() {
                   className="gap-2 text-[16px] leading-[26px] [&>button]:h-[14px] [&>button]:px-1.5 [&>button]:py-0 [&>button]:text-[7px] [&>button]:uppercase [&>p]:text-white"
                 />
               )}
-              <p className={cn(SERIF, "text-[26px] leading-none text-[#5B21B6]")}>${(listing.priceCents / 100).toFixed(2)} USD</p>
+              <p className={cn(SERIF, "text-[26px] leading-none text-[#5B21B6]")}>{listingPriceDetail(listing)}</p>
               <h2 className={SUBHEAD}>Payment Methods</h2>
               {!listing.isOwner && !buyBlocked && listing.status === "active" && listing.saleType === "fixed" && (
                 <CoinPay listingId={listing._id} priceCents={listing.priceCents} title={listing.title} />
