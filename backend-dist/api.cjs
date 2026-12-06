@@ -257,6 +257,9 @@ var TABLES = {
       size: c("size"),
       condition: c("condition"),
       priceCents: c("price_cents", "int"),
+      priceCurrency: c("price_currency"),
+      priceLocalCents: c("price_local_cents", "int"),
+      fxRateMicros: c("fx_rate_micros", "int"),
       hiddenPrevStatus: c("hidden_prev_status"),
       imageIds: c("image_ids", "textArray"),
       status: c("status"),
@@ -478,6 +481,14 @@ var TABLES = {
       kind: c("kind"),
       address: c("address", "json"),
       updatedAt: c("updated_at", "ts")
+    }
+  },
+  fxRates: {
+    sqlName: "fx_rates",
+    columns: {
+      currency: c("currency"),
+      usdPerUnitMicros: c("usd_per_unit_micros", "int"),
+      fetchedAt: c("fetched_at", "ts")
     }
   }
 };
@@ -1849,6 +1860,8 @@ async function loadListingPreview(ctx, listingId) {
     _id: listing._id,
     title: listing.title,
     priceCents: listing.priceCents,
+    priceCurrency: listing.priceCurrency ?? "USD",
+    priceLocalCents: listing.priceLocalCents ?? listing.priceCents,
     status: listing.status,
     isLocked: !!listing.paywall,
     imageUrl: listing.imageIds[0] ? await ctx.storage.getUrl(listing.imageIds[0]) : null
@@ -3789,6 +3802,8 @@ async function toCard(ctx, listing) {
     condition: listing.condition,
     category: listing.category,
     priceCents: listing.priceCents,
+    priceCurrency: listing.priceCurrency ?? "USD",
+    priceLocalCents: listing.priceLocalCents ?? listing.priceCents,
     status: listing.status,
     saleType,
     isLocked: !!listing.paywall,
@@ -4027,6 +4042,7 @@ __export(listings_exports, {
   categoryValidator: () => categoryValidator,
   conditionValidator: () => conditionValidator,
   create: () => create3,
+  currencyValidator: () => currencyValidator,
   generateUploadUrl: () => generateUploadUrl,
   get: () => get2,
   landingCounts: () => landingCounts,
@@ -4038,6 +4054,29 @@ __export(listings_exports, {
   shopPage: () => shopPage,
   update: () => update
 });
+
+// supabase/functions/_shared/domain/currency.ts
+var CURRENCIES = ["USD", "GBP", "EUR", "CAD", "AUD"];
+var USD_RATE_MICROS = 1e6;
+var FX_MAX_AGE_MS = 4 * 24 * 36e5;
+
+// supabase/functions/_shared/lib/fx.ts
+async function quotePrice(ctx, currency, localCents) {
+  if (currency === "USD")
+    return { priceCents: localCents, currency, localCents, rateMicros: USD_RATE_MICROS };
+  const row = await ctx.db.first("fxRates", sql`where currency = ${currency}`);
+  if (!row || ctx.now() - Date.parse(row.fetchedAt) > FX_MAX_AGE_MS)
+    throw new AppError({
+      code: "CONFLICT",
+      message: `Exchange rates for ${currency} aren't available right now. Try again shortly or price in USD.`
+    });
+  return {
+    priceCents: Math.round(localCents * row.usdPerUnitMicros / USD_RATE_MICROS),
+    currency,
+    localCents,
+    rateMicros: row.usdPerUnitMicros
+  };
+}
 
 // supabase/functions/_shared/domain/enums.ts
 var CATEGORIES = [
@@ -4304,6 +4343,9 @@ var listingStatusValidator = v.union(
 var saleTypeValidator = v.union(
   ...SALE_TYPES.map((s) => v.literal(s))
 );
+var currencyValidator = v.union(
+  ...CURRENCIES.map((c2) => v.literal(c2))
+);
 var mediaKindValidator = v.union(
   ...MEDIA_KINDS.map((k) => v.literal(k))
 );
@@ -4316,7 +4358,9 @@ var listingFields = {
   brand: v.optional(v.string()),
   size: v.optional(v.string()),
   condition: v.optional(conditionValidator),
+  // The amount in priceCurrency's minor units (cents). Missing currency = USD.
   priceCents: v.number(),
+  priceCurrency: v.optional(currencyValidator),
   imageIds: v.array(v.storageId(), 20),
   // Paywalled listing: original files; imageIds then hold their blurred previews
   locked: v.optional(
@@ -4346,6 +4390,19 @@ function checkPhotoLimit(count, _planMax, alreadyHad = 0) {
       code: "BAD_REQUEST",
       message: "A listing can have 1 photo"
     });
+}
+async function priceInUsd(ctx, fields) {
+  if (!Number.isInteger(fields.priceCents) || fields.priceCents < 1)
+    throw new AppError({ code: "BAD_REQUEST", message: "Enter a valid price" });
+  return await quotePrice(ctx, fields.priceCurrency ?? "USD", fields.priceCents);
+}
+function priceColumns(price) {
+  return {
+    priceCents: price.priceCents,
+    priceCurrency: price.currency,
+    priceLocalCents: price.localCents,
+    fxRateMicros: price.rateMicros
+  };
 }
 function cleanListing(input) {
   return {
@@ -4645,7 +4702,8 @@ var create3 = mutation({
   },
   handler: async (ctx, { saleType, durationHours, locked, ...fields }) => {
     const user = await requireCapability(ctx, "list");
-    validateListing(fields);
+    const price = await priceInUsd(ctx, fields);
+    validateListing({ ...fields, priceCents: price.priceCents });
     await assertOwnFiles(ctx, fields.imageIds, user._id, "public");
     const limits = PLAN_LIMITS[await getPlan(ctx, user._id)];
     if (locked) {
@@ -4675,6 +4733,7 @@ var create3 = mutation({
       });
     const listingId = await ctx.db.insert("listings", {
       ...cleanListing(fields),
+      ...priceColumns(price),
       // No wear time asked any more: "custom wear" (agreed with the buyer)
       condition: fields.condition ?? "custom_wear",
       sellerId: user._id,
@@ -4686,7 +4745,7 @@ var create3 = mutation({
       await createAuction(ctx, {
         listingId,
         sellerId: user._id,
-        startingBidCents: fields.priceCents,
+        startingBidCents: price.priceCents,
         durationHours
       });
     }
@@ -4698,7 +4757,16 @@ var update = mutation({
   args: { listingId: v.id("listings"), ...listingFields },
   handler: async (ctx, { listingId, locked, ...fields }) => {
     const listing = await requireOwnListing(ctx, listingId);
-    validateListing(fields);
+    const auction = await getAuctionByListing(ctx, listingId);
+    const stored = {
+      priceCents: listing.priceCents,
+      currency: listing.priceCurrency ?? "USD",
+      localCents: listing.priceLocalCents ?? listing.priceCents,
+      rateMicros: listing.fxRateMicros ?? USD_RATE_MICROS
+    };
+    const unchanged = (auction?.bidCount ?? 0) > 0 || (fields.priceCurrency ?? "USD") === stored.currency && fields.priceCents === stored.localCents;
+    const price = unchanged ? stored : await priceInUsd(ctx, fields);
+    validateListing({ ...fields, priceCents: price.priceCents });
     await assertOwnFiles(
       ctx,
       fields.imageIds,
@@ -4732,15 +4800,14 @@ var update = mutation({
       ...listing.imageIds.filter((id) => !fields.imageIds.includes(id)),
       ...(listing.paywall?.media ?? []).filter((m) => !keptLocked.has(m.storageId)).map((m) => m.storageId)
     ];
-    const auction = await getAuctionByListing(ctx, listingId);
-    const priceCents = await syncAuctionPrice(ctx, auction, fields.priceCents);
+    const priceCents = await syncAuctionPrice(ctx, auction, price.priceCents);
     removed.forEach((id) => ctx.storage.delete(id));
     const { condition, ...rest } = cleanListing(fields);
     await ctx.db.patch("listings", listingId, {
       ...rest,
       // Keep the wear time an older listing had
       ...condition ? { condition } : {},
-      priceCents,
+      ...priceColumns({ ...price, priceCents }),
       ...locked ? { paywall: { media: locked } } : {}
     });
     return listingId;
