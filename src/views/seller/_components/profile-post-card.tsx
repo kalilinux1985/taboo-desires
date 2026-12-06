@@ -3,7 +3,7 @@
 import ReportButton from "@/components/report-button.tsx";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { MessageSquare, MessageSquareHeart, MoreHorizontal, Trash2 } from "lucide-react";
+import { Clock, MessageSquare, MessageSquareHeart, MoreHorizontal, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { useMutation } from "@/lib/backend/react.tsx";
 import { api } from "@/lib/backend/api.ts";
@@ -145,6 +145,9 @@ export default function ProfilePostCard({
           </Button>
           <LikerAvatars likers={item.likers} total={item.likeCount} postId={item._id} size="sm" />
         </div>
+        <span className="ml-auto flex items-center gap-1 text-xs text-white" title={new Date(item._creationTime).toLocaleString()}>
+          <Clock className="size-3.5" /> {shortAge(item._creationTime, now)}
+        </span>
       </div>
 
       {showComments && <PostComments postId={item._id} variant="profile" className="mt-4" />}
