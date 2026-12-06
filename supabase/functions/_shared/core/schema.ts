@@ -290,7 +290,7 @@ type Fields = {
     userId: Id<"users">;
     delta: number;
     balanceAfter: number;
-    kind: "pack" | "grant" | "purchase" | "sale" | "unlock" | "unlock_sale" | "refund" | "refund_sale" | "tip" | "tip_received";
+    kind: "pack" | "grant" | "purchase" | "sale" | "unlock" | "unlock_sale" | "refund" | "refund_sale" | "tip" | "tip_received" | "service_fee";
     listingId?: Id<"listings">;
     orderId?: Id<"orders">;
     actorId?: Id<"users">;

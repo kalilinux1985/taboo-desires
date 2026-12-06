@@ -6,7 +6,7 @@ import { mutation, query } from "../core/functions.ts";
 import type { Id } from "../core/schema.ts";
 import { sql } from "../core/sql.ts";
 import { v } from "../core/values.ts";
-import { COIN_PACKS, GRANT_MAX, coinsFor, formatCoins } from "../domain/coins.ts";
+import { COIN_PACKS, GRANT_MAX, UNLOCK_SERVICE_FEE_COINS, coinsFor, formatCoins } from "../domain/coins.ts";
 import { getCurrentUserDoc, publicSellerName } from "../lib/auth.ts";
 import { requireCapability } from "../lib/access.ts";
 import { moveCoins, payCoins } from "../lib/coins.ts";
@@ -113,6 +113,8 @@ export const payUnlock = mutation({
     if (existing?.status === "granted" && existing.grantedAt && Date.parse(existing.grantedAt) + 24 * 3600_000 > ctx.now())
       throw new AppError({ code: "CONFLICT", message: "You already have access" });
     const amount = coinsFor(listing.priceCents);
+    // The fee comes off first, so a buyer short of the total is refused before the seller is paid
+    await moveCoins(ctx, me._id, -UNLOCK_SERVICE_FEE_COINS, "service_fee", { listingId });
     await payCoins(ctx, me._id, listing.sellerId, amount, { buyer: "unlock", seller: "unlock_sale" }, { listingId, actorId: me._id });
     const seller = await ctx.db.get("users", listing.sellerId);
     if (existing) await ctx.db.patch("unlocks", existing._id, { status: "granted", requestedAt: now, grantedAt: now });

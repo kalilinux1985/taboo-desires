@@ -19,6 +19,9 @@ export const COIN_VALUE_CENTS = 10;
 /** Coins needed to pay a price in cents (1 coin = $0.10, rounded up to a whole coin). */
 export const coinsFor = (priceCents: number) => Math.max(1, Math.ceil(Math.round(priceCents) / COIN_VALUE_CENTS));
 
+/** Coins the buyer pays on top of an Instant Content price. The platform keeps it. */
+export const UNLOCK_SERVICE_FEE_COINS = 5;
+
 /** Most coins an admin can grant in one go. */
 export const GRANT_MAX = 100_000;
 
