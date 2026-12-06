@@ -42,6 +42,43 @@ export function formatPrice(cents: number): string {
   return priceFormatter.format(cents / 100);
 }
 
+// Listing prices can be set in these currencies. Stored prices are USD cents;
+// the seller's own amount is shown when it differs.
+export const CURRENCIES = ["USD", "GBP", "EUR", "CAD", "AUD"] as const;
+export type Currency = (typeof CURRENCIES)[number];
+
+export const CURRENCY_LABEL: Record<Currency, string> = {
+  USD: "US Dollar (USD)",
+  GBP: "British Pound (GBP)",
+  EUR: "Euro (EUR)",
+  CAD: "Canadian Dollar (CAD)",
+  AUD: "Australian Dollar (AUD)",
+};
+
+export function formatMoney(cents: number, currency: Currency): string {
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency,
+    maximumFractionDigits: 2,
+    minimumFractionDigits: 0,
+  }).format(cents / 100);
+}
+
+type PricedListing = { priceCents: number; priceCurrency?: Currency; priceLocalCents?: number };
+
+/** The price as the seller set it, e.g. "£5" or "$12" */
+export function listingPrice(listing: PricedListing): string {
+  const currency = listing.priceCurrency ?? "USD";
+  return formatMoney(listing.priceLocalCents ?? listing.priceCents, currency);
+}
+
+/** The seller's price plus the USD equivalent, e.g. "£5 · $6.35 USD" */
+export function listingPriceDetail(listing: PricedListing): string {
+  const currency = listing.priceCurrency ?? "USD";
+  if (currency === "USD") return `${formatPrice(listing.priceCents)} USD`;
+  return `${listingPrice(listing)} · ${formatPrice(listing.priceCents)} USD`;
+}
+
 export function getErrorMessage(error: unknown, fallback: string): string {
   if (
     typeof error === "object" &&

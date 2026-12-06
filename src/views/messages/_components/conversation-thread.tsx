@@ -12,7 +12,7 @@ import { Textarea } from "@/components/ui/textarea.tsx";
 import { Skeleton } from "@/components/ui/skeleton.tsx";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu.tsx";
 import { Spinner } from "@/components/ui/spinner.tsx";
-import { formatPrice, getErrorMessage } from "@/lib/listings.ts";
+import { getErrorMessage, listingPrice } from "@/lib/listings.ts";
 import { cn } from "@/lib/utils.ts";
 import { useAccess } from "@/hooks/use-access.ts";
 import { useUpgradeGate } from "@/hooks/use-upgrade-gate.ts";
@@ -362,7 +362,7 @@ export default function ConversationThread({
             {convo.listing && (
               <DropdownMenuItem asChild className="cursor-pointer">
                 <Link href={`/listing/${convo.listing._id}`}>
-                  View listing · {convo.listing.title} · {formatPrice(convo.listing.priceCents)}
+                  View listing · {convo.listing.title} · {listingPrice(convo.listing)}
                   {convo.listing.status === "sold" ? " (sold)" : ""}
                 </Link>
               </DropdownMenuItem>

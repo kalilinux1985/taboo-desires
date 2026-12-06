@@ -1,6 +1,7 @@
 "use client";
 
 import ZoomImage from "@/components/zoom-image.tsx";
+import { listingPriceDetail } from "@/lib/listings.ts";
 import { useEffect, type ReactNode } from "react";
 import Link from "next/link";
 import { Clapperboard, Film, Images, UserRound, type LucideIcon } from "lucide-react";
@@ -53,7 +54,7 @@ export function ProfileShopCard({ listing, dark = false }: { listing: ListingCar
         <span className="truncate text-[11px] text-[#5B21B6]">{listing.sellerName}</span>
         <h3 className={cn(SERIF, "mt-2.5 truncate text-[15px] text-white group-hover:underline")}>{listing.title}</h3>
         <p className="mt-2 line-clamp-2 text-[13px] leading-[18px] text-[#ffffff]">{listing.description}</p>
-        <span className="mt-auto pt-4 text-[13px] text-[#5B21B6]">${(listing.priceCents / 100).toFixed(2)} USD</span>
+        <span className="mt-auto pt-4 text-[13px] text-[#5B21B6]">{listingPriceDetail(listing)}</span>
       </div>
     </Link>
   );

@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/dialog.tsx";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty.tsx";
 import { cn } from "@/lib/utils.ts";
-import { formatPrice, getErrorMessage } from "@/lib/listings.ts";
+import { getErrorMessage, listingPrice } from "@/lib/listings.ts";
 
 /** Lets a seller push one of their active listings back to the top of the feed. */
 export default function RepostDialog({
@@ -96,7 +96,7 @@ export default function RepostDialog({
                     {l.imageUrl && <img src={l.imageUrl} alt={l.title} className="size-full object-cover" />}
                   </div>
                   <span className="truncate text-xs font-semibold">{l.title}</span>
-                  <span className="font-mono text-xs text-muted-foreground">{formatPrice(l.priceCents)}</span>
+                  <span className="font-mono text-xs text-muted-foreground">{listingPrice(l)}</span>
                   {picked === l._id && (
                     <span className="absolute right-2 top-2 flex size-6 items-center justify-center rounded-full bg-primary text-primary-foreground">
                       <Check className="size-4" />

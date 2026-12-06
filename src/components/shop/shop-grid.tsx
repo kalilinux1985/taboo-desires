@@ -13,7 +13,7 @@ import Countdown from "@/components/countdown.tsx";
 import VerifiedBadge from "@/components/verified-badge.tsx";
 import FavoriteButton from "@/components/favorite-button.tsx";
 import type { ListingCardData } from "@/components/listing-card.tsx";
-import { CONDITION_LABEL, formatPrice } from "@/lib/listings.ts";
+import { CONDITION_LABEL, listingPrice } from "@/lib/listings.ts";
 import { cn } from "@/lib/utils.ts";
 
 export type BrowseArgs = Omit<FunctionArgs<typeof api.listings.browse>, "paginationOpts">;
@@ -74,7 +74,7 @@ export function ShopCard({ listing }: { listing: ListingCardData }) {
       </div>
       <div className="flex flex-wrap items-center gap-3 px-4 pb-4">
         <span className="text-2xl font-extrabold tabular-nums">
-          {formatPrice(listing.priceCents)}
+          {listingPrice(listing)}
           <span className="ml-1 font-mono text-[11px] text-[#5B21B6]">USD</span>
         </span>
         {liveAuction ? (
@@ -203,7 +203,7 @@ export function CategoryCard({ listing }: { listing: ListingCardData }) {
         </p>
         <div className="mt-3 flex items-end justify-between gap-3">
           <span className="text-2xl text-[#5B21B6] tabular-nums">
-            {formatPrice(listing.priceCents)}
+            {listingPrice(listing)}
             <span className="ml-1 text-sm">USD</span>
           </span>
           <span className="flex items-center gap-3">

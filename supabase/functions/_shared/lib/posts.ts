@@ -104,6 +104,8 @@ async function loadListingPreview(ctx: QueryCtx, listingId: Id<"listings">) {
     _id: listing._id,
     title: listing.title,
     priceCents: listing.priceCents,
+    priceCurrency: listing.priceCurrency ?? "USD",
+    priceLocalCents: listing.priceLocalCents ?? listing.priceCents,
     status: listing.status,
     isLocked: !!listing.paywall,
     imageUrl: listing.imageIds[0]

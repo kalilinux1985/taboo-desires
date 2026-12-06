@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ImageIcon, Images, UserRound, Video } from "lucide-react";
 import { useQuery } from "@/lib/backend/react.tsx";
 import { api } from "@/lib/backend/api.ts";
+import { listingPriceDetail } from "@/lib/listings.ts";
 import type { FunctionReturnType, Id } from "@/lib/backend/types.ts";
 import { cn } from "@/lib/utils.ts";
 import { Button } from "@/components/ui/button.tsx";
@@ -70,7 +71,7 @@ function InstantCard({ listing }: { listing: Item }) {
           </p>
           <p className={cn(SERIF, "mt-3 line-clamp-2 text-[15px] leading-[20px] text-white")}>{listing.description}</p>
           <span className={cn(SERIF, "mt-auto pt-3 text-[21px] text-[#5B21B6] tabular-nums")}>
-            ${(listing.priceCents / 100).toFixed(2)} <span className="text-[13px]">USD</span>
+            {listingPriceDetail(listing)}
           </span>
         </div>
         <FavoriteButton

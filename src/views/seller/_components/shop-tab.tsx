@@ -12,7 +12,7 @@ import { Skeleton } from "@/components/ui/skeleton.tsx";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select.tsx";
 import FavoriteButton from "@/components/favorite-button.tsx";
 import type { ListingCardData } from "@/components/listing-card.tsx";
-import { CATEGORIES, type Category } from "@/lib/listings.ts";
+import { CATEGORIES, listingPriceDetail, type Category } from "@/lib/listings.ts";
 import { CARD, SANS, SERIF } from "../_lib/profile-design.tsx";
 
 /** Compact header of the Shop tab: small picture, name, rating and ID Verified. */
@@ -84,7 +84,7 @@ function ShopCard({ listing }: { listing: ListingCardData }) {
           <h3 className="mt-[9px] truncate text-[14px] text-white group-hover:underline">{listing.title}</h3>
           <p className="mt-[9px] line-clamp-2 text-[12px] leading-[17px] text-white">{listing.description}</p>
           <span className="mt-auto pt-3 text-[19px] text-[#5B21B6] tabular-nums">
-            ${(listing.priceCents / 100).toFixed(2)} <span className="text-[12px]">USD</span>
+            {listingPriceDetail(listing)}
           </span>
         </div>
       </Link>

@@ -21,7 +21,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select.tsx";
-import { CATEGORIES, CONDITIONS, type Category, type Condition } from "@/lib/listings.ts";
+import { CATEGORIES, CONDITIONS, CURRENCIES, type Category, type Condition, type Currency } from "@/lib/listings.ts";
 import { PLAN_LIMITS } from "@/shared/plans.ts";
 import { useQuery } from "@/lib/backend/react.tsx";
 import Link from "next/link";
@@ -35,6 +35,11 @@ import { SELL_SECTIONS, findSellItem, sellItemFor } from "@/lib/sell-sections.ts
 
 const CATEGORY_VALUES = CATEGORIES.map((c) => c.value) as [Category, ...Category[]];
 const CONDITION_VALUES = CONDITIONS.map((c) => c.value) as [Condition, ...Condition[]];
+const CURRENCY_VALUES = CURRENCIES as unknown as [Currency, ...Currency[]];
+
+/** "$", "£", "€", "CA$", "A$" */
+const currencySymbol = (c: Currency) =>
+  new Intl.NumberFormat("en-US", { style: "currency", currency: c }).formatToParts(0).find((p) => p.type === "currency")?.value ?? c;
 
 /** The sections a seller picks from on the Sell an item form (Instant Content has its own form). */
 const ITEM_SECTIONS = SELL_SECTIONS.filter((s) => ["underwear", "shoes", "clothing", "hosiery", "extras"].includes(s.key)).map((s) =>
@@ -50,6 +55,8 @@ const schema = z.object({
   // "" while not chosen; optional so older listings can be saved as they are
   subcategory: z.string(),
   condition: z.enum(CONDITION_VALUES).optional(),
+  // The currency the seller types the price in; converted to USD when saved
+  currency: z.enum(CURRENCY_VALUES),
   price: z
     .string()
     .trim()
@@ -62,9 +69,11 @@ const schema = z.object({
 
 export type ListingFormValues = z.infer<typeof schema>;
 
-export type ListingSubmit = Omit<ListingFormValues, "price" | "durationHours" | "subcategory"> & {
+export type ListingSubmit = Omit<ListingFormValues, "price" | "currency" | "durationHours" | "subcategory"> & {
   subcategory?: Subcategory;
+  /** In priceCurrency's minor units (cents) */
   priceCents: number;
+  priceCurrency: Currency;
   durationHours: number;
   imageIds: Photo["id"][];
   locked?: { storageId: LockedItem["storageId"]; kind: LockedItem["kind"]; durationSec?: number }[];
@@ -113,6 +122,7 @@ export default function ListingForm({
       brand: "",
       size: "",
       price: "",
+      currency: "USD",
       description: "",
       saleType: "fixed",
       durationHours: "72",
@@ -140,7 +150,7 @@ export default function ListingForm({
   });
   const sectionItems = ITEM_SECTIONS.find((s) => s.key === sectionKey)?.items ?? [];
 
-  const submit = form.handleSubmit(async ({ price, durationHours, subcategory, title, ...values }) => {
+  const submit = form.handleSubmit(async ({ price, currency, durationHours, subcategory, title, ...values }) => {
     if ((instant ? lockedItems.length : photos.length) === 0 || (instant && !lockedCover)) {
       setPhotoError(true);
       return;
@@ -160,7 +170,9 @@ export default function ListingForm({
       // Instant Content files under Extras as a photo set or a video clip
       ...(instant ? { category: "extras" as Category } : {}),
       subcategory: (instant ? (video ? "video_clips" : "photo_sets") : subcategory || undefined) as Subcategory | undefined,
+      // In the seller's currency; the backend converts it to USD and locks the rate
       priceCents: Math.round(Number(price) * 100),
+      priceCurrency: currency,
       durationHours: Number(durationHours),
       // Instant Content shows one public cover (the first photo, or the video's thumbnail)
       imageIds: instant && lockedCover ? [lockedCover.id] : photos.map((p) => p.id),
@@ -319,21 +331,48 @@ export default function ListingForm({
         <FormField
           control={form.control}
           name="price"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>{isAuction ? "Starting bid (USD)" : "Price (USD)"}</FormLabel>
-              <FormControl>
-                <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">$</span>
-                  <Input inputMode="decimal" placeholder="180" className="pl-7 font-mono" {...field} disabled={priceLocked} />
+          render={({ field }) => {
+            const currency = form.watch("currency");
+            return (
+              <FormItem>
+                <FormLabel>{isAuction ? "Starting bid" : "Price"}</FormLabel>
+                <div className="flex gap-2">
+                  <FormField
+                    control={form.control}
+                    name="currency"
+                    render={({ field: cur }) => (
+                      <Select value={cur.value} onValueChange={cur.onChange} disabled={priceLocked}>
+                        <SelectTrigger className="w-[104px] cursor-pointer font-mono">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {CURRENCIES.map((c) => (
+                            <SelectItem key={c} value={c}>
+                              {c}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    )}
+                  />
+                  <FormControl>
+                    <div className="relative flex-1">
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">{currencySymbol(currency)}</span>
+                      <Input inputMode="decimal" placeholder="180" className="pl-8 font-mono" {...field} disabled={priceLocked} />
+                    </div>
+                  </FormControl>
                 </div>
-              </FormControl>
-              <p className="text-xs text-muted-foreground">
-                {priceLocked ? "Bids are in, so the starting bid is locked." : "You keep 100%. Taboo Desires takes no commission."}
-              </p>
-              <FormMessage />
-            </FormItem>
-          )}
+                <p className="text-xs text-muted-foreground">
+                  {priceLocked
+                    ? "Bids are in, so the starting bid is locked."
+                    : currency === "USD"
+                      ? "You keep 100%. Taboo Desires takes no commission."
+                      : "Converted to USD at today's rate and locked when you save. You keep 100%."}
+                </p>
+                <FormMessage />
+              </FormItem>
+            );
+          }}
         />
 
         <Button type="submit" size="lg" disabled={form.formState.isSubmitting} className="cursor-pointer">
