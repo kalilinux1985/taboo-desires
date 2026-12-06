@@ -3,7 +3,7 @@
 import ReportButton from "@/components/report-button.tsx";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { MessageCircle, MessageSquareHeart, MoreHorizontal, Trash2 } from "lucide-react";
+import { MessageSquare, MessageSquareHeart, MoreHorizontal, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { useMutation } from "@/lib/backend/react.tsx";
 import { api } from "@/lib/backend/api.ts";
@@ -128,7 +128,7 @@ export default function ProfilePostCard({
           title="Comments"
           className={cn(ACTION, showComments && "text-white")}
         >
-          <MessageCircle className="size-4 text-[#5B21B6]" />
+          <MessageSquare color="#7f22fe" strokeWidth={1.75} className="size-4" />
           <span>{item.commentCount}</span>
         </Button>
         <div className="flex items-center gap-2.5">
