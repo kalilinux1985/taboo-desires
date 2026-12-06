@@ -23,6 +23,7 @@ const REASON: Record<string, string> = {
   refund_sale: "Refunded a cancelled order",
   tip: "You sent a tip",
   tip_received: "You received a tip",
+  service_fee: "Instant Content service fee",
 };
 
 function reasonFor(kind: string, delta: number) {

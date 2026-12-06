@@ -14,7 +14,10 @@ import ZoomImage from "@/components/zoom-image.tsx";
 import Link from "next/link";
 import { useState } from "react";
 import CoinIcon from "@/components/coin-icon.tsx";
-import { coinsFor, formatCoins } from "@/shared/coins.ts";
+import { coinsFor, formatCoins, UNLOCK_SERVICE_FEE_COINS } from "@/shared/coins.ts";
+
+/** "67 Taboo Coins" for the breakdown card */
+const coinsText = (n: number) => `${n.toLocaleString("en-US")} Taboo Coins`;
 import {
   AlertDialog,
   AlertDialogAction,
@@ -206,8 +209,10 @@ export function UnlockBox({
   const status = locked.unlockStatus;
   const [dollars, cents] = (priceCents / 100).toFixed(2).split(".");
   const cost = coinsFor(priceCents);
+  const total = cost + UNLOCK_SERVICE_FEE_COINS;
   const balance = me?.coinBalance ?? 0;
-  const short = isAuthenticated && me !== undefined && balance < cost;
+  const needed = Math.max(0, total - balance);
+  const [open, setOpen] = useState(false);
 
   // Paying with Taboo Coins unlocks it straight away: the coins go from the buyer to the seller
   const pay = async () => {
@@ -234,24 +239,53 @@ export function UnlockBox({
         {isAuthenticated && me && <span className="text-white/70"> · you have {formatCoins(balance)}</span>}
       </p>
       {status === "expired" && <p className="text-center text-[13px] text-white">Your 24-hour access has ended. Unlock again to view it.</p>}
-      {short ? (
-        <Button
-          asChild
-          className="flex h-[50px] w-full cursor-pointer items-center justify-center gap-2 rounded-[5px] bg-[#5B21B6] text-[20px] text-white hover:bg-[#5B21B6]/85"
-        >
-          <Link href="/coins">Get {formatCoins(cost - balance)} more</Link>
-        </Button>
-      ) : (
-        <Button
-          variant="plain"
-          size="none"
-          type="button"
-          onClick={() => (isAuthenticated ? setConfirm(true) : signin())}
-          disabled={!isActive || busy}
-          className="flex h-[50px] w-full cursor-pointer items-center justify-center gap-2 rounded-[5px] bg-[#5B21B6] text-[26px] text-white transition-colors hover:bg-[#5B21B6]/85 disabled:cursor-default disabled:opacity-60"
-        >
-          <Unlock className="size-6" /> Unlock Now
-        </Button>
+      <Button
+        variant="plain"
+        size="none"
+        type="button"
+        onClick={() => (isAuthenticated ? setOpen((o) => !o) : signin())}
+        aria-expanded={open}
+        disabled={!isActive || busy}
+        className="flex h-[50px] w-full cursor-pointer items-center justify-center gap-2 rounded-[5px] bg-[#5B21B6] text-[26px] text-white transition-colors hover:bg-[#5B21B6]/85 disabled:cursor-default disabled:opacity-60"
+      >
+        <Unlock className="size-6" /> Unlock Now
+      </Button>
+      {open && isAuthenticated && (
+        <div className="flex flex-col gap-2 rounded-[5px] border border-[#59595b40] bg-[#141519] p-4 text-[14px] text-white">
+          <p>
+            {needed > 0
+              ? `You need an additional ${coinsText(needed)} to unlock this content.`
+              : "You have enough Taboo Coins to unlock this content."}
+          </p>
+          <div className="flex items-center justify-between">
+            <span>Content Price</span>
+            <span>{coinsText(cost)}</span>
+          </div>
+          <div className="flex items-center justify-between">
+            <span>Service Fee</span>
+            <span>{coinsText(UNLOCK_SERVICE_FEE_COINS)}</span>
+          </div>
+          <div className="flex items-center justify-between border-t border-[#59595b40] pt-2 font-semibold">
+            <span>Total</span>
+            <span>{coinsText(total)}</span>
+          </div>
+          <Button
+            asChild
+            className="flex h-[44px] w-full cursor-pointer items-center justify-center rounded-[5px] bg-[#5B21B6] text-[16px] text-white hover:bg-[#5B21B6]/85"
+          >
+            <Link href="/coins">Add Taboo Coins</Link>
+          </Button>
+          <Button
+            variant="plain"
+            size="none"
+            type="button"
+            onClick={() => setConfirm(true)}
+            disabled={needed > 0 || busy || !isActive}
+            className="flex h-[44px] w-full cursor-pointer items-center justify-center rounded-[5px] border border-[#5B21B6] text-[16px] text-white hover:bg-[#5B21B6]/20 disabled:cursor-default disabled:opacity-60"
+          >
+            Unlock for {coinsText(total)}
+          </Button>
+        </div>
       )}
       <p className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-[13px] text-white">
         <span className="flex items-center gap-1.5">
@@ -265,15 +299,15 @@ export function UnlockBox({
       <AlertDialog open={confirm} onOpenChange={setConfirm}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Unlock for {formatCoins(cost)}?</AlertDialogTitle>
+            <AlertDialogTitle>Unlock for {coinsText(total)}?</AlertDialogTitle>
             <AlertDialogDescription>
-              It unlocks right away for 24 hours. You'll have {formatCoins(balance - cost)} left.
+              It unlocks right away for 24 hours. You'll have {coinsText(balance - total)} left.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel className="cursor-pointer">Cancel</AlertDialogCancel>
             <AlertDialogAction onClick={pay} disabled={busy} className="cursor-pointer bg-[#5B21B6] text-white hover:bg-[#5B21B6]/85">
-              Unlock for {formatCoins(cost)}
+              Unlock for {coinsText(total)}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
