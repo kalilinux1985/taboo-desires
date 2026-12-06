@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Heart, ImagePlus, MessageSquare, Send, Trash2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, ImagePlus, MessageSquare, MessageSquareHeart, Send, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import ZoomImage from "@/components/zoom-image.tsx";
 import { useBackendAuth, useMutation, useQuery } from "@/lib/backend/react.tsx";
@@ -226,7 +226,7 @@ function PhotoCard({ photo, isMe, onRemove }: { photo: Photo; isMe: boolean; onR
               aria-pressed={photo.likedByMe}
               className="flex cursor-pointer items-center gap-0.5"
             >
-              {photo.likeCount} <Heart className={cn("size-[15px] text-[#5B21B6]", photo.likedByMe && "fill-current")} strokeWidth={1.75} />
+              {photo.likeCount} <MessageSquareHeart color="#7f22fe" strokeWidth={1.75} className="size-4" />
             </Button>
             <span className="flex min-w-0 flex-wrap items-center gap-1 text-xs [&>a]:size-5">
               <LikerAvatars likers={photo.likers} total={photo.likeCount} postId={photo.postId ?? undefined} size="sm" />
