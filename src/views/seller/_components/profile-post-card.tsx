@@ -3,7 +3,7 @@
 import ReportButton from "@/components/report-button.tsx";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { MessageCircle, MoreHorizontal, ThumbsUp, Trash2 } from "lucide-react";
+import { MessageCircle, MessageSquareHeart, MoreHorizontal, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { useMutation } from "@/lib/backend/react.tsx";
 import { api } from "@/lib/backend/api.ts";
@@ -140,7 +140,7 @@ export default function ProfilePostCard({
             title={item.likedByMe ? "Unlike" : "Like"}
             className={cn(ACTION, item.likedByMe && "text-white")}
           >
-            <ThumbsUp className="size-4 text-[#5B21B6]" />
+            <MessageSquareHeart color="#7f22fe" strokeWidth={1.75} className="size-4" />
             <span>{item.likeCount}</span>
           </Button>
           <LikerAvatars likers={item.likers} total={item.likeCount} postId={item._id} size="sm" />
