@@ -631,7 +631,7 @@ export const updateProfile = mutation({
     avatarStorageId: v.optional(v.union(v.storageId(), v.null())),
   },
   handler: async (ctx, args) => {
-    const user = await requireUser(ctx);
+    const me = await requireMember(ctx);
     if (
       args.shopName.length > 40 ||
       args.bio.length > 300 ||
@@ -642,16 +642,18 @@ export const updateProfile = mutation({
         message: "Profile fields are too long",
       });
     }
+    const currentAvatar = me.profile.avatarStorageId as Id<"_storage"> | undefined;
     const avatarChanged =
       args.avatarStorageId !== undefined &&
-      args.avatarStorageId !== user.avatarStorageId;
+      args.avatarStorageId !== currentAvatar;
     if (avatarChanged && args.avatarStorageId)
-      await assertOwnFiles(ctx, [args.avatarStorageId], user._id, "public");
+      await assertOwnFiles(ctx, [args.avatarStorageId], me._id, "public");
     // Free up the old picture file when it's replaced or removed
-    if (avatarChanged && user.avatarStorageId) {
-      ctx.storage.delete(user.avatarStorageId);
+    if (avatarChanged && currentAvatar) {
+      ctx.storage.delete(currentAvatar);
     }
-    await ctx.db.patch("users", user._id, {
+    // Blank fields are cleared (set to null), as before
+    await writeProfile(ctx, me._id, {
       shopName: args.shopName.trim() || undefined,
       bio: args.bio.trim() || undefined,
       location: args.location.trim() || undefined,
