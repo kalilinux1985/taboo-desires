@@ -22,10 +22,10 @@ import { createOrder } from "./orders.ts";
 export const mine = query({
   args: {},
   handler: async (ctx) => {
-    ctx.db.touch("coinLedger", "users");
+    ctx.db.touch("coinMovements", "users");
     const me = await getCurrentMember(ctx);
     if (!me) return null;
-    const rows = await ctx.db.select("coinLedger", sql`where user_id = ${me._id}::uuid order by created_at desc, id desc limit 50`);
+    const rows = await ctx.db.select("coinMovements", sql`where user_id = ${me._id}::uuid order by created_at desc, id desc limit 50`);
     const uniq = <T,>(ids: (T | undefined)[]) => [...new Set(ids.filter((x): x is T => !!x))];
     const listings = new Map(
       await Promise.all(uniq(rows.map((r) => r.listingId)).map(async (id) => [id, await ctx.db.get("listings", id)] as const)),
@@ -145,8 +145,10 @@ export const grant = mutation({
     const admin = await requireAdmin(ctx);
     const n = Math.trunc(amount);
     if (!n || Math.abs(n) > GRANT_MAX) throw new AppError({ code: "BAD_REQUEST", message: `Enter 1 to ${GRANT_MAX.toLocaleString("en-US")} coins` });
-    const user = await ctx.db.first("users", sql`where username = ${username.trim().replace(/^@|^\//, "").toLowerCase()}`);
-    if (!user) throw new AppError({ code: "NOT_FOUND", message: "No member has that username" });
+    const handle = username.trim().replace(/^@|^\//, "").toLowerCase();
+    const [found] = await ctx.db.rows(sql`select user_id from public.profiles where handle = ${handle}::citext limit 1`);
+    if (!found) throw new AppError({ code: "NOT_FOUND", message: "No member has that username" });
+    const user = { _id: String(found.user_id) };
     const balance = await moveCoins(ctx, user._id as Id<"users">, n, "grant", { actorId: admin._id, note: note?.trim() || undefined });
     const profile = await getProfile(ctx, user._id);
     return { name: profile ? publicSellerName(profile) : "Unknown member", balance };

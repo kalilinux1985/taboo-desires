@@ -13,6 +13,9 @@ import { assertNotBlocked } from "./blocks.ts";
 import { queueEmail, throttleKey } from "../lib/email.ts";
 import { requireCapability } from "../lib/access.ts";
 import { sendCoinTip } from "../lib/coins.ts";
+import { getProfile } from "../lib/profiles.ts";
+import { withRoles, type ConvoRoles } from "../lib/conversations.ts";
+import { loadMemberById, emailRecipient } from "../lib/auth.ts";
 
 const MAX_BODY = 2000;
 const INBOX_LIMIT = 50;
@@ -40,14 +43,15 @@ export async function requireParticipant(
       code: "NOT_FOUND",
       message: "Conversation not found",
     });
-  if (convo.buyerId !== user._id && convo.sellerId !== user._id)
+  const roles = await withRoles(ctx, convo);
+  if (roles.buyerId !== user._id && roles.sellerId !== user._id)
     throw new AppError({ code: "FORBIDDEN", message: "Not your conversation" });
-  return { user, convo, isBuyer: convo.buyerId === user._id };
+  return { user, convo: roles, isBuyer: roles.buyerId === user._id };
 }
 
 export async function appendMessage(
   ctx: QueryCtx,
-  convo: Doc<"conversations">,
+  convo: Doc<"conversations"> & ConvoRoles,
   senderId: Id<"users">,
   body: string,
   contractId?: Id<"contracts">,
@@ -71,12 +75,12 @@ export async function appendMessage(
   });
   // Email the other person (at most once every 6 hours per conversation)
   const [sender, recipient] = await Promise.all([
-    ctx.db.get("users", senderId),
-    ctx.db.get("users", senderIsBuyer ? convo.sellerId : convo.buyerId),
+    getProfile(ctx, senderId),
+    loadMemberById(ctx, senderIsBuyer ? convo.sellerId : convo.buyerId),
   ]);
   if (sender && recipient)
     await queueEmail(ctx, {
-      to: recipient,
+      to: emailRecipient(recipient),
       kind: "message",
       subject: `New message from ${publicSellerName(sender)}`,
       heading: "You have a new message",
@@ -88,13 +92,13 @@ export async function appendMessage(
 
 async function summarize(
   ctx: QueryCtx,
-  convo: Doc<"conversations">,
+  convo: Doc<"conversations"> & ConvoRoles,
   me: Id<"users">,
 ) {
   const isBuyer = convo.buyerId === me;
   const [listing, other] = await Promise.all([
     convo.listingId ? ctx.db.get("listings", convo.listingId) : null,
-    ctx.db.get("users", isBuyer ? convo.sellerId : convo.buyerId),
+    getProfile(ctx, isBuyer ? convo.sellerId : convo.buyerId),
   ]);
   const [imageUrl, avatarUrl] = await Promise.all([
     listing?.imageIds[0] ? ctx.storage.getUrl(listing.imageIds[0]) : null,
@@ -108,7 +112,7 @@ async function summarize(
     lastFromMe: convo.lastSenderId === me,
     unread: isBuyer ? convo.buyerUnread : convo.sellerUnread,
     other: {
-      _id: other?._id ?? null,
+      _id: other?.userId ?? null,
       name: other ? publicSellerName(other) : "Deleted user",
       avatarUrl,
     },
@@ -134,7 +138,7 @@ async function collectStartTip(
   buyerId: Id<"users">,
   confirmed: number | undefined,
 ): Promise<number> {
-  const seller = await ctx.db.get("users", sellerId);
+  const seller = await getProfile(ctx, sellerId);
   const owed = dmTipCoins(seller?.settings);
   if (owed === 0) return 0;
   if (confirmed !== owed)
@@ -153,11 +157,11 @@ async function assertSellerAcceptsBuyer(
   sellerId: Id<"users">,
   buyerId: Id<"users">,
 ) {
-  const seller = await ctx.db.get("users", sellerId);
+  const seller = await getProfile(ctx, sellerId);
   if (acceptsNewMessages(seller?.settings)) return;
   const talking = await ctx.db.first(
     "conversations",
-    sql`where seller_id = ${sellerId}::uuid and buyer_id = ${buyerId}::uuid`,
+    sql`where ((participant_one_id = ${sellerId}::uuid and participant_two_id = ${buyerId}::uuid) or (participant_one_id = ${buyerId}::uuid and participant_two_id = ${sellerId}::uuid))`,
   );
   if (!talking)
     throw new AppError({
@@ -184,7 +188,7 @@ export const start = mutation({
 
     const existing = await ctx.db.first(
       "conversations",
-      sql`where listing_id = ${listingId}::uuid and buyer_id = ${user._id}::uuid`,
+      sql`where listing_id = ${listingId}::uuid and (participant_one_id = ${user._id}::uuid or participant_two_id = ${user._id}::uuid)`,
     );
     if (!existing) await assertSellerAcceptsBuyer(ctx, listing.sellerId, user._id);
     const paid = existing ? 0 : await collectStartTip(ctx, listing.sellerId, user._id, tip);
@@ -194,8 +198,8 @@ export const start = mutation({
         "conversations",
         await ctx.db.insert("conversations", {
           listingId,
-          buyerId: user._id,
-          sellerId: listing.sellerId,
+          participantOneId: user._id,
+          participantTwoId: listing.sellerId,
           lastMessageAt: new Date(ctx.now()).toISOString(),
           lastMessagePreview: "",
           lastSenderId: user._id,
@@ -209,7 +213,7 @@ export const start = mutation({
         message: "Conversation missing",
       });
 
-    await appendMessage(ctx, convo, user._id, text, undefined, paid || undefined);
+    await appendMessage(ctx, await withRoles(ctx, convo), user._id, text, undefined, paid || undefined);
     return convo._id;
   },
 });
@@ -223,13 +227,13 @@ export const startWithSeller = mutation({
     const text = cleanBody(body);
     if (sellerId === user._id)
       throw new AppError({ code: "BAD_REQUEST", message: "This is your own profile" });
-    const seller = await ctx.db.get("users", sellerId);
+    const seller = await getProfile(ctx, sellerId);
     if (!seller || seller.accountType !== "seller")
       throw new AppError({ code: "NOT_FOUND", message: "Seller not found" });
 
     const existing = await ctx.db.first(
       "conversations",
-      sql`where listing_id is null and buyer_id = ${user._id}::uuid and seller_id = ${sellerId}::uuid`,
+      sql`where listing_id is null and ((participant_one_id = ${user._id}::uuid and participant_two_id = ${sellerId}::uuid) or (participant_one_id = ${sellerId}::uuid and participant_two_id = ${user._id}::uuid))`,
     );
     if (!existing) await assertSellerAcceptsBuyer(ctx, sellerId, user._id);
     const paid = existing ? 0 : await collectStartTip(ctx, sellerId, user._id, tip);
@@ -238,8 +242,8 @@ export const startWithSeller = mutation({
       (await ctx.db.get(
         "conversations",
         await ctx.db.insert("conversations", {
-          buyerId: user._id,
-          sellerId,
+          participantOneId: user._id,
+          participantTwoId: sellerId,
           lastMessageAt: new Date(ctx.now()).toISOString(),
           lastMessagePreview: "",
           lastSenderId: user._id,
@@ -249,7 +253,7 @@ export const startWithSeller = mutation({
       ));
     if (!convo)
       throw new AppError({ code: "NOT_FOUND", message: "Conversation missing" });
-    await appendMessage(ctx, convo, user._id, text, undefined, paid || undefined);
+    await appendMessage(ctx, await withRoles(ctx, convo), user._id, text, undefined, paid || undefined);
     return convo._id;
   },
 });
@@ -289,13 +293,13 @@ export const tipRequirement = query({
     const sellerRef = listing?.sellerId ?? sellerId;
     const me = await getCurrentMember(ctx);
     if (!me || !sellerRef) return { coins: 0, alreadyTalking: false };
-    const seller = await ctx.db.get("users", sellerRef);
+    const seller = await getProfile(ctx, sellerRef);
     if (!seller) return { coins: 0, alreadyTalking: false };
     const talking = await ctx.db.first(
       "conversations",
       listingId
-        ? sql`where listing_id = ${listingId}::uuid and buyer_id = ${me._id}::uuid`
-        : sql`where listing_id is null and buyer_id = ${me._id}::uuid and seller_id = ${seller._id}::uuid`,
+        ? sql`where listing_id = ${listingId}::uuid and (participant_one_id = ${me._id}::uuid or participant_two_id = ${me._id}::uuid)`
+        : sql`where listing_id is null and ((participant_one_id = ${me._id}::uuid and participant_two_id = ${seller.userId}::uuid) or (participant_one_id = ${seller.userId}::uuid and participant_two_id = ${me._id}::uuid))`,
     );
     return { coins: talking ? 0 : dmTipCoins(seller.settings), alreadyTalking: !!talking };
   },
@@ -329,10 +333,10 @@ export const inbox = query({
     if (!me) return [];
     const convos = await ctx.db.select(
       "conversations",
-      sql`where buyer_id = ${me._id}::uuid or seller_id = ${me._id}::uuid
+      sql`where participant_one_id = ${me._id}::uuid or participant_two_id = ${me._id}::uuid
           order by last_message_at desc, id desc limit ${INBOX_LIMIT}`,
     );
-    return await Promise.all(convos.map((c) => summarize(ctx, c, me._id)));
+    return await Promise.all(convos.map(async (c) => summarize(ctx, await withRoles(ctx, c), me._id)));
   },
 });
 
@@ -342,15 +346,19 @@ export const unreadCount = query({
     const me = await getCurrentMember(ctx);
     if (!me) return 0;
     ctx.db.touch("conversations");
-    // Capped count is enough for a header badge ("9+")
-    const n = await ctx.db.scalar(sql`
-      select (
-        (select count(*) from (select 1 from public.conversations
-          where buyer_id = ${me._id}::uuid and buyer_unread limit 10) b)
-        + (select count(*) from (select 1 from public.conversations
-          where seller_id = ${me._id}::uuid and seller_unread limit 10) s)
-      )::int`);
-    return Number(n);
+    // Roles are worked out per conversation, so the unread flag is read for my role in each one.
+    // Capped at 20 rows: enough for a header badge ("9+")
+    const rows = await ctx.db.select(
+      "conversations",
+      sql`where (participant_one_id = ${me._id}::uuid or participant_two_id = ${me._id}::uuid)
+          and (buyer_unread or seller_unread) limit 20`,
+    );
+    let n = 0;
+    for (const c of rows) {
+      const convo = await withRoles(ctx, c);
+      if (convo.buyerId === me._id ? convo.buyerUnread : convo.sellerUnread) n++;
+    }
+    return n;
   },
 });
 
@@ -363,11 +371,11 @@ export const getConversation = query({
     const [presence, otherUser] = summary.other._id
       ? await Promise.all([
           ctx.db.first("presence", sql`where user_id = ${summary.other._id}::uuid`),
-          ctx.db.get("users", summary.other._id),
+          getProfile(ctx, summary.other._id),
         ])
       : [null, null];
     // Read receipts and typing only show when both people have them on
-    const mine = user.readReceipts !== false;
+    const mine = user.profile.readReceipts !== false;
     const shared = mine && !!otherUser && otherUser.readReceipts !== false;
     return {
       ...summary,

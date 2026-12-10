@@ -33,7 +33,7 @@ function Photo({ url, label }: { url: string | null; label: string }) {
   );
 }
 
-function ReviewControls({ verificationId }: { verificationId: Id<"ageVerifications"> }) {
+function ReviewControls({ verificationId }: { verificationId: Id<"verificationRequests"> }) {
   const review = useMutation(api.ageVerification.review);
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);

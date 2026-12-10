@@ -301,7 +301,7 @@ export const browse = query({
     if (sellerConditions.length) {
       const match = sellerConditions.reduce((acc, f) => sql`${acc} and ${f}`);
       filters.push(
-        sql`exists (select 1 from public.users u where u.id = listings.seller_id and ${match})`,
+        sql`exists (select 1 from public.profiles u where u.user_id = listings.seller_id and ${match})`,
       );
     }
     const where = filters.reduce(

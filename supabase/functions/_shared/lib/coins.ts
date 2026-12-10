@@ -6,20 +6,20 @@ import type { QueryCtx } from "../core/functions.ts";
 import type { Doc, Id } from "../core/schema.ts";
 import { sql } from "../core/sql.ts";
 
-type Kind = Doc<"coinLedger">["kind"];
+type Kind = Doc<"coinMovements">["kind"];
 type Link = { listingId?: Id<"listings">; orderId?: Id<"orders">; actorId?: Id<"users">; note?: string };
 
 /** Adds (positive) or removes (negative) coins; refuses to go below zero. Returns the new balance. */
 export async function moveCoins(ctx: QueryCtx, userId: Id<"users">, delta: number, kind: Kind, link: Link = {}): Promise<number> {
   if (!Number.isInteger(delta) || delta === 0) throw new AppError({ code: "BAD_REQUEST", message: "Invalid coin amount" });
   const rows = await ctx.db.rows(sql`
-    update public.users set coin_balance = coin_balance + ${delta}::int
-     where id = ${userId}::uuid and coin_balance + ${delta}::int >= 0
-     returning coin_balance`);
+    update public.wallets set available_balance = available_balance + ${delta}::int, updated_at = now()
+     where user_id = ${userId}::uuid and available_balance + ${delta}::int >= 0
+     returning available_balance`);
   if (rows.length === 0)
     throw new AppError({ code: "BAD_REQUEST", message: delta < 0 ? "Not enough Taboo Coins" : "Account not found" });
-  const balanceAfter = Number(rows[0].coin_balance);
-  await ctx.db.insert("coinLedger", {
+  const balanceAfter = Number(rows[0].available_balance);
+  await ctx.db.insert("coinMovements", {
     userId,
     delta,
     balanceAfter,

@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/empty.tsx";
 import { getErrorMessage } from "@/lib/listings.ts";
 
-function ReviewControls({ verificationId }: { verificationId: Id<"verifications"> }) {
+function ReviewControls({ verificationId }: { verificationId: Id<"verificationRequests"> }) {
   const review = useMutation(api.verification.review);
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);

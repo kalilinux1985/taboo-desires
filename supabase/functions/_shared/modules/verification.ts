@@ -11,13 +11,15 @@ import {
   requireMember,
 } from "../lib/auth.ts";
 import { requireAdmin } from "../lib/subscription.ts";
+import { getProfile, updateProfile } from "../lib/profiles.ts";
+import { loadMemberById, emailRecipient } from "../lib/auth.ts";
 
 const REASON_MAX = 300;
 
 async function getVerification(ctx: QueryCtx, userId: Id<"users">) {
   return await ctx.db.first(
-    "verifications",
-    sql`where user_id = ${userId}::uuid`,
+    "verificationRequests",
+    sql`where user_id = ${userId}::uuid and kind = 'seller_badge'`,
   );
 }
 
@@ -29,7 +31,7 @@ export const mine = query({
     if (!me) return null;
     const row = await getVerification(ctx, me._id);
     return {
-      verified: !!me.verified,
+      verified: me.profile.verified,
       status: row?.status ?? null,
       reason: row?.status === "rejected" ? (row.reason ?? null) : null,
     };
@@ -50,7 +52,7 @@ export const submit = mutation({
     ) => new AppError({ code, message });
     if (me.profile.accountType !== "seller" && me.user.role !== "admin")
       throw reject("Only seller accounts can get verified", "FORBIDDEN");
-    if (me.verified) throw reject("You're already verified", "CONFLICT");
+    if (me.profile.verified) throw reject("You're already verified", "CONFLICT");
     const contentType = await ctx.storage.getContentType(photoStorageId);
     if (contentType === undefined)
       throw new AppError({ code: "NOT_FOUND", message: "Photo not found" });
@@ -67,9 +69,9 @@ export const submit = mutation({
     };
     if (existing) {
       ctx.storage.delete(existing.photoStorageId);
-      await ctx.db.patch("verifications", existing._id, fields);
+      await ctx.db.patch("verificationRequests", existing._id, fields);
     } else {
-      await ctx.db.insert("verifications", { userId: me._id, ...fields });
+      await ctx.db.insert("verificationRequests", { userId: me._id, kind: "seller_badge", ...fields });
     }
     return null;
   },
@@ -81,9 +83,9 @@ export const adminPending = query({
   handler: async (ctx, { paginationOpts }) => {
     await requireAdmin(ctx);
     const result = await ctx.db.paginate(
-      "verifications",
+      "verificationRequests",
       {
-        where: sql`status = 'pending'`,
+        where: sql`status = 'pending' and kind = 'seller_badge'`,
         order: [{ column: "requested_at", cast: "timestamptz" }],
         direction: "asc",
       },
@@ -93,12 +95,12 @@ export const adminPending = query({
       ...result,
       page: await Promise.all(
         result.page.map(async (r) => {
-          const user = await ctx.db.get("users", r.userId);
+          const user = await loadMemberById(ctx, r.userId);
           return {
             _id: r._id,
             userId: r.userId,
-            sellerName: user ? publicSellerName(user) : "Deleted user",
-            email: user?.email ?? null,
+            sellerName: user ? publicSellerName(user.profile) : "Deleted user",
+            email: user?.user.email ?? null,
             requestedAt: r.requestedAt,
             photoUrl: r.photoStorageId
               ? await ctx.storage.getUrl(r.photoStorageId)
@@ -112,13 +114,13 @@ export const adminPending = query({
 
 export const review = mutation({
   args: {
-    verificationId: v.id("verifications"),
+    verificationId: v.id("verificationRequests"),
     approve: v.boolean(),
     reason: v.optional(v.string()),
   },
   handler: async (ctx, { verificationId, approve, reason }) => {
     await requireAdmin(ctx);
-    const row = await ctx.db.get("verifications", verificationId);
+    const row = await ctx.db.get("verificationRequests", verificationId);
     if (!row || row.status !== "pending")
       throw new AppError({
         code: "BAD_REQUEST",
@@ -132,13 +134,13 @@ export const review = mutation({
       });
     // The photo was only needed for the check
     ctx.storage.delete(row.photoStorageId);
-    await ctx.db.patch("verifications", verificationId, {
+    await ctx.db.patch("verificationRequests", verificationId, {
       status: approve ? "approved" : "rejected",
       photoStorageId: undefined,
       reviewedAt: new Date(ctx.now()).toISOString(),
       reason: approve ? undefined : note || undefined,
     });
-    await ctx.db.patch("users", row.userId, { verified: approve });
+    await updateProfile(ctx, row.userId, { verified: approve });
     return null;
   },
 });
@@ -148,10 +150,10 @@ export const revoke = mutation({
   args: { userId: v.id("users") },
   handler: async (ctx, { userId }) => {
     await requireAdmin(ctx);
-    await ctx.db.patch("users", userId, { verified: false });
+    await updateProfile(ctx, userId, { verified: false });
     const row = await getVerification(ctx, userId);
     if (row)
-      await ctx.db.patch("verifications", row._id, {
+      await ctx.db.patch("verificationRequests", row._id, {
         status: "rejected",
         reason: "Badge removed by an admin",
       });

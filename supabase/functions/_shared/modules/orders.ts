@@ -182,7 +182,7 @@ export async function createOrder(
 export async function liveOrderForListing(ctx: QueryCtx, listingId: Id<"listings">) {
   return await ctx.db.first(
     "orders",
-    sql`where listing_id = ${listingId}::uuid and status <> 'cancelled'`,
+    sql`where listing_id = ${listingId}::uuid and status <> 'refunded'`,
   );
 }
 
@@ -309,13 +309,13 @@ export const buyerChoices = query({
     if (!me || !listing || listing.sellerId !== me._id) return [];
     ctx.db.touch("conversations", "users");
     const rows = await ctx.db.rows(sql`
-      select u.id, u.name, u.avatar_storage_id,
+      select p.user_id as id, p.display_name as name, p.avatar_storage_id,
              bool_or(c.listing_id = ${listingId}::uuid) as asked_about_it,
              max(c.last_message_at) as last_at
         from public.conversations c
-        join public.users u on u.id = c.buyer_id
+        join public.profiles p on p.user_id = c.buyer_id
        where c.seller_id = ${me._id}::uuid
-       group by u.id
+       group by p.user_id
        order by bool_or(c.listing_id = ${listingId}::uuid) desc, max(c.last_message_at) desc
        limit 30`);
     return await Promise.all(

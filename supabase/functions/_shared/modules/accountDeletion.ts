@@ -42,8 +42,9 @@ export const deleteMyAccount = mutation({
         (select count(*)::int from public.payout_requests where user_id = ${id}::uuid) as payouts,
         (select count(*)::int from public.ledger_entries
           where source_wallet_id in (select id from public.wallets where user_id = ${id}::uuid)
-             or destination_wallet_id in (select id from public.wallets where user_id = ${id}::uuid)) as ledger`);
-    const kept = ["listings", "orders", "reviews", "payouts", "ledger"].some((k) => Number(history[k]) > 0);
+             or destination_wallet_id in (select id from public.wallets where user_id = ${id}::uuid)) as ledger,
+        (select count(*)::int from public.coin_movements where user_id = ${id}::uuid) as coins`);
+    const kept = ["listings", "orders", "reviews", "payouts", "ledger", "coins"].some((k) => Number(history[k]) > 0);
     if (kept)
       throw new AppError({
         code: "FORBIDDEN",
