@@ -6,9 +6,9 @@ import { sql } from "../core/sql.ts";
 import { paginationOptsValidator, v } from "../core/values.ts";
 import { isOwnFile } from "../core/storage.ts";
 import {
-  getCurrentUserDoc,
+  getCurrentMember,
   publicSellerName,
-  requireUser,
+  requireMember,
 } from "../lib/auth.ts";
 import { requireAdmin } from "../lib/subscription.ts";
 
@@ -25,7 +25,7 @@ async function getVerification(ctx: QueryCtx, userId: Id<"users">) {
 export const mine = query({
   args: {},
   handler: async (ctx) => {
-    const me = await getCurrentUserDoc(ctx);
+    const me = await getCurrentMember(ctx);
     if (!me) return null;
     const row = await getVerification(ctx, me._id);
     return {
@@ -40,7 +40,7 @@ export const mine = query({
 export const submit = mutation({
   args: { photoStorageId: v.storageId() },
   handler: async (ctx, { photoStorageId }) => {
-    const me = await requireUser(ctx);
+    const me = await requireMember(ctx);
     if (!isOwnFile(photoStorageId, me._id, "private"))
       throw new AppError({ code: "NOT_FOUND", message: "Photo not found" });
     await assertScrubbed(ctx, [photoStorageId]);
@@ -48,7 +48,7 @@ export const submit = mutation({
       message: string,
       code: "BAD_REQUEST" | "FORBIDDEN" | "CONFLICT" = "BAD_REQUEST",
     ) => new AppError({ code, message });
-    if (me.accountType !== "seller" && me.role !== "admin")
+    if (me.profile.accountType !== "seller" && me.user.role !== "admin")
       throw reject("Only seller accounts can get verified", "FORBIDDEN");
     if (me.verified) throw reject("You're already verified", "CONFLICT");
     const contentType = await ctx.storage.getContentType(photoStorageId);

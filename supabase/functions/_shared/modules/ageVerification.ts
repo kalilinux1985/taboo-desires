@@ -5,7 +5,7 @@ import type { Id } from "../core/schema.ts";
 import { sql } from "../core/sql.ts";
 import { paginationOptsValidator, v } from "../core/values.ts";
 import { isOwnFile } from "../core/storage.ts";
-import { getCurrentUserDoc, publicSellerName, requireUser } from "../lib/auth.ts";
+import { getCurrentMember, publicSellerName, requireMember } from "../lib/auth.ts";
 import { requireAdmin } from "../lib/subscription.ts";
 import { ageOn, isAdult, MIN_AGE, parseBirthDate } from "../domain/age.ts";
 
@@ -40,7 +40,7 @@ async function requireOwnImage(
 export const mine = query({
   args: {},
   handler: async (ctx) => {
-    const me = await getCurrentUserDoc(ctx);
+    const me = await getCurrentMember(ctx);
     if (!me) return null;
     const row = await getRow(ctx, me._id);
     return {
@@ -64,7 +64,7 @@ export const submit = mutation({
     selfieStorageId: v.optional(v.storageId()),
   },
   handler: async (ctx, { birthDate, idPhotoStorageId, selfieStorageId }) => {
-    const me = await requireUser(ctx);
+    const me = await requireMember(ctx);
     const conflict = (message: string) =>
       new AppError({ code: "CONFLICT", message });
     if (me.ageVerified) throw conflict("Your age is already verified");

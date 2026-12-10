@@ -1,3 +1,4 @@
+import type { Member } from "./auth.ts";
 import { AppError } from "../core/errors.ts";
 import type { QueryCtx } from "../core/functions.ts";
 import type { Doc, Id } from "../core/schema.ts";
@@ -177,7 +178,7 @@ export async function loadCommentLikers(
 export async function toFeedItem(
   ctx: QueryCtx,
   post: Doc<"posts">,
-  me: Doc<"users"> | null,
+  me: Member | null,
 ) {
   const [author, imageUrls, listing, myLike, likers] = await Promise.all([
     loadFeedAuthor(ctx, post.authorId),
@@ -203,7 +204,7 @@ export async function toFeedItem(
     commentCount: post.commentCount,
     likedByMe: !!myLike,
     likers,
-    canDelete: !!me && (me._id === post.authorId || me.role === "admin"),
+    canDelete: !!me && (me._id === post.authorId || me.user.role === "admin"),
     author,
   };
 }

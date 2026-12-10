@@ -1,11 +1,12 @@
+import { getProfile } from "../lib/profiles.ts";
 import { AppError } from "../core/errors.ts";
 import { mutation, query } from "../core/functions.ts";
 import { sql } from "../core/sql.ts";
 import { v } from "../core/values.ts";
 import {
-  getCurrentUserDoc,
+  getCurrentMember,
   publicSellerName,
-  requireUser,
+  requireMember,
 } from "../lib/auth.ts";
 import { getUnlock, unlockExpiry } from "../lib/lockedContent.ts";
 import { bumpSales } from "../lib/sellerStats.ts";
@@ -66,7 +67,7 @@ export const request = mutation({
 export const pendingForListing = query({
   args: { listingId: v.id("listings") },
   handler: async (ctx, { listingId }) => {
-    const me = await getCurrentUserDoc(ctx);
+    const me = await getCurrentMember(ctx);
     const listing = await ctx.db.get("listings", listingId);
     if (!me || !listing || listing.sellerId !== me._id) return [];
     const rows = await ctx.db.select(
@@ -74,7 +75,7 @@ export const pendingForListing = query({
       sql`where listing_id = ${listingId}::uuid and status = 'pending' order by created_at, id limit ${PENDING_LIMIT}`,
     );
     const buyers = await Promise.all(
-      rows.map((r) => ctx.db.get("users", r.buyerId)),
+      rows.map((r) => getProfile(ctx, r.buyerId)),
     );
     return rows.map((r, i) => {
       const buyer = buyers[i];
@@ -90,7 +91,7 @@ export const pendingForListing = query({
 export const respond = mutation({
   args: { unlockId: v.id("unlocks"), grant: v.boolean() },
   handler: async (ctx, { unlockId, grant }) => {
-    const user = await requireUser(ctx);
+    const user = await requireMember(ctx);
     const unlock = await ctx.db.get("unlocks", unlockId);
     if (!unlock)
       throw new AppError({ code: "NOT_FOUND", message: "Request not found" });

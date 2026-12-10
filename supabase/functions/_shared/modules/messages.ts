@@ -5,9 +5,9 @@ import type { Doc, Id } from "../core/schema.ts";
 import { sql } from "../core/sql.ts";
 import { paginationOptsValidator, v } from "../core/values.ts";
 import {
-  getCurrentUserDoc,
+  getCurrentMember,
   publicSellerName,
-  requireUser,
+  requireMember,
 } from "../lib/auth.ts";
 import { assertNotBlocked } from "./blocks.ts";
 import { queueEmail, throttleKey } from "../lib/email.ts";
@@ -33,7 +33,7 @@ export async function requireParticipant(
   ctx: QueryCtx,
   conversationId: Id<"conversations">,
 ) {
-  const user = await requireUser(ctx);
+  const user = await requireMember(ctx);
   const convo = await ctx.db.get("conversations", conversationId);
   if (!convo)
     throw new AppError({
@@ -287,7 +287,7 @@ export const tipRequirement = query({
   handler: async (ctx, { sellerId, listingId }) => {
     const listing = listingId ? await ctx.db.get("listings", listingId) : null;
     const sellerRef = listing?.sellerId ?? sellerId;
-    const me = await getCurrentUserDoc(ctx);
+    const me = await getCurrentMember(ctx);
     if (!me || !sellerRef) return { coins: 0, alreadyTalking: false };
     const seller = await ctx.db.get("users", sellerRef);
     if (!seller) return { coins: 0, alreadyTalking: false };
@@ -325,7 +325,7 @@ export const markRead = mutation({
 export const inbox = query({
   args: {},
   handler: async (ctx) => {
-    const me = await getCurrentUserDoc(ctx);
+    const me = await getCurrentMember(ctx);
     if (!me) return [];
     const convos = await ctx.db.select(
       "conversations",
@@ -339,7 +339,7 @@ export const inbox = query({
 export const unreadCount = query({
   args: {},
   handler: async (ctx) => {
-    const me = await getCurrentUserDoc(ctx);
+    const me = await getCurrentMember(ctx);
     if (!me) return 0;
     ctx.db.touch("conversations");
     // Capped count is enough for a header badge ("9+")

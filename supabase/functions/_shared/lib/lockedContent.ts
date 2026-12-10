@@ -1,3 +1,4 @@
+import type { Member } from "./auth.ts";
 import { AppError } from "../core/errors.ts";
 import type { QueryCtx } from "../core/functions.ts";
 import type { Doc, Id, LockedMedia } from "../core/schema.ts";
@@ -31,7 +32,7 @@ export function unlockExpiry(unlock: Doc<"unlocks"> | null): number | null {
 export async function canViewLocked(
   ctx: QueryCtx,
   listing: Doc<"listings">,
-  user: Doc<"users"> | null,
+  user: Member | null,
 ): Promise<boolean> {
   if (!listing.paywall || !user) return false;
   if (listing.sellerId === user._id) return true;

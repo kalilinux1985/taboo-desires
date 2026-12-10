@@ -4,9 +4,9 @@ import type { Id } from "../core/schema.ts";
 import { sql } from "../core/sql.ts";
 import { paginationOptsValidator, v } from "../core/values.ts";
 import {
-  getCurrentUserDoc,
+  getCurrentMember,
   publicSellerName,
-  requireUser,
+  requireMember,
 } from "../lib/auth.ts";
 import { bumpStats, canReview } from "../lib/sellerStats.ts";
 import { getCapabilities, requireCapability } from "../lib/access.ts";
@@ -105,7 +105,7 @@ export const listByReviewer = query({
 export const myReview = query({
   args: { sellerId: v.id("users") },
   handler: async (ctx, { sellerId }) => {
-    const me = await getCurrentUserDoc(ctx);
+    const me = await getCurrentMember(ctx);
     if (!me) return null;
     const [can, eligible, review] = await Promise.all([
       getCapabilities(ctx, me),
@@ -166,7 +166,7 @@ export const save = mutation({
 export const remove = mutation({
   args: { sellerId: v.id("users") },
   handler: async (ctx, { sellerId }) => {
-    const me = await requireUser(ctx);
+    const me = await requireMember(ctx);
     const existing = await findReview(ctx, sellerId, me._id);
     if (!existing) return null;
     await ctx.db.delete("reviews", existing._id);

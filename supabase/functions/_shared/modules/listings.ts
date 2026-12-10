@@ -1,3 +1,5 @@
+import { getProfile } from "../lib/profiles.ts";
+import type { Member } from "../lib/auth.ts";
 import { AppError } from "../core/errors.ts";
 import { CURRENCIES, USD_RATE_MICROS, type Currency } from "../domain/currency.ts";
 import { quotePrice, type StoredPrice } from "../lib/fx.ts";
@@ -18,9 +20,9 @@ import {
   SALE_TYPES,
 } from "../domain/enums.ts";
 import {
-  getCurrentUserDoc,
+  getCurrentMember,
   publicSellerName,
-  requireUser,
+  requireMember,
 } from "../lib/auth.ts";
 import { createAuction, getAuctionByListing } from "../lib/auctionState.ts";
 import { toCard } from "../lib/listingCard.ts";
@@ -35,7 +37,7 @@ import {
   validateLockedMedia,
   type LockedMedia,
 } from "../lib/lockedContent.ts";
-import { getStats, summarize, bumpStats } from "../lib/sellerStats.ts";
+import { getStats, summarize, bumpSales } from "../lib/sellerStats.ts";
 import { deleteListingCascade } from "../lib/listingDelete.ts";
 import { insertListingPost } from "../lib/posts.ts";
 import { assertOwnFiles } from "../lib/files.ts";
@@ -167,7 +169,7 @@ function cleanListing<T extends ListingInput>(input: T): T & { brand: string; si
 }
 
 async function requireOwnListing(ctx: QueryCtx, listingId: Id<"listings">) {
-  const user = await requireUser(ctx);
+  const user = await requireMember(ctx);
   const listing = await ctx.db.get("listings", listingId);
   if (!listing)
     throw new AppError({ code: "NOT_FOUND", message: "Listing not found" });
@@ -203,7 +205,7 @@ export const generateUploadUrl = mutation({
     visibility: v.optional(v.union(v.literal("public"), v.literal("private"))),
   },
   handler: async (ctx, { visibility }) => {
-    const user = await requireUser(ctx);
+    const user = await requireMember(ctx);
     return await ctx.storage.generateUploadUrl(
       user._id,
       visibility ?? "public",
@@ -363,13 +365,13 @@ export const get = query({
     const listing = await ctx.db.get("listings", listingId);
     if (!listing) return null;
     const [seller, imageUrls, me, auction, sellerStats] = await Promise.all([
-      ctx.db.get("users", listing.sellerId),
+      getProfile(ctx, listing.sellerId),
       Promise.all(listing.imageIds.map((id) => ctx.storage.getUrl(id))),
-      getCurrentUserDoc(ctx),
+      getCurrentMember(ctx),
       getAuctionByListing(ctx, listingId),
       getStats(ctx, listing.sellerId),
     ]);
-    if (listing.status === "hidden" && me?._id !== listing.sellerId && me?.role !== "admin") return null;
+    if (listing.status === "hidden" && me?._id !== listing.sellerId && me?.user.role !== "admin") return null;
     const { paywall, ...publicFields } = listing;
     return {
       ...publicFields,
@@ -383,16 +385,16 @@ export const get = query({
       }),
       seller: seller
         ? {
-            _id: seller._id,
+            _id: seller.userId,
             name: publicSellerName(seller),
             location: seller.location ?? null,
-            memberSince: seller._creationTime,
-            isPro: (await getPlan(ctx, seller._id)) === "pro",
+            memberSince: Date.parse(seller.createdAt),
+            isPro: (await getPlan(ctx, seller.userId)) === "pro",
             verified: !!seller.verified,
             avatarUrl: seller.avatarStorageId
               ? await ctx.storage.getUrl(seller.avatarStorageId)
               : null,
-            activeListings: await activeListingCount(ctx, seller._id),
+            activeListings: await activeListingCount(ctx, seller.userId),
             ...summarize(sellerStats),
           }
         : null,
@@ -406,7 +408,7 @@ async function lockedView(
   ctx: QueryCtx,
   listing: Doc<"listings">,
   media: LockedMedia[],
-  me: Doc<"users"> | null,
+  me: Member | null,
 ) {
   const [canView, unlock] = await Promise.all([
     canViewLocked(ctx, listing, me),
