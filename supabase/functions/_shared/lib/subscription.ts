@@ -2,7 +2,7 @@ import { AppError } from "../core/errors.ts";
 import type { QueryCtx } from "../core/functions.ts";
 import type { Doc, Id } from "../core/schema.ts";
 import { sql } from "../core/sql.ts";
-import { requireUser } from "./auth.ts";
+import { requireMember, type Member } from "./auth.ts";
 import { isProActive, type PlanId } from "../domain/plans.ts";
 
 export async function getSubscription(
@@ -24,9 +24,9 @@ export async function getPlan(
     : "free";
 }
 
-export async function requireAdmin(ctx: QueryCtx): Promise<Doc<"users">> {
-  const user = await requireUser(ctx);
-  if (user.role !== "admin")
+export async function requireAdmin(ctx: QueryCtx): Promise<Member> {
+  const me = await requireMember(ctx);
+  if (me.user.role !== "admin")
     throw new AppError({ code: "FORBIDDEN", message: "Admins only" });
-  return user;
+  return me;
 }
