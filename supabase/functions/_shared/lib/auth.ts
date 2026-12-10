@@ -65,6 +65,17 @@ export async function requireMember(ctx: QueryCtx): Promise<Member> {
   return me;
 }
 
+/** Any member by id (login row, profile and wallet), or null if they don't exist. */
+export async function loadMemberById(ctx: QueryCtx, userId: Id<"users">): Promise<Member | null> {
+  const user = await ctx.db.get("users", userId);
+  return user ? await loadMember(ctx, user) : null;
+}
+
+/** What the email sender needs to reach a member and respect their email settings. */
+export function emailRecipient(m: Member) {
+  return { _id: m._id, email: m.user.email, settings: m.profile.settings };
+}
+
 export function publicSellerName(profile: Profile): string {
   return (
     profile.shopName ||

@@ -7,8 +7,9 @@
 import { mutation, query, type QueryCtx } from "../core/functions.ts";
 import type { Id } from "../core/schema.ts";
 import { sql } from "../core/sql.ts";
-import { getCurrentUserDoc, requireUser } from "../lib/auth.ts";
+import { getCurrentMember, requireMember } from "../lib/auth.ts";
 import { notificationEventsSql } from "../lib/notificationEvents.ts";
+import { getProfile } from "../lib/profiles.ts";
 
 export type NotificationKind =
   | "follow"
@@ -56,8 +57,8 @@ async function recentFor(ctx: QueryCtx, userId: Id<"users">) {
   const avatars = new Map<string, string | null>();
   await Promise.all(
     actorIds.map(async (id) => {
-      const u = await ctx.db.get("users", id as Id<"users">);
-      avatars.set(id, u?.avatarStorageId ? await ctx.storage.getUrl(u.avatarStorageId) : null);
+      const p = await getProfile(ctx, id);
+      avatars.set(id, p?.avatarStorageId ? await ctx.storage.getUrl(p.avatarStorageId as Id<"_storage">) : null);
     }),
   );
   return rows.map((r) => ({
@@ -74,7 +75,7 @@ async function recentFor(ctx: QueryCtx, userId: Id<"users">) {
 
 async function seenAt(ctx: QueryCtx, userId: Id<"users">): Promise<number> {
   const [row] = await ctx.db.rows(
-    sql`select notifications_seen_at from public.users where id = ${userId}::uuid`,
+    sql`select notifications_seen_at from public.profiles where user_id = ${userId}::uuid`,
   );
   const value = row?.notifications_seen_at;
   return value ? new Date(value as string).getTime() : 0;
@@ -84,7 +85,7 @@ async function seenAt(ctx: QueryCtx, userId: Id<"users">): Promise<number> {
 export const list = query({
   args: {},
   handler: async (ctx) => {
-    const me = await getCurrentUserDoc(ctx);
+    const me = await getCurrentMember(ctx);
     if (!me) return null;
     const [items, seen] = await Promise.all([
       recentFor(ctx, me._id),
@@ -98,7 +99,7 @@ export const list = query({
 export const unreadCount = query({
   args: {},
   handler: async (ctx) => {
-    const me = await getCurrentUserDoc(ctx);
+    const me = await getCurrentMember(ctx);
     if (!me) return 0;
     const [items, seen] = await Promise.all([
       recentFor(ctx, me._id),
@@ -112,9 +113,9 @@ export const unreadCount = query({
 export const markSeen = mutation({
   args: {},
   handler: async (ctx) => {
-    const me = await requireUser(ctx);
+    const me = await requireMember(ctx);
     await ctx.db.rows(
-      sql`update public.users set notifications_seen_at = now() where id = ${me._id}::uuid`,
+      sql`update public.profiles set notifications_seen_at = now() where user_id = ${me._id}::uuid`,
     );
     return null;
   },

@@ -681,9 +681,7 @@ export const setStatus = mutation({
     }
     await ctx.db.patch("listings", listingId, { status });
     // Sales count follows the sold flag so mistakes can be undone by relisting
-    await bumpStats(ctx, listing.sellerId, {
-      salesCount: status === "sold" ? 1 : -1,
-    });
+    await bumpSales(ctx, listing.sellerId, status === "sold" ? 1 : -1);
     return null;
   },
 });

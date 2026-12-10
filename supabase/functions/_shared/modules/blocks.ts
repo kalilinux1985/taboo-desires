@@ -5,8 +5,7 @@ import { mutation, query, type QueryCtx } from "../core/functions.ts";
 import type { Id } from "../core/schema.ts";
 import { sql } from "../core/sql.ts";
 import { v } from "../core/values.ts";
-import { getCurrentUserDoc, requireUser } from "../lib/auth.ts";
-import { bumpStats } from "../lib/sellerStats.ts";
+import { getCurrentMember, requireMember } from "../lib/auth.ts";
 
 /** Throws if either member has blocked the other. */
 export async function assertNotBlocked(ctx: QueryCtx, a: Id<"users">, b: Id<"users">) {
@@ -26,7 +25,7 @@ export async function assertNotBlocked(ctx: QueryCtx, a: Id<"users">, b: Id<"use
 export const isBlocked = query({
   args: { userId: v.id("users") },
   handler: async (ctx, { userId }) => {
-    const me = await getCurrentUserDoc(ctx);
+    const me = await getCurrentMember(ctx);
     if (!me) return false;
     return !!(await ctx.db.first(
       "blocks",
@@ -39,7 +38,7 @@ export const isBlocked = query({
 export const toggle = mutation({
   args: { userId: v.id("users") },
   handler: async (ctx, { userId }) => {
-    const me = await requireUser(ctx);
+    const me = await requireMember(ctx);
     if (me._id === userId)
       throw new AppError({ code: "BAD_REQUEST", message: "You can't block yourself" });
     if (!(await ctx.db.get("users", userId)))
@@ -64,7 +63,6 @@ export const toggle = mutation({
       );
       if (!f) continue;
       await ctx.db.delete("follows", f._id);
-      if (f.status === "accepted") await bumpStats(ctx, followed, { followerCount: -1 });
     }
     return true;
   },
@@ -74,13 +72,13 @@ export const toggle = mutation({
 export const list = query({
   args: {},
   handler: async (ctx) => {
-    const me = await getCurrentUserDoc(ctx);
+    const me = await getCurrentMember(ctx);
     if (!me) return [];
     const rows = await ctx.db.rows(sql`
-      select u.id, coalesce(nullif(u.shop_name, ''), u.name, 'Member') as display_name,
-             u.avatar_storage_id
+      select p.user_id as id, coalesce(nullif(p.shop_name, ''), p.display_name, 'Member') as display_name,
+             p.avatar_storage_id
         from public.blocks b
-        join public.users u on u.id = b.blocked_id
+        join public.profiles p on p.user_id = b.blocked_id
        where b.blocker_id = ${me._id}::uuid
        order by b.created_at desc
        limit 200`);

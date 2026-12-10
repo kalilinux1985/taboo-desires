@@ -3,6 +3,7 @@ import type { QueryCtx } from "../core/functions.ts";
 import type { Doc, Id } from "../core/schema.ts";
 import { sql } from "../core/sql.ts";
 import { publicSellerName } from "./auth.ts";
+import { getProfile } from "./profiles.ts";
 import { getPlan } from "./subscription.ts";
 
 export const POST_BODY_MAX = 1000;
@@ -70,8 +71,8 @@ export async function loadFeedAuthor(
   ctx: QueryCtx,
   userId: Id<"users">,
 ): Promise<FeedAuthor> {
-  const user = await ctx.db.get("users", userId);
-  if (!user) {
+  const profile = await getProfile(ctx, userId);
+  if (!profile) {
     return {
       _id: userId,
       name: "Deleted user",
@@ -83,17 +84,17 @@ export async function loadFeedAuthor(
     };
   }
   const details =
-    user.accountType === "buyer" ? user.buyerDetails : user.sellerDetails;
+    profile.accountType === "buyer" ? profile.buyerDetails : profile.sellerDetails;
   return {
-    _id: user._id,
-    name: publicSellerName(user),
-    avatarUrl: user.avatarStorageId
-      ? await ctx.storage.getUrl(user.avatarStorageId)
+    _id: profile.userId,
+    name: publicSellerName(profile),
+    avatarUrl: profile.avatarStorageId
+      ? await ctx.storage.getUrl(profile.avatarStorageId as Id<"_storage">)
       : null,
-    accountType: user.accountType ?? null,
+    accountType: profile.accountType ?? null,
     country: details?.country ?? null,
-    verified: !!user.verified,
-    isPro: user.accountType === "seller" && (await getPlan(ctx, user._id)) === "pro",
+    verified: !!profile.verified,
+    isPro: profile.accountType === "seller" && (await getPlan(ctx, profile.userId)) === "pro",
   };
 }
 

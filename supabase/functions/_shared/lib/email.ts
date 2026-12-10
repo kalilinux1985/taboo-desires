@@ -4,9 +4,9 @@
 // Never call Resend from a mutation.
 
 import type { QueryCtx } from "../core/functions.ts";
-import type { Doc, Id } from "../core/schema.ts";
+import type { Id } from "../core/schema.ts";
 import { sql } from "../core/sql.ts";
-import { withDefaults } from "../domain/sellerSettings.ts";
+import { withDefaults, type SellerSettings } from "../domain/sellerSettings.ts";
 
 type DenoLike = { env: { get(name: string): string | undefined } };
 const SITE_FALLBACK = "https://taboo-desires.vercel.app";
@@ -35,7 +35,8 @@ ${url ? `<tr><td style="padding:12px 0;"><a href="${esc(url)}" style="background
 }
 
 export type QueueArgs = {
-  to: Pick<Doc<"users">, "_id" | "email" | "settings">;
+  /** A member's login email and their email settings (see emailRecipient in lib/auth.ts) */
+  to: { _id: Id<"users">; email: string; settings?: SellerSettings };
   /** Reply goes here instead of the default reply-to address */
   replyTo?: string;
   /** Replaces the default footer line */

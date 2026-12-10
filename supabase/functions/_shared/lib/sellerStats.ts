@@ -1,51 +1,49 @@
 import type { QueryCtx } from "../core/functions.ts";
-import type { Doc, Id } from "../core/schema.ts";
+import type { Id } from "../core/schema.ts";
 import { sql } from "../core/sql.ts";
 
-type Delta = {
-  followerCount?: number;
-  reviewCount?: number;
-  ratingSum?: number;
-  salesCount?: number;
+/**
+ * A seller's public numbers. Followers, reviews and rating are counted from
+ * their tables; sales come from the profile (profiles.total_sales_count).
+ */
+export type SellerStats = {
+  followerCount: number;
+  salesCount: number;
+  reviewCount: number;
+  ratingSum: number;
 };
 
-export async function getStats(ctx: QueryCtx, sellerId: Id<"users">) {
-  return await ctx.db.first(
-    "sellerStats",
-    sql`where seller_id = ${sellerId}::uuid`,
-  );
-}
-
-/** Adds to the seller's counters in one atomic upsert; counters never go below zero. */
-export async function bumpStats(
-  ctx: QueryCtx,
-  sellerId: Id<"users">,
-  delta: Delta,
-) {
-  const f = delta.followerCount ?? 0;
-  const r = delta.reviewCount ?? 0;
-  const s = delta.ratingSum ?? 0;
-  const n = delta.salesCount ?? 0;
-  await ctx.db.rows(sql`
-    insert into public.seller_stats (seller_id, follower_count, review_count, rating_sum, sales_count)
-    values (${sellerId}::uuid, greatest(0, ${f}::int), greatest(0, ${r}::int), greatest(0, ${s}::int), greatest(0, ${n}::int))
-    on conflict (seller_id) do update set
-      follower_count = greatest(0, seller_stats.follower_count + ${f}::int),
-      review_count = greatest(0, seller_stats.review_count + ${r}::int),
-      rating_sum = greatest(0, seller_stats.rating_sum + ${s}::int),
-      sales_count = greatest(0, seller_stats.sales_count + ${n}::int)`);
-}
-
-export function summarize(stats: Doc<"sellerStats"> | null) {
-  const reviewCount = stats?.reviewCount ?? 0;
-  const ratingSum = stats?.ratingSum ?? 0;
+export async function getStats(ctx: QueryCtx, sellerId: Id<"users">): Promise<SellerStats> {
+  const [row] = await ctx.db.rows(sql`
+    select
+      (select count(*)::int from public.follows where seller_id = ${sellerId}::uuid and status = 'accepted') as followers,
+      (select count(*)::int from public.reviews where reviewee_id = ${sellerId}::uuid) as reviews,
+      (select coalesce(sum(rating), 0)::int from public.reviews where reviewee_id = ${sellerId}::uuid) as rating_sum,
+      (select coalesce(total_sales_count, 0)::int from public.profiles where user_id = ${sellerId}::uuid) as sales`);
   return {
-    followerCount: stats?.followerCount ?? 0,
-    salesCount: stats?.salesCount ?? 0,
+    followerCount: Number(row?.followers ?? 0),
+    salesCount: Number(row?.sales ?? 0),
+    reviewCount: Number(row?.reviews ?? 0),
+    ratingSum: Number(row?.rating_sum ?? 0),
+  };
+}
+
+/** Adds to the seller's completed-sale count on their profile; never below zero. */
+export async function bumpSales(ctx: QueryCtx, sellerId: Id<"users">, delta: number) {
+  await ctx.db.rows(sql`
+    update public.profiles
+       set total_sales_count = greatest(0, total_sales_count + ${delta}::int),
+           updated_at = now()
+     where user_id = ${sellerId}::uuid`);
+}
+
+export function summarize(stats: SellerStats) {
+  const { reviewCount, ratingSum } = stats;
+  return {
+    followerCount: stats.followerCount,
+    salesCount: stats.salesCount,
     reviewCount,
-    rating: reviewCount
-      ? Math.round((ratingSum / reviewCount) * 10) / 10
-      : null,
+    rating: reviewCount ? Math.round((ratingSum / reviewCount) * 10) / 10 : null,
   };
 }
 
@@ -59,7 +57,9 @@ export async function canReview(
   ctx.db.touch("conversations", "unlocks");
   const found = await ctx.db.scalar(sql`
     select exists (
-      select 1 from public.conversations where buyer_id = ${reviewerId}::uuid and seller_id = ${sellerId}::uuid
+      select 1 from public.conversations
+       where (participant_one_id = ${reviewerId}::uuid and participant_two_id = ${sellerId}::uuid)
+          or (participant_one_id = ${sellerId}::uuid and participant_two_id = ${reviewerId}::uuid)
     ) or exists (
       select 1 from public.unlocks
        where buyer_id = ${reviewerId}::uuid and seller_id = ${sellerId}::uuid and status = 'granted'

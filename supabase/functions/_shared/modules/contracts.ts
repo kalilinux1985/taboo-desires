@@ -9,7 +9,7 @@ import { sql } from "../core/sql.ts";
 import { v } from "../core/values.ts";
 import { publicSellerName, requireUser } from "../lib/auth.ts";
 import { queueEmail, siteUrl } from "../lib/email.ts";
-import { bumpStats } from "../lib/sellerStats.ts";
+import { bumpSales } from "../lib/sellerStats.ts";
 import { appendMessage, requireParticipant } from "./messages.ts";
 import { createOrder } from "./orders.ts";
 
@@ -177,7 +177,7 @@ export const respond = mutation({
         ...(c.listingId ? { listingId: c.listingId } : {}),
       });
       await ctx.db.patch("orders", orderId, { contractId: c._id });
-      await bumpStats(ctx, c.sellerId, { salesCount: 1 });
+      await bumpSales(ctx, c.sellerId, 1);
     }
     await ctx.db.patch("contracts", c._id, {
       status: accept ? "accepted" : "rejected",

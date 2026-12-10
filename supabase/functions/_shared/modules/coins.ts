@@ -12,7 +12,7 @@ import { requireCapability } from "../lib/access.ts";
 import { moveCoins, payCoins } from "../lib/coins.ts";
 import { queueEmail } from "../lib/email.ts";
 import { getUnlock } from "../lib/lockedContent.ts";
-import { bumpStats } from "../lib/sellerStats.ts";
+import { bumpSales } from "../lib/sellerStats.ts";
 import { requireAdmin } from "../lib/subscription.ts";
 import { createOrder } from "./orders.ts";
 
@@ -94,7 +94,7 @@ export const payListing = mutation({
     await ctx.db.patch("orders", orderId, { coinAmount: amount });
     await payCoins(ctx, me._id, listing.sellerId, amount, { buyer: "purchase", seller: "sale" }, { listingId, orderId, actorId: me._id });
     await ctx.db.patch("listings", listingId, { status: "sold" });
-    await bumpStats(ctx, listing.sellerId, { salesCount: 1 });
+    await bumpSales(ctx, listing.sellerId, 1);
     return orderId;
   },
 });
@@ -120,7 +120,7 @@ export const payUnlock = mutation({
     if (existing) await ctx.db.patch("unlocks", existing._id, { status: "granted", requestedAt: now, grantedAt: now });
     else
       await ctx.db.insert("unlocks", { listingId, buyerId: me._id, sellerId: listing.sellerId, status: "granted", requestedAt: now, grantedAt: now });
-    await bumpStats(ctx, listing.sellerId, { salesCount: 1 });
+    await bumpSales(ctx, listing.sellerId, 1);
     if (seller)
       await queueEmail(ctx, {
         to: seller,

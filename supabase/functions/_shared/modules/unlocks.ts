@@ -8,7 +8,7 @@ import {
   requireUser,
 } from "../lib/auth.ts";
 import { getUnlock, unlockExpiry } from "../lib/lockedContent.ts";
-import { bumpStats } from "../lib/sellerStats.ts";
+import { bumpSales } from "../lib/sellerStats.ts";
 import { requireCapability } from "../lib/access.ts";
 
 const PENDING_LIMIT = 50;
@@ -102,7 +102,7 @@ export const respond = mutation({
       ...(grant ? { grantedAt: new Date(ctx.now()).toISOString() } : {}),
     });
     // Each granted paywall purchase counts as a sale
-    if (grant) await bumpStats(ctx, unlock.sellerId, { salesCount: 1 });
+    if (grant) await bumpSales(ctx, unlock.sellerId, 1);
     return null;
   },
 });

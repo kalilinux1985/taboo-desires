@@ -36,8 +36,7 @@ export const recordProfileVisit = mutation({
     if (meId === userId) return null;
     if (!(await ctx.db.get("users", userId))) return null;
     await ctx.db.rows(sql`
-      insert into public.profile_visits (user_id, count) values (${userId}::uuid, 1)
-      on conflict (user_id) do update set count = profile_visits.count + 1`);
+      insert into public.profile_views (profile_id, viewer_id) values (${userId}::uuid, ${meId}::uuid)`);
     return null;
   },
 });
@@ -45,11 +44,11 @@ export const recordProfileVisit = mutation({
 export async function getActivity(ctx: QueryCtx, userId: Id<"users">) {
   const [presence, visits] = await Promise.all([
     ctx.db.first("presence", sql`where user_id = ${userId}::uuid`),
-    ctx.db.first("profileVisits", sql`where user_id = ${userId}::uuid`),
+    ctx.db.rows(sql`select count(*)::int as n from public.profile_views where profile_id = ${userId}::uuid`),
   ]);
   return {
     lastSeenAt: presence?.lastSeenAt ?? null,
-    profileVisits: visits?.count ?? 0,
+    profileVisits: Number(visits[0]?.n ?? 0),
   };
 }
 

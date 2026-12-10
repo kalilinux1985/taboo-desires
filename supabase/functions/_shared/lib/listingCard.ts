@@ -1,7 +1,8 @@
 import type { QueryCtx } from "../core/functions.ts";
-import type { Doc } from "../core/schema.ts";
+import type { Doc, Id } from "../core/schema.ts";
 import { publicSellerName } from "./auth.ts";
 import { getAuctionByListing } from "./auctionState.ts";
+import { getProfile } from "./profiles.ts";
 import { getPlan } from "./subscription.ts";
 
 /** Compact listing shape used by every grid in the app. */
@@ -9,12 +10,12 @@ export async function toCard(ctx: QueryCtx, listing: Doc<"listings">) {
   const saleType = listing.saleType ?? "fixed";
   const [imageUrl, seller, auction, sellerPlan] = await Promise.all([
     listing.imageIds[0] ? ctx.storage.getUrl(listing.imageIds[0]) : null,
-    ctx.db.get("users", listing.sellerId),
+    getProfile(ctx, listing.sellerId),
     saleType === "auction" ? getAuctionByListing(ctx, listing._id) : null,
     getPlan(ctx, listing.sellerId),
   ]);
   const sellerAvatarUrl = seller?.avatarStorageId
-    ? await ctx.storage.getUrl(seller.avatarStorageId)
+    ? await ctx.storage.getUrl(seller.avatarStorageId as Id<"_storage">)
     : null;
   return {
     _id: listing._id,
@@ -37,7 +38,7 @@ export async function toCard(ctx: QueryCtx, listing: Doc<"listings">) {
       const vid = (listing.paywall?.media ?? []).find((m) => m.kind === "video");
       return vid ? Math.max(0, Math.round(Number(vid.durationSec ?? 0))) : null;
     })(),
-    sellerUsername: seller?.username ?? null,
+    sellerUsername: seller?.handle ?? null,
     auction: auction
       ? {
           endsAt: auction.endsAt,

@@ -23,7 +23,7 @@ import {
 import { requireCapability } from "../lib/access.ts";
 import { getCurrentUserDoc, publicSellerName, requireUser } from "../lib/auth.ts";
 import { shippingError, verifyAddress } from "../lib/easypost.ts";
-import { bumpStats } from "../lib/sellerStats.ts";
+import { bumpSales } from "../lib/sellerStats.ts";
 import { queueEmail } from "../lib/email.ts";
 import { payCoins } from "../lib/coins.ts";
 import { view as contractView } from "./contracts.ts";
@@ -384,7 +384,7 @@ export const sellListing = mutation({
       });
     }
     await ctx.db.patch("listings", listingId, { status: "sold" });
-    await bumpStats(ctx, me._id, { salesCount: 1 });
+    await bumpSales(ctx, me._id, 1);
     return orderId;
   },
 });
