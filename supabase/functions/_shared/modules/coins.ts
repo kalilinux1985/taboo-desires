@@ -1,3 +1,5 @@
+import { getProfile } from "../lib/profiles.ts";
+import { loadMemberById, emailRecipient } from "../lib/auth.ts";
 // Taboo Coins: balance and history, paying for items and Instant Content,
 // and the admin tool that grants coins (until coin packs can be bought).
 
@@ -7,12 +9,12 @@ import type { Id } from "../core/schema.ts";
 import { sql } from "../core/sql.ts";
 import { v } from "../core/values.ts";
 import { COIN_PACKS, GRANT_MAX, UNLOCK_SERVICE_FEE_COINS, coinsFor, formatCoins } from "../domain/coins.ts";
-import { getCurrentUserDoc, publicSellerName } from "../lib/auth.ts";
+import { getCurrentMember, publicSellerName } from "../lib/auth.ts";
 import { requireCapability } from "../lib/access.ts";
 import { moveCoins, payCoins } from "../lib/coins.ts";
 import { queueEmail } from "../lib/email.ts";
 import { getUnlock } from "../lib/lockedContent.ts";
-import { bumpStats } from "../lib/sellerStats.ts";
+import { bumpSales } from "../lib/sellerStats.ts";
 import { requireAdmin } from "../lib/subscription.ts";
 import { createOrder } from "./orders.ts";
 
@@ -20,10 +22,10 @@ import { createOrder } from "./orders.ts";
 export const mine = query({
   args: {},
   handler: async (ctx) => {
-    ctx.db.touch("coinLedger", "users");
-    const me = await getCurrentUserDoc(ctx);
+    ctx.db.touch("coinMovements", "users");
+    const me = await getCurrentMember(ctx);
     if (!me) return null;
-    const rows = await ctx.db.select("coinLedger", sql`where user_id = ${me._id}::uuid order by created_at desc, id desc limit 50`);
+    const rows = await ctx.db.select("coinMovements", sql`where user_id = ${me._id}::uuid order by created_at desc, id desc limit 50`);
     const uniq = <T,>(ids: (T | undefined)[]) => [...new Set(ids.filter((x): x is T => !!x))];
     const listings = new Map(
       await Promise.all(uniq(rows.map((r) => r.listingId)).map(async (id) => [id, await ctx.db.get("listings", id)] as const)),
@@ -55,11 +57,11 @@ export const mine = query({
     };
     const others = new Map(
       await Promise.all(
-        uniq(rows.map(otherId)).map(async (id) => [id, (await ctx.db.get("users", id))?.username ?? null] as const),
+        uniq(rows.map(otherId)).map(async (id) => [id, (await getProfile(ctx, id))?.handle ?? null] as const),
       ),
     );
     return {
-      balance: me.coinBalance ?? 0,
+      balance: me.availableBalance,
       packs: COIN_PACKS,
       history: rows.map((r) => {
         const other = otherId(r);
@@ -94,7 +96,7 @@ export const payListing = mutation({
     await ctx.db.patch("orders", orderId, { coinAmount: amount });
     await payCoins(ctx, me._id, listing.sellerId, amount, { buyer: "purchase", seller: "sale" }, { listingId, orderId, actorId: me._id });
     await ctx.db.patch("listings", listingId, { status: "sold" });
-    await bumpStats(ctx, listing.sellerId, { salesCount: 1 });
+    await bumpSales(ctx, listing.sellerId, 1);
     return orderId;
   },
 });
@@ -116,19 +118,19 @@ export const payUnlock = mutation({
     // The fee comes off first, so a buyer short of the total is refused before the seller is paid
     await moveCoins(ctx, me._id, -UNLOCK_SERVICE_FEE_COINS, "service_fee", { listingId });
     await payCoins(ctx, me._id, listing.sellerId, amount, { buyer: "unlock", seller: "unlock_sale" }, { listingId, actorId: me._id });
-    const seller = await ctx.db.get("users", listing.sellerId);
+    const seller = await loadMemberById(ctx, listing.sellerId);
     if (existing) await ctx.db.patch("unlocks", existing._id, { status: "granted", requestedAt: now, grantedAt: now });
     else
       await ctx.db.insert("unlocks", { listingId, buyerId: me._id, sellerId: listing.sellerId, status: "granted", requestedAt: now, grantedAt: now });
-    await bumpStats(ctx, listing.sellerId, { salesCount: 1 });
+    await bumpSales(ctx, listing.sellerId, 1);
     if (seller)
       await queueEmail(ctx, {
-        to: seller,
+        to: emailRecipient(seller),
         kind: "coin_unlock",
         transactional: true,
-        subject: `${publicSellerName(me)} unlocked "${listing.title}"`,
+        subject: `${publicSellerName(me.profile)} unlocked "${listing.title}"`,
         heading: "You made a sale",
-        lines: [`${publicSellerName(me)} unlocked "${listing.title}" for ${formatCoins(amount)}.`],
+        lines: [`${publicSellerName(me.profile)} unlocked "${listing.title}" for ${formatCoins(amount)}.`],
         button: { label: "See your coins", path: "/coins" },
         dedupeKey: `coin_unlock:${listingId}:${me._id}:${now}`,
       });
@@ -143,10 +145,13 @@ export const grant = mutation({
     const admin = await requireAdmin(ctx);
     const n = Math.trunc(amount);
     if (!n || Math.abs(n) > GRANT_MAX) throw new AppError({ code: "BAD_REQUEST", message: `Enter 1 to ${GRANT_MAX.toLocaleString("en-US")} coins` });
-    const user = await ctx.db.first("users", sql`where username = ${username.trim().replace(/^@|^\//, "").toLowerCase()}`);
-    if (!user) throw new AppError({ code: "NOT_FOUND", message: "No member has that username" });
+    const handle = username.trim().replace(/^@|^\//, "").toLowerCase();
+    const [found] = await ctx.db.rows(sql`select user_id from public.profiles where handle = ${handle}::citext limit 1`);
+    if (!found) throw new AppError({ code: "NOT_FOUND", message: "No member has that username" });
+    const user = { _id: String(found.user_id) };
     const balance = await moveCoins(ctx, user._id as Id<"users">, n, "grant", { actorId: admin._id, note: note?.trim() || undefined });
-    return { name: publicSellerName(user), balance };
+    const profile = await getProfile(ctx, user._id);
+    return { name: profile ? publicSellerName(profile) : "Unknown member", balance };
   },
 });
 

@@ -1,11 +1,12 @@
+import { getProfile } from "../lib/profiles.ts";
 import { AppError } from "../core/errors.ts";
 import { internalMutation, mutation, query } from "../core/functions.ts";
 import { sql } from "../core/sql.ts";
 import { paginationOptsValidator, v } from "../core/values.ts";
 import {
-  getCurrentUserDoc,
+  getCurrentMember,
   publicSellerName,
-  requireUser,
+  requireMember,
 } from "../lib/auth.ts";
 import { createAuction, getAuctionByListing } from "../lib/auctionState.ts";
 import { toCard } from "../lib/listingCard.ts";
@@ -29,14 +30,14 @@ export const forListing = query({
     const auction = await getAuctionByListing(ctx, listingId);
     if (!auction) return null;
     const [me, bids] = await Promise.all([
-      getCurrentUserDoc(ctx),
+      getCurrentMember(ctx),
       ctx.db.select(
         "bids",
         sql`where auction_id = ${auction._id}::uuid order by created_at desc, id desc limit ${BID_HISTORY_LIMIT}`,
       ),
     ]);
     const bidders = await Promise.all(
-      bids.map((b) => ctx.db.get("users", b.bidderId)),
+      bids.map((b) => (b.bidderId ? getProfile(ctx, b.bidderId) : null)),
     );
     return {
       _id: auction._id,
@@ -137,7 +138,7 @@ export const closeDue = internalMutation({
 export const relist = mutation({
   args: { listingId: v.id("listings"), durationHours: v.number() },
   handler: async (ctx, { listingId, durationHours }) => {
-    const user = await requireUser(ctx);
+    const user = await requireMember(ctx);
     const listing = await ctx.db.get("listings", listingId);
     if (!listing || listing.sellerId !== user._id)
       throw new AppError({ code: "FORBIDDEN", message: "Not your listing" });

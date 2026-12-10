@@ -4,7 +4,7 @@ import { empty, sql, type Sql } from "../core/sql.ts";
 import type { Doc } from "../core/schema.ts";
 import type { OrderColumn } from "../core/db.ts";
 import { paginationOptsValidator, v } from "../core/values.ts";
-import { getCurrentUserDoc, requireUser } from "../lib/auth.ts";
+import { getCurrentMember, requireMember } from "../lib/auth.ts";
 import { requireCapability } from "../lib/access.ts";
 import { assertOwnFiles } from "../lib/files.ts";
 import {
@@ -41,7 +41,7 @@ export const feed = query({
     authorId: v.optional(v.id("users")),
   },
   handler: async (ctx, { filter, sort, paginationOpts, authorId }) => {
-    const me = await getCurrentUserDoc(ctx);
+    const me = await getCurrentMember(ctx);
     const order: OrderColumn[] =
       sort === "popular"
         ? [
@@ -55,7 +55,7 @@ export const feed = query({
         where: [
           filter === "all" ? null : sql`kind = ${filter}`,
           authorId ? sql`author_id = ${authorId}::uuid` : null,
-          me?.role === "admin" ? null : sql`not hidden`,
+          me?.user.role === "admin" ? null : sql`not hidden`,
         ]
           .filter((w): w is NonNullable<typeof w> => w !== null)
           .reduce<Sql | undefined>((acc, w) => (acc ? sql`${acc} and ${w}` : w), undefined),
@@ -138,10 +138,10 @@ export const repostListing = mutation({
 export const remove = mutation({
   args: { postId: v.id("posts") },
   handler: async (ctx, { postId }) => {
-    const me = await requireUser(ctx);
+    const me = await requireMember(ctx);
     const post = await ctx.db.get("posts", postId);
     if (!post) return null;
-    if (post.authorId !== me._id && me.role !== "admin") {
+    if (post.authorId !== me._id && me.user.role !== "admin") {
       throw new AppError({ code: "FORBIDDEN", message: "Not your post" });
     }
     await deletePostCascade(ctx, post);
@@ -152,7 +152,7 @@ export const remove = mutation({
 export const toggleLike = mutation({
   args: { postId: v.id("posts") },
   handler: async (ctx, { postId }) => {
-    const me = await requireUser(ctx);
+    const me = await requireMember(ctx);
     const post = await ctx.db.get("posts", postId);
     if (!post)
       throw new AppError({ code: "NOT_FOUND", message: "Post not found" });
@@ -181,7 +181,7 @@ export const listComments = query({
     paginationOpts: paginationOptsValidator,
   },
   handler: async (ctx, { postId, parentId, paginationOpts }) => {
-    const me = await getCurrentUserDoc(ctx);
+    const me = await getCurrentMember(ctx);
     const result = await ctx.db.paginate(
       "postComments",
       {
@@ -189,7 +189,7 @@ export const listComments = query({
           parentId
             ? sql`post_id = ${postId}::uuid and parent_id = ${parentId}::uuid`
             : sql`post_id = ${postId}::uuid and parent_id is null`
-        }${me?.role === "admin" ? empty : sql` and not hidden`}`,
+        }${me?.user.role === "admin" ? empty : sql` and not hidden`}`,
         order: [{ column: "created_at", cast: "timestamptz" }],
         // Newest comments first; replies read top to bottom in order
         direction: parentId ? "asc" : "desc",
@@ -222,7 +222,7 @@ export const listComments = query({
           likedByMe: liked.has(c._id),
           likers: likers.get(c._id) ?? [],
           author: await loadFeedAuthor(ctx, c.authorId),
-          canDelete: !!me && (me._id === c.authorId || me.role === "admin"),
+          canDelete: !!me && (me._id === c.authorId || me.user.role === "admin"),
         })),
       ),
     };
@@ -249,7 +249,7 @@ export const addComment = mutation({
   handler: async (ctx, { postId, body, parentId }) => {
     const me = await requireCapability(ctx, "post");
     const post = await ctx.db.get("posts", postId);
-    if (!post || (post.hidden && me.role !== "admin"))
+    if (!post || (post.hidden && me.user.role !== "admin"))
       throw new AppError({ code: "NOT_FOUND", message: "Post not found" });
     let parent: Doc<"postComments"> | null = null;
     if (parentId) {
@@ -284,10 +284,10 @@ export const addComment = mutation({
 export const removeComment = mutation({
   args: { commentId: v.id("postComments") },
   handler: async (ctx, { commentId }) => {
-    const me = await requireUser(ctx);
+    const me = await requireMember(ctx);
     const comment = await ctx.db.get("postComments", commentId);
     if (!comment) return null;
-    if (comment.authorId !== me._id && me.role !== "admin") {
+    if (comment.authorId !== me._id && me.user.role !== "admin") {
       throw new AppError({ code: "FORBIDDEN", message: "Not your comment" });
     }
     // Replies go with their comment
@@ -313,7 +313,7 @@ export const removeComment = mutation({
 export const toggleCommentLike = mutation({
   args: { commentId: v.id("postComments") },
   handler: async (ctx, { commentId }) => {
-    const me = await requireUser(ctx);
+    const me = await requireMember(ctx);
     const comment = await ctx.db.get("postComments", commentId);
     if (!comment)
       throw new AppError({ code: "NOT_FOUND", message: "Comment not found" });

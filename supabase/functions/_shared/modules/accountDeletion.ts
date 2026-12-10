@@ -3,36 +3,53 @@ import { mutation } from "../core/functions.ts";
 import type { Id } from "../core/schema.ts";
 import { sql } from "../core/sql.ts";
 import { v } from "../core/values.ts";
-import { requireUser } from "../lib/auth.ts";
+import { requireMember } from "../lib/auth.ts";
 
 /**
  * Permanently deletes the signed-in user's account in one transaction.
  *
- * Counters on other people's content (comment/like/reply counts, seller
- * ratings and follower counts) are corrected first, then the user row is
- * deleted and foreign keys cascade to everything they owned: listings (with
- * auctions, unlocks, favorites, feed posts), posts, comments, likes,
- * conversations and messages, reviews, follows, custom
- * requests, subscriptions, verification, stats and presence. Their bids stay
- * on auctions anonymously. Uploaded files are deleted after commit.
+ * Counters on other people's content (comment/like/reply counts) are corrected
+ * first, then the user row is deleted and foreign keys cascade to everything
+ * they owned: listings (with auctions, unlocks, favorites, feed posts), posts,
+ * comments, likes, conversations and messages, reviews, follows, custom
+ * requests, subscriptions, KYC records, presence and the profile and wallet.
+ * Their bids stay on auctions anonymously. Uploaded files are deleted after commit.
  */
 export const deleteMyAccount = mutation({
   args: { confirmation: v.string() },
   handler: async (ctx, { confirmation }) => {
-    const user = await requireUser(ctx);
+    const me = await requireMember(ctx);
     if (confirmation.trim().toUpperCase() !== "DELETE") {
       throw new AppError({
         code: "BAD_REQUEST",
         message: "Type DELETE to confirm",
       });
     }
-    if (user.role === "admin") {
+    if (me.user.role === "admin") {
       throw new AppError({
         code: "FORBIDDEN",
         message: "Admin accounts can't be deleted from Settings",
       });
     }
-    const id = user._id;
+    const id = me._id;
+
+    // Listings, orders, reviews, payouts and coin history are kept (they restrict deletion)
+    const [history] = await ctx.db.rows(sql`
+      select
+        (select count(*)::int from public.listings where seller_id = ${id}::uuid) as listings,
+        (select count(*)::int from public.orders where buyer_id = ${id}::uuid or seller_id = ${id}::uuid) as orders,
+        (select count(*)::int from public.reviews where reviewer_id = ${id}::uuid or reviewee_id = ${id}::uuid) as reviews,
+        (select count(*)::int from public.payout_requests where user_id = ${id}::uuid) as payouts,
+        (select count(*)::int from public.ledger_entries
+          where source_wallet_id in (select id from public.wallets where user_id = ${id}::uuid)
+             or destination_wallet_id in (select id from public.wallets where user_id = ${id}::uuid)) as ledger,
+        (select count(*)::int from public.coin_movements where user_id = ${id}::uuid) as coins`);
+    const kept = ["listings", "orders", "reviews", "payouts", "ledger", "coins"].some((k) => Number(history[k]) > 0);
+    if (kept)
+      throw new AppError({
+        code: "FORBIDDEN",
+        message: "This account has listings, orders, reviews or coin history, so it can't be deleted yet. Contact support to close it.",
+      });
 
     // Every file this user uploaded and still has attached
     const files = await ctx.db.rows(sql`
@@ -43,14 +60,8 @@ export const deleteMyAccount = mutation({
       union all
       select unnest(image_ids) from public.posts where author_id = ${id}::uuid
       union all
-      select storage_id from public.profile_photos where user_id = ${id}::uuid
-      union all
-      select photo_storage_id from public.verifications where user_id = ${id}::uuid and photo_storage_id is not null
-      union all
-      select id_storage_id from public.age_verifications where user_id = ${id}::uuid and id_storage_id is not null
-      union all
-      select selfie_storage_id from public.age_verifications where user_id = ${id}::uuid and selfie_storage_id is not null`);
-    ctx.storage.delete(user.avatarStorageId);
+      select storage_id from public.profile_photos where user_id = ${id}::uuid`);
+    if (me.profile.avatarStorageId) ctx.storage.delete(me.profile.avatarStorageId as Id<"_storage">);
     for (const f of files) ctx.storage.delete(f.storage_id as Id<"_storage">);
 
     // Counters on content that survives the deletion
@@ -82,18 +93,10 @@ export const deleteMyAccount = mutation({
         from (select post_id, count(*)::int as n from public.post_likes
                where user_id = ${id}::uuid group by post_id) l
        where p.id = l.post_id and p.author_id <> ${id}::uuid`);
-    await ctx.db.rows(sql`
-      update public.seller_stats s
-         set review_count = greatest(0, s.review_count - r.n),
-             rating_sum = greatest(0, s.rating_sum - r.total)
-        from (select seller_id, count(*)::int as n, sum(rating)::int as total from public.reviews
-               where reviewer_id = ${id}::uuid group by seller_id) r
-       where s.seller_id = r.seller_id`);
-    await ctx.db.rows(sql`
-      update public.seller_stats s set follower_count = greatest(0, s.follower_count - 1)
-        from public.follows f
-       where f.follower_id = ${id}::uuid and f.status = 'accepted' and s.seller_id = f.seller_id`);
 
+    // Profile and wallet first, so nothing keeps a reference to the login row
+    await ctx.db.rows(sql`delete from public.profiles where user_id = ${id}::uuid`);
+    await ctx.db.rows(sql`delete from public.wallets where user_id = ${id}::uuid`);
     await ctx.db.delete("users", id);
     return null;
   },

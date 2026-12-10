@@ -144,6 +144,10 @@ async function identify(token: string | null): Promise<Identity | null> {
         : undefined,
     email: user.email ?? undefined,
     emailVerified: !!user.email_confirmed_at,
+    accountType:
+      meta.accountType === "buyer" || meta.accountType === "seller"
+        ? meta.accountType
+        : undefined,
   };
   if (identities.size > 5_000) identities.clear();
   identities.set(token, { identity, until: now + IDENTITY_CACHE_MS });

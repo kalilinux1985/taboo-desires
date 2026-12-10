@@ -6,7 +6,7 @@ import { AppError } from "../core/errors.ts";
 import { mutation, type QueryCtx } from "../core/functions.ts";
 import { sql } from "../core/sql.ts";
 import { v } from "../core/values.ts";
-import { requireUser } from "../lib/auth.ts";
+import { requireMember } from "../lib/auth.ts";
 
 const VAULT_NAME = "vapid_keys";
 const MAX_DEVICES = 10;
@@ -33,7 +33,7 @@ async function vapidKeys(ctx: QueryCtx): Promise<VapidJwks> {
 export const publicKey = mutation({
   args: {},
   handler: async (ctx) => {
-    await requireUser(ctx);
+    await requireMember(ctx);
     const { publicKey: jwk } = await vapidKeys(ctx);
     const x = b64urlToBytes(jwk.x!);
     const y = b64urlToBytes(jwk.y!);
@@ -45,12 +45,12 @@ export const publicKey = mutation({
 export const subscribe = mutation({
   args: { endpoint: v.string(), p256dh: v.string(), auth: v.string() },
   handler: async (ctx, { endpoint, p256dh, auth }) => {
-    const me = await requireUser(ctx);
+    const me = await requireMember(ctx);
     if (!/^https:\/\//.test(endpoint) || endpoint.length > 1000 || !p256dh || p256dh.length > 200 || !auth || auth.length > 100)
       throw new AppError({ code: "BAD_REQUEST", message: "This browser sent an invalid push address" });
     const [{ n }] = await ctx.db.rows(sql`select count(*)::int as n from public.push_subscriptions where user_id = ${me._id}::uuid`);
     // First device: start from now, so turning it on doesn't send old notifications
-    if (Number(n) === 0) await ctx.db.rows(sql`update public.users set push_checked_at = now() where id = ${me._id}::uuid`);
+    if (Number(n) === 0) await ctx.db.rows(sql`update public.profiles set push_checked_at = now() where user_id = ${me._id}::uuid`);
     await ctx.db.rows(sql`
       insert into public.push_subscriptions (user_id, endpoint, p256dh, auth)
       values (${me._id}::uuid, ${endpoint}, ${p256dh}, ${auth})
@@ -70,7 +70,7 @@ export const subscribe = mutation({
 export const unsubscribe = mutation({
   args: { endpoint: v.string() },
   handler: async (ctx, { endpoint }) => {
-    const me = await requireUser(ctx);
+    const me = await requireMember(ctx);
     await ctx.db.rows(sql`delete from public.push_subscriptions where endpoint = ${endpoint} and user_id = ${me._id}::uuid`);
     return null;
   },

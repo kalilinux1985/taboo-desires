@@ -5,7 +5,7 @@ import { mutation, query } from "../core/functions.ts";
 import type { Id } from "../core/schema.ts";
 import { sql } from "../core/sql.ts";
 import { v } from "../core/values.ts";
-import { getCurrentUserDoc, requireUser } from "../lib/auth.ts";
+import { getCurrentMember, requireMember } from "../lib/auth.ts";
 
 const NAME_MAX = 40;
 const ALBUMS_MAX = 50;
@@ -14,7 +14,7 @@ const ALBUMS_MAX = 50;
 export const mine = query({
   args: {},
   handler: async (ctx) => {
-    const me = await getCurrentUserDoc(ctx);
+    const me = await getCurrentMember(ctx);
     if (!me) return [];
     const rows = await ctx.db.select(
       "photoAlbums",
@@ -27,7 +27,7 @@ export const mine = query({
 export const create = mutation({
   args: { name: v.string() },
   handler: async (ctx, { name }) => {
-    const me = await requireUser(ctx);
+    const me = await requireMember(ctx);
     const clean = name.trim().replace(/\s+/g, " ");
     if (!clean || clean.length > NAME_MAX)
       throw new AppError({
@@ -48,7 +48,7 @@ export const byUser = query({
   args: { userId: v.id("users") },
   handler: async (ctx, { userId }) => {
     ctx.db.touch("photoAlbums", "profilePhotos");
-    const me = await getCurrentUserDoc(ctx);
+    const me = await getCurrentMember(ctx);
     const rows = await ctx.db.rows(sql`
       select a.id::text as id, a.name,
              (select count(*) from public.profile_photos p where p.album_id = a.id)::int as photos
@@ -67,7 +67,7 @@ export const byUser = query({
 export const remove = mutation({
   args: { albumId: v.id("photoAlbums") },
   handler: async (ctx, { albumId }) => {
-    const me = await requireUser(ctx);
+    const me = await requireMember(ctx);
     const album = await ctx.db.get("photoAlbums", albumId);
     if (!album) return 0;
     if (album.userId !== me._id)

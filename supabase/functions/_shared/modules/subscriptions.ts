@@ -1,11 +1,12 @@
+import { loadMemberById, emailRecipient } from "../lib/auth.ts";
 import { AppError } from "../core/errors.ts";
 import { mutation, query } from "../core/functions.ts";
 import { sql } from "../core/sql.ts";
 import { paginationOptsValidator, v } from "../core/values.ts";
 import {
-  getCurrentUserDoc,
+  getCurrentMember,
   publicSellerName,
-  requireUser,
+  requireMember,
 } from "../lib/auth.ts";
 import { getSubscription, requireAdmin } from "../lib/subscription.ts";
 import {
@@ -23,7 +24,7 @@ const FEATURED_SELLERS = 8;
 export const mine = query({
   args: {},
   handler: async (ctx) => {
-    const me = await getCurrentUserDoc(ctx);
+    const me = await getCurrentMember(ctx);
     if (!me) return null;
     const sub = await getSubscription(ctx, me._id);
     const isPro = isProActive(sub, ctx.now());
@@ -33,7 +34,7 @@ export const mine = query({
       limits: PLAN_LIMITS[plan],
       status: sub?.status ?? null,
       expiresAt: isPro && sub ? sub.expiresAt : null,
-      isAdmin: me.role === "admin",
+      isAdmin: me.user.role === "admin",
     };
   },
 });
@@ -47,8 +48,8 @@ export const requestPro = mutation({
     payAnotherWay: v.optional(v.boolean()),
   },
   handler: async (ctx, { note, months, payAnotherWay }) => {
-    const user = await requireUser(ctx);
-    if (user.accountType !== "seller")
+    const user = await requireMember(ctx);
+    if (user.profile.accountType !== "seller")
       throw new AppError({
         code: "BAD_REQUEST",
         message: "Pro is for sellers. Become a seller first.",
@@ -90,7 +91,7 @@ export const requestPro = mutation({
 export const cancelRequest = mutation({
   args: {},
   handler: async (ctx) => {
-    const user = await requireUser(ctx);
+    const user = await requireMember(ctx);
     const sub = await getSubscription(ctx, user._id);
     if (!sub || sub.status !== "pending")
       throw new AppError({
@@ -138,12 +139,12 @@ export const adminList = query({
       ...result,
       page: await Promise.all(
         result.page.map(async (s) => {
-          const user = await ctx.db.get("users", s.userId);
+          const user = await loadMemberById(ctx, s.userId);
           return {
             _id: s._id,
             userId: s.userId,
-            sellerName: user ? publicSellerName(user) : "Deleted user",
-            email: user?.email ?? null,
+            sellerName: user ? publicSellerName(user.profile) : "Deleted user",
+            email: user?.user.email ?? null,
             requestedAt: s.requestedAt,
             expiresAt: s.expiresAt || null,
             isCurrentlyPro: isProActive(

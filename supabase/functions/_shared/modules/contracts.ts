@@ -1,15 +1,17 @@
+import { getProfile } from "../lib/profiles.ts";
+import { loadMemberById, emailRecipient } from "../lib/auth.ts";
 // Contracts: the seller fills in the item, the price, how many payments and
 // when each is due, and sends it into the conversation. The buyer accepts
 // (which creates an order), rejects, or comments. Both can comment.
 
 import { AppError } from "../core/errors.ts";
 import { mutation, query, type QueryCtx } from "../core/functions.ts";
-import type { Doc, Id } from "../core/schema.ts";
+import type { Doc, Id, Profile } from "../core/schema.ts";
 import { sql } from "../core/sql.ts";
 import { v } from "../core/values.ts";
-import { publicSellerName, requireUser } from "../lib/auth.ts";
+import { publicSellerName, requireMember } from "../lib/auth.ts";
 import { queueEmail, siteUrl } from "../lib/email.ts";
-import { bumpStats } from "../lib/sellerStats.ts";
+import { bumpSales } from "../lib/sellerStats.ts";
 import { appendMessage, requireParticipant } from "./messages.ts";
 import { createOrder } from "./orders.ts";
 
@@ -117,9 +119,9 @@ export const get = query({
       c.listingId ? ctx.db.get("listings", c.listingId) : null,
       ctx.db.select("contractComments", sql`where contract_id = ${contractId}::uuid order by created_at, id limit 200`),
     ]);
-    const authors = new Map<string, Doc<"users"> | null>();
+    const authors = new Map<string, Profile | null>();
     await Promise.all(
-      [...new Set(comments.map((m) => m.authorId))].map(async (id) => authors.set(id, await ctx.db.get("users", id))),
+      [...new Set(comments.map((m) => m.authorId))].map(async (id) => authors.set(id, await getProfile(ctx, id))),
     );
     return {
       ...view(c, listing),
@@ -177,7 +179,7 @@ export const respond = mutation({
         ...(c.listingId ? { listingId: c.listingId } : {}),
       });
       await ctx.db.patch("orders", orderId, { contractId: c._id });
-      await bumpStats(ctx, c.sellerId, { salesCount: 1 });
+      await bumpSales(ctx, c.sellerId, 1);
     }
     await ctx.db.patch("contracts", c._id, {
       status: accept ? "accepted" : "rejected",
@@ -186,16 +188,16 @@ export const respond = mutation({
       ...(orderId ? { orderId } : {}),
     });
     await appendMessage(ctx, convo, me._id, `${accept ? "Accepted" : "Rejected"} the contract: ${c.itemTitle}`, c._id);
-    const seller = await ctx.db.get("users", c.sellerId);
+    const seller = await loadMemberById(ctx, c.sellerId);
     if (seller)
       await queueEmail(ctx, {
-        to: seller,
+        to: emailRecipient(seller),
         kind: "contract_answered",
         transactional: true,
-        subject: `${publicSellerName(me)} ${accept ? "accepted" : "rejected"} your contract`,
+        subject: `${publicSellerName(me.profile)} ${accept ? "accepted" : "rejected"} your contract`,
         heading: accept ? "Contract accepted" : "Contract rejected",
         lines: [
-          `${publicSellerName(me)} ${accept ? "accepted" : "rejected"} your contract for "${c.itemTitle}" (${money(c.totalCents)}).`,
+          `${publicSellerName(me.profile)} ${accept ? "accepted" : "rejected"} your contract for "${c.itemTitle}" (${money(c.totalCents)}).`,
           ...(accept ? ["It's now in your Orders, ready for you to ship."] : []),
         ],
         button: accept ? { label: "View order", path: "/orders" } : { label: "Open messages", path: `/messages/${c.conversationId}` },
@@ -238,7 +240,7 @@ export const myListings = query({
   args: {},
   handler: async (ctx) => {
     ctx.db.touch("listings");
-    const me = await requireUser(ctx);
+    const me = await requireMember(ctx);
     const rows = await ctx.db.select(
       "listings",
       sql`where seller_id = ${me._id}::uuid and status = 'active' order by created_at desc limit 100`,

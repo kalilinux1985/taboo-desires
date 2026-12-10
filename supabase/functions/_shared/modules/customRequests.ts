@@ -1,3 +1,5 @@
+import { getProfile } from "../lib/profiles.ts";
+import { loadMemberById, emailRecipient } from "../lib/auth.ts";
 import { AppError } from "../core/errors.ts";
 import { mutation, query } from "../core/functions.ts";
 import type { Doc, Id } from "../core/schema.ts";
@@ -5,9 +7,9 @@ import { sql } from "../core/sql.ts";
 import { paginationOptsValidator, v } from "../core/values.ts";
 import { categoryValidator, conditionValidator } from "./listings.ts";
 import {
-  getCurrentUserDoc,
+  getCurrentMember,
   publicSellerName,
-  requireUser,
+  requireMember,
 } from "../lib/auth.ts";
 import type { Party } from "../domain/enums.ts";
 import { requireCapability } from "../lib/access.ts";
@@ -96,8 +98,8 @@ export const create = mutation({
         message: "You can't send a request to yourself",
       });
     }
-    const seller = await ctx.db.get("users", args.sellerId);
-    if (!seller || (seller.accountType !== "seller" && seller.role !== "admin")) {
+    const seller = await loadMemberById(ctx, args.sellerId);
+    if (!seller || (seller.profile.accountType !== "seller" && seller.user.role !== "admin")) {
       throw new AppError({ code: "NOT_FOUND", message: "Seller not found" });
     }
     const size = args.size.trim();
@@ -154,7 +156,7 @@ export const respond = mutation({
     note: v.optional(v.string()),
   },
   handler: async (ctx, { requestId, action, offerCents, note }) => {
-    const me = await requireUser(ctx);
+    const me = await requireMember(ctx);
     const req = await ctx.db.get("customRequests", requestId);
     const party = req ? partyOf(req, me._id) : null;
     if (!req || !party)
@@ -208,7 +210,7 @@ export const respond = mutation({
 export const list = query({
   args: { role: partyValidator, paginationOpts: paginationOptsValidator },
   handler: async (ctx, { role, paginationOpts }) => {
-    const me = await getCurrentUserDoc(ctx);
+    const me = await getCurrentMember(ctx);
     if (!me) return { page: [], isDone: true, continueCursor: "" };
     const result = await ctx.db.paginate(
       "customRequests",
@@ -227,10 +229,7 @@ export const list = query({
       ...result,
       page: await Promise.all(
         result.page.map(async (r) => {
-          const other = await ctx.db.get(
-            "users",
-            role === "buyer" ? r.sellerId : r.buyerId,
-          );
+          const other = await getProfile(ctx, role === "buyer" ? r.sellerId : r.buyerId);
           return {
             _id: r._id,
             category: r.category,
@@ -247,7 +246,7 @@ export const list = query({
             lastOfferByMe: r.offeredBy === role,
             other: other
               ? {
-                  _id: other._id,
+                  _id: other.userId,
                   name: publicSellerName(other),
                   avatarUrl: other.avatarStorageId
                     ? await ctx.storage.getUrl(other.avatarStorageId)

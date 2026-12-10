@@ -10,6 +10,8 @@ export type Identity = {
   email?: string;
   /** True once the user has confirmed they own `email` */
   emailVerified?: boolean;
+  /** Chosen on the sign-up form (buyer or seller), stored on the new profile */
+  accountType?: "buyer" | "seller";
 };
 
 export type QueryCtx = {

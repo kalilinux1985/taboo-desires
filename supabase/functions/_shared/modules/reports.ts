@@ -1,9 +1,10 @@
+import { getProfile } from "../lib/profiles.ts";
 import { AppError } from "../core/errors.ts";
 import { mutation, query } from "../core/functions.ts";
 import type { Doc, Id, ReportTargetKind, ReportType } from "../core/schema.ts";
 import { sql } from "../core/sql.ts";
 import { paginationOptsValidator, v } from "../core/values.ts";
-import { getCurrentUserDoc, publicSellerName } from "../lib/auth.ts";
+import { getCurrentMember, publicSellerName } from "../lib/auth.ts";
 import { deleteListingCascade } from "../lib/listingDelete.ts";
 import { deletePostCascade } from "../lib/posts.ts";
 import { requireAdmin } from "../lib/subscription.ts";
@@ -118,7 +119,7 @@ export const submit = mutation({
     signature: v.string(),
   },
   handler: async (ctx, args) => {
-    const me = await getCurrentUserDoc(ctx);
+    const me = await getCurrentMember(ctx);
     const description = args.description.trim();
     const reporterName = args.reporterName.trim();
     const reporterEmail = args.reporterEmail.trim().toLowerCase();
@@ -228,7 +229,7 @@ async function describeTarget(
   if (kind === "post") {
     const p = await ctx.db.get("posts", id as Id<"posts">);
     if (!p) return { exists: false, label: "Post (already removed)", path: null };
-    const a = await ctx.db.get("users", p.authorId);
+    const a = await getProfile(ctx, p.authorId);
     return {
       exists: true,
       label: `Post by ${a ? publicSellerName(a) : "a deleted user"}: ${p.body.slice(0, 80)}`,
@@ -246,9 +247,9 @@ async function describeTarget(
     };
   }
   if (kind === "profile") {
-    const u = await ctx.db.get("users", id as Id<"users">);
+    const u = await getProfile(ctx, id);
     if (!u) return { exists: false, label: "Profile (deleted)", path: null };
-    return { exists: true, label: `Profile: ${publicSellerName(u)}`, path: `/seller/${u._id}` };
+    return { exists: true, label: `Profile: ${publicSellerName(u)}`, path: `/seller/${u.userId}` };
   }
   return null;
 }
@@ -289,8 +290,8 @@ export const adminOpen = query({
 export const adminCounts = query({
   args: {},
   handler: async (ctx) => {
-    const me = await getCurrentUserDoc(ctx);
-    if (me?.role !== "admin") return null;
+    const me = await getCurrentMember(ctx);
+    if (me?.user.role !== "admin") return null;
     ctx.db.touch("contentReports");
     const rows = await ctx.db.rows(sql`
       select count(*)::int as open,

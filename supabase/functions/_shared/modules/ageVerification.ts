@@ -5,16 +5,18 @@ import type { Id } from "../core/schema.ts";
 import { sql } from "../core/sql.ts";
 import { paginationOptsValidator, v } from "../core/values.ts";
 import { isOwnFile } from "../core/storage.ts";
-import { getCurrentUserDoc, publicSellerName, requireUser } from "../lib/auth.ts";
+import { getCurrentMember, publicSellerName, requireMember } from "../lib/auth.ts";
 import { requireAdmin } from "../lib/subscription.ts";
+import { updateProfile } from "../lib/profiles.ts";
+import { loadMemberById, emailRecipient } from "../lib/auth.ts";
 import { ageOn, isAdult, MIN_AGE, parseBirthDate } from "../domain/age.ts";
 
 const REASON_MAX = 300;
 
 async function getRow(ctx: QueryCtx, userId: Id<"users">) {
   return await ctx.db.first(
-    "ageVerifications",
-    sql`where user_id = ${userId}::uuid`,
+    "verificationRequests",
+    sql`where user_id = ${userId}::uuid and kind = 'age'`,
   );
 }
 
@@ -40,11 +42,11 @@ async function requireOwnImage(
 export const mine = query({
   args: {},
   handler: async (ctx) => {
-    const me = await getCurrentUserDoc(ctx);
+    const me = await getCurrentMember(ctx);
     if (!me) return null;
     const row = await getRow(ctx, me._id);
     return {
-      verified: !!me.ageVerified,
+      verified: me.profile.verifiedAgeConfirmed,
       status: row?.status ?? null,
       reason: row?.status === "rejected" ? (row.reason ?? null) : null,
     };
@@ -64,10 +66,10 @@ export const submit = mutation({
     selfieStorageId: v.optional(v.storageId()),
   },
   handler: async (ctx, { birthDate, idPhotoStorageId, selfieStorageId }) => {
-    const me = await requireUser(ctx);
+    const me = await requireMember(ctx);
     const conflict = (message: string) =>
       new AppError({ code: "CONFLICT", message });
-    if (me.ageVerified) throw conflict("Your age is already verified");
+    if (me.profile.verifiedAgeConfirmed) throw conflict("Your age is already verified");
     const existing = await getRow(ctx, me._id);
     if (existing?.status === "pending")
       throw conflict("Your documents are already in review");
@@ -95,8 +97,8 @@ export const submit = mutation({
         reviewedAt: now.toISOString(),
         reason: undefined,
       };
-      if (existing) await ctx.db.patch("ageVerifications", existing._id, fields);
-      else await ctx.db.insert("ageVerifications", { userId: me._id, ...fields });
+      if (existing) await ctx.db.patch("verificationRequests", existing._id, fields);
+      else await ctx.db.insert("verificationRequests", { userId: me._id, kind: "age", ...fields });
       return { status: "underage" as const };
     }
 
@@ -120,9 +122,9 @@ export const submit = mutation({
       // Normally already gone (deleted at review); clear any leftovers
       ctx.storage.delete(existing.idStorageId);
       ctx.storage.delete(existing.selfieStorageId);
-      await ctx.db.patch("ageVerifications", existing._id, fields);
+      await ctx.db.patch("verificationRequests", existing._id, fields);
     } else {
-      await ctx.db.insert("ageVerifications", { userId: me._id, ...fields });
+      await ctx.db.insert("verificationRequests", { userId: me._id, kind: "age", ...fields });
     }
     return { status: "pending" as const };
   },
@@ -134,9 +136,9 @@ export const adminPending = query({
   handler: async (ctx, { paginationOpts }) => {
     await requireAdmin(ctx);
     const result = await ctx.db.paginate(
-      "ageVerifications",
+      "verificationRequests",
       {
-        where: sql`status = 'pending'`,
+        where: sql`status = 'pending' and kind = 'age'`,
         order: [{ column: "requested_at", cast: "timestamptz" }],
         direction: "asc",
       },
@@ -147,13 +149,13 @@ export const adminPending = query({
       ...result,
       page: await Promise.all(
         result.page.map(async (r) => {
-          const user = await ctx.db.get("users", r.userId);
+          const user = await loadMemberById(ctx, r.userId);
           return {
             _id: r._id,
             userId: r.userId,
-            memberName: user ? publicSellerName(user) : "Deleted user",
-            email: user?.email ?? null,
-            accountType: user?.accountType ?? null,
+            memberName: user ? publicSellerName(user.profile) : "Deleted user",
+            email: user?.user.email ?? null,
+            accountType: user?.profile.accountType ?? null,
             birthDate: r.birthDate ?? null,
             age: r.birthDate ? ageOn(r.birthDate, now) : null,
             requestedAt: r.requestedAt,
@@ -171,13 +173,13 @@ export const adminPending = query({
 /** Admin approves or declines. The photos are deleted either way. */
 export const review = mutation({
   args: {
-    verificationId: v.id("ageVerifications"),
+    verificationId: v.id("verificationRequests"),
     approve: v.boolean(),
     reason: v.optional(v.string()),
   },
   handler: async (ctx, { verificationId, approve, reason }) => {
     await requireAdmin(ctx);
-    const row = await ctx.db.get("ageVerifications", verificationId);
+    const row = await ctx.db.get("verificationRequests", verificationId);
     if (!row || row.status !== "pending") throw bad("Not a pending request");
     const note = reason?.trim();
     if (note && note.length > REASON_MAX) throw bad("Reason is too long");
@@ -186,14 +188,14 @@ export const review = mutation({
 
     ctx.storage.delete(row.idStorageId);
     ctx.storage.delete(row.selfieStorageId);
-    await ctx.db.patch("ageVerifications", verificationId, {
+    await ctx.db.patch("verificationRequests", verificationId, {
       status: approve ? "approved" : "rejected",
       idStorageId: undefined,
       selfieStorageId: undefined,
       reviewedAt: new Date(ctx.now()).toISOString(),
       reason: approve ? undefined : note || undefined,
     });
-    if (approve) await ctx.db.patch("users", row.userId, { ageVerified: true });
+    if (approve) await updateProfile(ctx, row.userId, { verifiedAgeConfirmed: true });
     return null;
   },
 });

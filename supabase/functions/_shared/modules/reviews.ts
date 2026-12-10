@@ -3,24 +3,22 @@ import { mutation, query, type QueryCtx } from "../core/functions.ts";
 import type { Id } from "../core/schema.ts";
 import { sql } from "../core/sql.ts";
 import { paginationOptsValidator, v } from "../core/values.ts";
-import {
-  getCurrentUserDoc,
-  publicSellerName,
-  requireUser,
-} from "../lib/auth.ts";
-import { bumpStats, canReview } from "../lib/sellerStats.ts";
+import { getCurrentMember, publicSellerName, requireMember } from "../lib/auth.ts";
+import { getProfile } from "../lib/profiles.ts";
+import { canReview } from "../lib/sellerStats.ts";
 import { getCapabilities, requireCapability } from "../lib/access.ts";
 
 const BODY_MAX = 1000;
 
+/** Seller stats (rating, review count) are derived from the reviews table, so saving or deleting a review needs no counter updates. */
 async function findReview(
   ctx: QueryCtx,
-  sellerId: Id<"users">,
+  revieweeId: Id<"users">,
   reviewerId: Id<"users">,
 ) {
   return await ctx.db.first(
     "reviews",
-    sql`where seller_id = ${sellerId}::uuid and reviewer_id = ${reviewerId}::uuid`,
+    sql`where reviewee_id = ${revieweeId}::uuid and reviewer_id = ${reviewerId}::uuid`,
   );
 }
 
@@ -30,7 +28,7 @@ export const listForSeller = query({
     const result = await ctx.db.paginate(
       "reviews",
       {
-        where: sql`seller_id = ${sellerId}::uuid`,
+        where: sql`reviewee_id = ${sellerId}::uuid`,
         order: [{ column: "created_at", cast: "timestamptz" }],
         direction: "desc",
       },
@@ -40,15 +38,15 @@ export const listForSeller = query({
       ...result,
       page: await Promise.all(
         result.page.map(async (r) => {
-          const reviewer = await ctx.db.get("users", r.reviewerId);
+          const reviewer = await getProfile(ctx, r.reviewerId);
           return {
             _id: r._id,
             rating: r.rating,
-            body: r.body,
+            body: r.comment ?? "",
             updatedAt: r.updatedAt,
             reviewer: reviewer
               ? {
-                  _id: reviewer._id,
+                  _id: reviewer.userId,
                   name: publicSellerName(reviewer),
                   avatarUrl: reviewer.avatarStorageId
                     ? await ctx.storage.getUrl(reviewer.avatarStorageId)
@@ -79,15 +77,15 @@ export const listByReviewer = query({
       ...result,
       page: await Promise.all(
         result.page.map(async (r) => {
-          const seller = await ctx.db.get("users", r.sellerId);
+          const seller = await getProfile(ctx, r.revieweeId);
           return {
             _id: r._id,
             rating: r.rating,
-            body: r.body,
+            body: r.comment ?? "",
             updatedAt: r.updatedAt,
             seller: seller
               ? {
-                  _id: seller._id,
+                  _id: seller.userId,
                   name: publicSellerName(seller),
                   avatarUrl: seller.avatarStorageId
                     ? await ctx.storage.getUrl(seller.avatarStorageId)
@@ -105,7 +103,7 @@ export const listByReviewer = query({
 export const myReview = query({
   args: { sellerId: v.id("users") },
   handler: async (ctx, { sellerId }) => {
-    const me = await getCurrentUserDoc(ctx);
+    const me = await getCurrentMember(ctx);
     if (!me) return null;
     const [can, eligible, review] = await Promise.all([
       getCapabilities(ctx, me),
@@ -114,7 +112,7 @@ export const myReview = query({
     ]);
     return {
       eligible: can.buy && eligible,
-      review: review ? { rating: review.rating, body: review.body } : null,
+      review: review ? { rating: review.rating, body: review.comment ?? "" } : null,
     };
   },
 });
@@ -145,19 +143,17 @@ export const save = mutation({
     if (existing) {
       await ctx.db.patch("reviews", existing._id, {
         rating,
-        body: text,
+        comment: text,
         updatedAt,
       });
-      await bumpStats(ctx, sellerId, { ratingSum: rating - existing.rating });
     } else {
       await ctx.db.insert("reviews", {
-        sellerId,
+        revieweeId: sellerId,
         reviewerId: me._id,
         rating,
-        body: text,
+        comment: text,
         updatedAt,
       });
-      await bumpStats(ctx, sellerId, { reviewCount: 1, ratingSum: rating });
     }
     return null;
   },
@@ -166,14 +162,10 @@ export const save = mutation({
 export const remove = mutation({
   args: { sellerId: v.id("users") },
   handler: async (ctx, { sellerId }) => {
-    const me = await requireUser(ctx);
+    const me = await requireMember(ctx);
     const existing = await findReview(ctx, sellerId, me._id);
     if (!existing) return null;
     await ctx.db.delete("reviews", existing._id);
-    await bumpStats(ctx, sellerId, {
-      reviewCount: -1,
-      ratingSum: -existing.rating,
-    });
     return null;
   },
 });

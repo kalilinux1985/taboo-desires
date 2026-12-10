@@ -1,3 +1,4 @@
+import { getProfile } from "../lib/profiles.ts";
 // Orders: one physical item a seller owes a buyer, from sale to delivery.
 // Labels and tracking are in shipping.ts; this file holds the order itself,
 // addresses, and the seller's "sold to" step.
@@ -21,9 +22,9 @@ import {
   type ShippingAddress,
 } from "../domain/shipping.ts";
 import { requireCapability } from "../lib/access.ts";
-import { getCurrentUserDoc, publicSellerName, requireUser } from "../lib/auth.ts";
+import { getCurrentMember, publicSellerName, requireMember, loadMemberById, emailRecipient, type Member } from "../lib/auth.ts";
 import { shippingError, verifyAddress } from "../lib/easypost.ts";
-import { bumpStats } from "../lib/sellerStats.ts";
+import { bumpSales } from "../lib/sellerStats.ts";
 import { queueEmail } from "../lib/email.ts";
 import { payCoins } from "../lib/coins.ts";
 import { view as contractView } from "./contracts.ts";
@@ -85,11 +86,11 @@ export async function getOrderAs(
   orderId: Id<"orders">,
   role: "buyer" | "seller",
   opts: { pro?: boolean } = {},
-): Promise<{ order: Doc<"orders">; me: Doc<"users"> }> {
+): Promise<{ order: Doc<"orders">; me: Member }> {
   const me =
     role === "seller" && opts.pro
       ? await requireCapability(ctx, "list")
-      : await requireUser(ctx);
+      : await requireMember(ctx);
   const order = await ctx.db.get("orders", orderId);
   const mine = order && (role === "seller" ? order.sellerId : order.buyerId) === me._id;
   if (!order || !mine)
@@ -146,18 +147,18 @@ export async function createOrder(
     updatedAt: nowIso(ctx),
   });
   const [buyer, seller] = await Promise.all([
-    ctx.db.get("users", fields.buyerId),
-    ctx.db.get("users", fields.sellerId),
+    loadMemberById(ctx, fields.buyerId),
+    loadMemberById(ctx, fields.sellerId),
   ]);
   if (buyer)
     await queueEmail(ctx, {
-      to: buyer,
+      to: emailRecipient(buyer),
       kind: "order_placed",
       transactional: true,
       subject: `Your order: ${title}`,
       heading: "Thanks for your order",
       lines: [
-        `Your order for "${title}" is placed with ${seller ? publicSellerName(seller) : "the seller"}.`,
+        `Your order for "${title}" is placed with ${seller ? publicSellerName(seller.profile) : "the seller"}.`,
         shipTo ? "We have your shipping address on file." : "Add your shipping address so the seller can ship it.",
       ],
       button: { label: "View order", path: "/orders" },
@@ -165,7 +166,7 @@ export async function createOrder(
     });
   if (seller)
     await queueEmail(ctx, {
-      to: seller,
+      to: emailRecipient(seller),
       kind: "order_received",
       transactional: true,
       subject: `New order: ${title}`,
@@ -181,13 +182,13 @@ export async function createOrder(
 export async function liveOrderForListing(ctx: QueryCtx, listingId: Id<"listings">) {
   return await ctx.db.first(
     "orders",
-    sql`where listing_id = ${listingId}::uuid and status <> 'cancelled'`,
+    sql`where listing_id = ${listingId}::uuid and status <> 'refunded'`,
   );
 }
 
 async function toView(ctx: QueryCtx, o: Doc<"orders">, role: "buyer" | "seller") {
   const [other, listing, contract] = await Promise.all([
-    ctx.db.get("users", role === "buyer" ? o.sellerId : o.buyerId),
+    getProfile(ctx, role === "buyer" ? o.sellerId : o.buyerId),
     o.listingId ? ctx.db.get("listings", o.listingId) : null,
     o.contractId ? ctx.db.get("contracts", o.contractId) : null,
   ]);
@@ -206,11 +207,11 @@ async function toView(ctx: QueryCtx, o: Doc<"orders">, role: "buyer" | "seller")
     imageUrl: imageId ? await ctx.storage.getUrl(imageId) : null,
     other: other
       ? {
-          _id: other._id,
+          _id: other.userId,
           name:
             role === "buyer"
               ? publicSellerName(other)
-              : other.name || "Anonymous buyer",
+              : other.displayName || "Anonymous buyer",
           avatarUrl: other.avatarStorageId
             ? await ctx.storage.getUrl(other.avatarStorageId)
             : null,
@@ -247,7 +248,7 @@ export type OrderView = Awaited<ReturnType<typeof toView>>;
 export const list = query({
   args: { role: roleValidator, paginationOpts: paginationOptsValidator },
   handler: async (ctx, { role, paginationOpts }) => {
-    const me = await getCurrentUserDoc(ctx);
+    const me = await getCurrentMember(ctx);
     if (!me) return { page: [], isDone: true, continueCursor: "" };
     const result = await ctx.db.paginate(
       "orders",
@@ -272,7 +273,7 @@ export const list = query({
 export const actionCount = query({
   args: {},
   handler: async (ctx) => {
-    const me = await getCurrentUserDoc(ctx);
+    const me = await getCurrentMember(ctx);
     if (!me) return 0;
     ctx.db.touch("orders");
     return Number(
@@ -288,7 +289,7 @@ export const actionCount = query({
 export const forListing = query({
   args: { listingId: v.id("listings") },
   handler: async (ctx, { listingId }) => {
-    const me = await getCurrentUserDoc(ctx);
+    const me = await getCurrentMember(ctx);
     const listing = await ctx.db.get("listings", listingId);
     if (!me || !listing || listing.sellerId !== me._id) return null;
     const order = await liveOrderForListing(ctx, listingId);
@@ -303,18 +304,18 @@ export const forListing = query({
 export const buyerChoices = query({
   args: { listingId: v.id("listings") },
   handler: async (ctx, { listingId }) => {
-    const me = await getCurrentUserDoc(ctx);
+    const me = await getCurrentMember(ctx);
     const listing = await ctx.db.get("listings", listingId);
     if (!me || !listing || listing.sellerId !== me._id) return [];
     ctx.db.touch("conversations", "users");
     const rows = await ctx.db.rows(sql`
-      select u.id, u.name, u.avatar_storage_id,
+      select p.user_id as id, p.display_name as name, p.avatar_storage_id,
              bool_or(c.listing_id = ${listingId}::uuid) as asked_about_it,
              max(c.last_message_at) as last_at
         from public.conversations c
-        join public.users u on u.id = c.buyer_id
+        join public.profiles p on p.user_id = c.buyer_id
        where c.seller_id = ${me._id}::uuid
-       group by u.id
+       group by p.user_id
        order by bool_or(c.listing_id = ${listingId}::uuid) desc, max(c.last_message_at) desc
        limit 30`);
     return await Promise.all(
@@ -334,7 +335,7 @@ export const buyerChoices = query({
 export const myAddresses = query({
   args: {},
   handler: async (ctx) => {
-    const me = await getCurrentUserDoc(ctx);
+    const me = await getCurrentMember(ctx);
     if (!me) return { shipTo: null, shipFrom: null };
     const [shipTo, shipFrom] = await Promise.all([
       getSavedAddress(ctx, me._id, "ship_to"),
@@ -356,7 +357,7 @@ export const myAddresses = query({
 export const sellListing = mutation({
   args: { listingId: v.id("listings"), buyerId: v.optional(v.id("users")) },
   handler: async (ctx, { listingId, buyerId }) => {
-    const me = await requireUser(ctx);
+    const me = await requireMember(ctx);
     const listing = await ctx.db.get("listings", listingId);
     if (!listing) throw new AppError({ code: "NOT_FOUND", message: "Listing not found" });
     if (listing.sellerId !== me._id)
@@ -384,7 +385,7 @@ export const sellListing = mutation({
       });
     }
     await ctx.db.patch("listings", listingId, { status: "sold" });
-    await bumpStats(ctx, me._id, { salesCount: 1 });
+    await bumpSales(ctx, me._id, 1);
     return orderId;
   },
 });
@@ -393,7 +394,7 @@ export const sellListing = mutation({
 export const cancel = mutation({
   args: { orderId: v.id("orders") },
   handler: async (ctx, { orderId }) => {
-    const me = await requireUser(ctx);
+    const me = await requireMember(ctx);
     const order = await ctx.db.get("orders", orderId);
     if (!order || (order.buyerId !== me._id && order.sellerId !== me._id))
       throw new AppError({ code: "NOT_FOUND", message: "Order not found" });
@@ -456,16 +457,16 @@ export const addTracking = mutation({
       updatedAt: now,
     });
     // Tell the buyer (the bell notification comes from tracking_updated_at)
-    const buyer = await ctx.db.get("users", order.buyerId);
+    const buyer = await loadMemberById(ctx, order.buyerId);
     if (buyer)
       await queueEmail(ctx, {
-        to: buyer,
+        to: emailRecipient(buyer),
         kind: "tracking",
         transactional: true,
         subject: updating ? `Updated tracking for ${order.title}` : `${order.title} has shipped`,
         heading: updating ? "Tracking number updated" : "Your order has shipped",
         lines: [
-          `${publicSellerName(me)} ${updating ? "updated the tracking number for" : "shipped"} "${order.title}".`,
+          `${publicSellerName(me.profile)} ${updating ? "updated the tracking number for" : "shipped"} "${order.title}".`,
           `${carrier} tracking number: ${code}`,
         ],
         button: { label: "Track your order", path: "/orders" },
@@ -513,8 +514,8 @@ async function verified(raw: Parameters<typeof cleanAddress>[0]): Promise<Shippi
 export const _whoAmI = internalMutation({
   args: {},
   handler: async (ctx) => {
-    const me = await requireUser(ctx);
-    return { _id: me._id, accountType: me.accountType ?? null, role: me.role ?? null };
+    const me = await requireMember(ctx);
+    return { _id: me._id, accountType: me.profile.accountType ?? null, role: me.user.role ?? null };
   },
 });
 
@@ -561,7 +562,7 @@ export const setShipTo = action({
 export const _saveAddress = internalMutation({
   args: { kind: kindValidator, address: storedAddressValidator },
   handler: async (ctx, { kind, address }) => {
-    const me = await requireUser(ctx);
+    const me = await requireMember(ctx);
     await saveAddressRow(ctx, me._id, kind, address);
     return null;
   },

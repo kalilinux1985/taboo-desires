@@ -38,36 +38,31 @@ type SystemFields<T extends string> = { _id: Id<T>; _creationTime: number };
 export type LockedMedia = { storageId: Id<"_storage">; kind: MediaKind; /** Video length in seconds */ durationSec?: number };
 
 type Fields = {
+  /** Login identity and account standing (spec: users). Profile fields live on Profile, balances on wallets. */
   users: {
-    tokenIdentifier: string;
-    name?: string;
-    /** Unique, set by the database from the shop name or name: the profile address /username */
-    username?: string;
-    /** Taboo Coins; changed only through lib/coins.ts */
-    coinBalance?: number;
-    /** Privacy switch for read receipts and typing indicators (default on) */
-    readReceipts?: boolean;
-    email?: string;
-    shopName?: string;
-    bio?: string;
-    location?: string;
-    avatarStorageId?: Id<"_storage">;
-    role?: "admin";
-    accountType?: "buyer" | "seller";
-    verified: boolean;
-    /** Proved they're 18+ (an admin approved their ID check) */
-    ageVerified: boolean;
-    sellerDetails?: SellerDetails;
-    /** Seller settings: payment methods, offerings, notifications and visibility */
-    settings?: SellerSettings;
-    buyerDetails?: BuyerDetails;
+    /** Supabase Auth identity: "supabase|<auth user id>" */
+    tokenIdentifier?: string;
+    email: string;
+    passwordHash?: string;
+    role: UserRole;
+    isActive: boolean;
+    isSuspended: boolean;
+  };
+  wallets: {
+    userId: Id<"users">;
+    availableBalance: number;
+    pendingEscrowBalance: number;
+    lifetimeEarnings: number;
   };
   presence: { userId: Id<"users">; lastSeenAt: string };
-  profileVisits: { userId: Id<"users">; count: number };
-  verifications: {
+  verificationRequests: {
     userId: Id<"users">;
-    status: "pending" | "approved" | "rejected";
+    kind: "seller_badge" | "age";
+    status: "pending" | "approved" | "rejected" | "underage";
     photoStorageId?: Id<"_storage">;
+    birthDate?: string;
+    idStorageId?: Id<"_storage">;
+    selfieStorageId?: Id<"_storage">;
     requestedAt: string;
     reviewedAt?: string;
     reason?: string;
@@ -89,18 +84,6 @@ type Fields = {
     resolvedAt?: string;
     resolvedBy?: Id<"users">;
     resolutionNote?: string;
-  };
-  ageVerifications: {
-    userId: Id<"users">;
-    status: "pending" | "approved" | "rejected" | "underage";
-    /** "YYYY-MM-DD"; not kept for under-18 entries */
-    birthDate?: string;
-    /** Private photos, deleted as soon as an admin has reviewed them */
-    idStorageId?: Id<"_storage">;
-    selfieStorageId?: Id<"_storage">;
-    requestedAt: string;
-    reviewedAt?: string;
-    reason?: string;
   };
   favorites: { userId: Id<"users">; listingId: Id<"listings"> };
   profilePhotos: {
@@ -152,8 +135,8 @@ type Fields = {
   conversations: {
     /** Missing once the listing has been deleted */
     listingId?: Id<"listings">;
-    buyerId: Id<"users">;
-    sellerId: Id<"users">;
+    participantOneId: Id<"users">;
+    participantTwoId: Id<"users">;
     lastMessageAt: string;
     lastMessagePreview: string;
     lastSenderId: Id<"users">;
@@ -197,20 +180,15 @@ type Fields = {
     updatedAt: string;
   };
   reviews: {
-    sellerId: Id<"users">;
+    /** Optional: reviews can be left without an order */
+    orderId?: Id<"orders">;
     reviewerId: Id<"users">;
+    revieweeId: Id<"users">;
     rating: number;
-    body: string;
+    comment?: string;
     updatedAt: string;
   };
   follows: { followerId: Id<"users">; sellerId: Id<"users">; status: "pending" | "accepted" };
-  sellerStats: {
-    sellerId: Id<"users">;
-    followerCount: number;
-    reviewCount: number;
-    ratingSum: number;
-    salesCount: number;
-  };
   bids: {
     auctionId: Id<"auctions">;
     bidderId?: Id<"users">;
@@ -294,7 +272,7 @@ type Fields = {
     /** Paid with this many Taboo Coins */
     coinAmount?: number;
   };
-  coinLedger: {
+  coinMovements: {
     userId: Id<"users">;
     delta: number;
     balanceAfter: number;
@@ -315,6 +293,43 @@ type Fields = {
     usdPerUnitMicros: number;
     fetchedAt: string;
   };
+};
+
+export type UserRole = "buyer" | "creator" | "moderator" | "admin";
+export type DmPrivacyRule = "open" | "premium_buyers_only" | "pay_per_message";
+
+/**
+ * Public profile and app settings (spec: profiles). Keyed by user_id, so it is read and
+ * written through lib/profiles.ts rather than the generic table helpers.
+ */
+export type Profile = {
+  userId: Id<"users">;
+  handle: string;
+  displayName: string;
+  bio?: string;
+  avatarUrl?: string;
+  bannerUrl?: string;
+  dmPrivacyRule: DmPrivacyRule;
+  ppmFeeTokens: number;
+  replyScore: number;
+  responseTimeMinutes?: number;
+  verifiedAgeConfirmed: boolean;
+  totalSalesCount: number;
+  totalSalesVolumeTokens: number;
+  createdAt: string;
+  updatedAt: string;
+  // App fields kept beside the spec columns
+  shopName?: string;
+  location?: string;
+  accountType?: "buyer" | "seller";
+  verified: boolean;
+  avatarStorageId?: Id<"_storage">;
+  sellerDetails?: SellerDetails;
+  buyerDetails?: BuyerDetails;
+  settings?: SellerSettings;
+  notificationsSeenAt?: string;
+  pushCheckedAt?: string;
+  readReceipts: boolean;
 };
 
 export type TableName = keyof Fields | "_storage";
@@ -351,22 +366,20 @@ export const TABLES: { [T in DbTable]: TableDef<T> } = {
     sqlName: "users",
     columns: {
       tokenIdentifier: c("token_identifier"),
-      name: c("name"),
-      username: c("username"),
-      coinBalance: c("coin_balance", "int"),
-      readReceipts: c("read_receipts", "bool"),
       email: c("email"),
-      shopName: c("shop_name"),
-      bio: c("bio"),
-      location: c("location"),
-      avatarStorageId: c("avatar_storage_id"),
+      passwordHash: c("password_hash"),
       role: c("role"),
-      accountType: c("account_type"),
-      verified: c("verified", "bool"),
-      ageVerified: c("age_verified", "bool"),
-      sellerDetails: c("seller_details", "json"),
-      settings: c("settings", "json"),
-      buyerDetails: c("buyer_details", "json"),
+      isActive: c("is_active", "bool"),
+      isSuspended: c("is_suspended", "bool"),
+    },
+  },
+  wallets: {
+    sqlName: "wallets",
+    columns: {
+      userId: c("user_id", "uuid"),
+      availableBalance: c("available_balance", "int"),
+      pendingEscrowBalance: c("pending_escrow_balance", "int"),
+      lifetimeEarnings: c("lifetime_earnings", "int"),
     },
   },
   presence: {
@@ -376,16 +389,16 @@ export const TABLES: { [T in DbTable]: TableDef<T> } = {
       lastSeenAt: c("last_seen_at", "ts"),
     },
   },
-  profileVisits: {
-    sqlName: "profile_visits",
-    columns: { userId: c("user_id", "uuid"), count: c("count", "int") },
-  },
-  verifications: {
-    sqlName: "verifications",
+  verificationRequests: {
+    sqlName: "verification_requests",
     columns: {
       userId: c("user_id", "uuid"),
+      kind: c("kind"),
       status: c("status"),
       photoStorageId: c("photo_storage_id"),
+      birthDate: c("birth_date"),
+      idStorageId: c("id_storage_id"),
+      selfieStorageId: c("selfie_storage_id"),
       requestedAt: c("requested_at", "ts"),
       reviewedAt: c("reviewed_at", "ts"),
       reason: c("reason"),
@@ -416,19 +429,6 @@ export const TABLES: { [T in DbTable]: TableDef<T> } = {
       resolvedAt: c("resolved_at", "ts"),
       resolvedBy: c("resolved_by", "uuid"),
       resolutionNote: c("resolution_note"),
-    },
-  },
-  ageVerifications: {
-    sqlName: "age_verifications",
-    columns: {
-      userId: c("user_id", "uuid"),
-      status: c("status"),
-      birthDate: c("birth_date"),
-      idStorageId: c("id_storage_id"),
-      selfieStorageId: c("selfie_storage_id"),
-      requestedAt: c("requested_at", "ts"),
-      reviewedAt: c("reviewed_at", "ts"),
-      reason: c("reason"),
     },
   },
   favorites: {
@@ -498,8 +498,8 @@ export const TABLES: { [T in DbTable]: TableDef<T> } = {
     sqlName: "conversations",
     columns: {
       listingId: c("listing_id", "uuid"),
-      buyerId: c("buyer_id", "uuid"),
-      sellerId: c("seller_id", "uuid"),
+      participantOneId: c("participant_one_id", "uuid"),
+      participantTwoId: c("participant_two_id", "uuid"),
       lastMessageAt: c("last_message_at", "ts"),
       lastMessagePreview: c("last_message_preview"),
       lastSenderId: c("last_sender_id", "uuid"),
@@ -553,10 +553,11 @@ export const TABLES: { [T in DbTable]: TableDef<T> } = {
   reviews: {
     sqlName: "reviews",
     columns: {
-      sellerId: c("seller_id", "uuid"),
+      orderId: c("order_id", "uuid"),
       reviewerId: c("reviewer_id", "uuid"),
+      revieweeId: c("reviewee_id", "uuid"),
       rating: c("rating", "int"),
-      body: c("body"),
+      comment: c("comment"),
       updatedAt: c("updated_at", "ts"),
     },
   },
@@ -566,16 +567,6 @@ export const TABLES: { [T in DbTable]: TableDef<T> } = {
       followerId: c("follower_id", "uuid"),
       sellerId: c("seller_id", "uuid"),
       status: c("status"),
-    },
-  },
-  sellerStats: {
-    sqlName: "seller_stats",
-    columns: {
-      sellerId: c("seller_id", "uuid"),
-      followerCount: c("follower_count", "int"),
-      reviewCount: c("review_count", "int"),
-      ratingSum: c("rating_sum", "int"),
-      salesCount: c("sales_count", "int"),
     },
   },
   bids: {
@@ -688,8 +679,8 @@ export const TABLES: { [T in DbTable]: TableDef<T> } = {
       coinAmount: c("coin_amount", "int"),
     },
   },
-  coinLedger: {
-    sqlName: "coin_ledger",
+  coinMovements: {
+    sqlName: "coin_movements",
     columns: {
       userId: c("user_id", "uuid"),
       delta: c("delta", "int"),
