@@ -124,22 +124,20 @@ var TABLES = {
     sqlName: "users",
     columns: {
       tokenIdentifier: c("token_identifier"),
-      name: c("name"),
-      username: c("username"),
-      coinBalance: c("coin_balance", "int"),
-      readReceipts: c("read_receipts", "bool"),
       email: c("email"),
-      shopName: c("shop_name"),
-      bio: c("bio"),
-      location: c("location"),
-      avatarStorageId: c("avatar_storage_id"),
+      passwordHash: c("password_hash"),
       role: c("role"),
-      accountType: c("account_type"),
-      verified: c("verified", "bool"),
-      ageVerified: c("age_verified", "bool"),
-      sellerDetails: c("seller_details", "json"),
-      settings: c("settings", "json"),
-      buyerDetails: c("buyer_details", "json")
+      isActive: c("is_active", "bool"),
+      isSuspended: c("is_suspended", "bool")
+    }
+  },
+  wallets: {
+    sqlName: "wallets",
+    columns: {
+      userId: c("user_id", "uuid"),
+      availableBalance: c("available_balance", "int"),
+      pendingEscrowBalance: c("pending_escrow_balance", "int"),
+      lifetimeEarnings: c("lifetime_earnings", "int")
     }
   },
   presence: {
@@ -149,16 +147,16 @@ var TABLES = {
       lastSeenAt: c("last_seen_at", "ts")
     }
   },
-  profileVisits: {
-    sqlName: "profile_visits",
-    columns: { userId: c("user_id", "uuid"), count: c("count", "int") }
-  },
-  verifications: {
-    sqlName: "verifications",
+  verificationRequests: {
+    sqlName: "verification_requests",
     columns: {
       userId: c("user_id", "uuid"),
+      kind: c("kind"),
       status: c("status"),
       photoStorageId: c("photo_storage_id"),
+      birthDate: c("birth_date"),
+      idStorageId: c("id_storage_id"),
+      selfieStorageId: c("selfie_storage_id"),
       requestedAt: c("requested_at", "ts"),
       reviewedAt: c("reviewed_at", "ts"),
       reason: c("reason")
@@ -189,19 +187,6 @@ var TABLES = {
       resolvedAt: c("resolved_at", "ts"),
       resolvedBy: c("resolved_by", "uuid"),
       resolutionNote: c("resolution_note")
-    }
-  },
-  ageVerifications: {
-    sqlName: "age_verifications",
-    columns: {
-      userId: c("user_id", "uuid"),
-      status: c("status"),
-      birthDate: c("birth_date"),
-      idStorageId: c("id_storage_id"),
-      selfieStorageId: c("selfie_storage_id"),
-      requestedAt: c("requested_at", "ts"),
-      reviewedAt: c("reviewed_at", "ts"),
-      reason: c("reason")
     }
   },
   favorites: {
@@ -271,8 +256,8 @@ var TABLES = {
     sqlName: "conversations",
     columns: {
       listingId: c("listing_id", "uuid"),
-      buyerId: c("buyer_id", "uuid"),
-      sellerId: c("seller_id", "uuid"),
+      participantOneId: c("participant_one_id", "uuid"),
+      participantTwoId: c("participant_two_id", "uuid"),
       lastMessageAt: c("last_message_at", "ts"),
       lastMessagePreview: c("last_message_preview"),
       lastSenderId: c("last_sender_id", "uuid"),
@@ -326,10 +311,11 @@ var TABLES = {
   reviews: {
     sqlName: "reviews",
     columns: {
-      sellerId: c("seller_id", "uuid"),
+      orderId: c("order_id", "uuid"),
       reviewerId: c("reviewer_id", "uuid"),
+      revieweeId: c("reviewee_id", "uuid"),
       rating: c("rating", "int"),
-      body: c("body"),
+      comment: c("comment"),
       updatedAt: c("updated_at", "ts")
     }
   },
@@ -339,16 +325,6 @@ var TABLES = {
       followerId: c("follower_id", "uuid"),
       sellerId: c("seller_id", "uuid"),
       status: c("status")
-    }
-  },
-  sellerStats: {
-    sqlName: "seller_stats",
-    columns: {
-      sellerId: c("seller_id", "uuid"),
-      followerCount: c("follower_count", "int"),
-      reviewCount: c("review_count", "int"),
-      ratingSum: c("rating_sum", "int"),
-      salesCount: c("sales_count", "int")
     }
   },
   bids: {
@@ -461,8 +437,8 @@ var TABLES = {
       coinAmount: c("coin_amount", "int")
     }
   },
-  coinLedger: {
-    sqlName: "coin_ledger",
+  coinMovements: {
+    sqlName: "coin_movements",
     columns: {
       userId: c("user_id", "uuid"),
       delta: c("delta", "int"),
@@ -1089,16 +1065,138 @@ function action(def) {
   return { kind: "action", ...def };
 }
 
+// supabase/functions/_shared/lib/profiles.ts
+var COLUMNS = {
+  userId: { column: "user_id", kind: "uuid" },
+  handle: { column: "handle", kind: "text" },
+  displayName: { column: "display_name", kind: "text" },
+  bio: { column: "bio", kind: "text" },
+  avatarUrl: { column: "avatar_url", kind: "text" },
+  bannerUrl: { column: "banner_url", kind: "text" },
+  dmPrivacyRule: { column: "dm_privacy_rule", kind: "text" },
+  ppmFeeTokens: { column: "ppm_fee_tokens", kind: "int" },
+  replyScore: { column: "reply_score", kind: "numeric" },
+  responseTimeMinutes: { column: "response_time_minutes", kind: "int" },
+  verifiedAgeConfirmed: { column: "verified_age_confirmed", kind: "bool" },
+  totalSalesCount: { column: "total_sales_count", kind: "int" },
+  totalSalesVolumeTokens: { column: "total_sales_volume_tokens", kind: "bigint" },
+  createdAt: { column: "created_at", kind: "ts" },
+  updatedAt: { column: "updated_at", kind: "ts" },
+  shopName: { column: "shop_name", kind: "text" },
+  location: { column: "location", kind: "text" },
+  accountType: { column: "account_type", kind: "text" },
+  verified: { column: "verified", kind: "bool" },
+  avatarStorageId: { column: "avatar_storage_id", kind: "text" },
+  sellerDetails: { column: "seller_details", kind: "json" },
+  buyerDetails: { column: "buyer_details", kind: "json" },
+  settings: { column: "settings", kind: "json" },
+  notificationsSeenAt: { column: "notifications_seen_at", kind: "ts" },
+  pushCheckedAt: { column: "push_checked_at", kind: "ts" },
+  readReceipts: { column: "read_receipts", kind: "bool" }
+};
+var CAST = {
+  text: "text",
+  uuid: "uuid",
+  int: "integer",
+  bigint: "bigint",
+  bool: "boolean",
+  json: "jsonb",
+  ts: "timestamptz",
+  numeric: "numeric"
+};
+var FIELDS = Object.keys(COLUMNS);
+function fromRow(row) {
+  const out = {};
+  for (const field of FIELDS) {
+    const { column, kind } = COLUMNS[field];
+    let value = row[column];
+    if (value === null || value === void 0) continue;
+    if (kind === "numeric") value = Number(value);
+    if (kind === "bigint") value = Number(value);
+    if (kind === "ts" && value instanceof Date) value = value.toISOString();
+    out[field] = value;
+  }
+  return out;
+}
+function toDb2(kind, value) {
+  if (value === void 0) return null;
+  if (kind === "json") return value === null ? null : JSON.stringify(value);
+  return value;
+}
+async function getProfile(ctx, userId) {
+  const rows = await ctx.db.rows(
+    sql`select * from public.profiles where user_id = ${userId}::uuid limit 1`
+  );
+  return rows[0] ? fromRow(rows[0]) : null;
+}
+async function updateProfile(ctx, userId, fields) {
+  const keys = Object.keys(fields);
+  if (keys.length === 0) return;
+  const sets = keys.map((field) => {
+    const { column, kind } = COLUMNS[field];
+    const value = toDb2(kind, fields[field]);
+    return sql`${raw(column)} = ${value}::${raw(CAST[kind])}`;
+  });
+  await ctx.db.rows(
+    sql`update public.profiles set ${join(sets)}, updated_at = now() where user_id = ${userId}::uuid`
+  );
+}
+async function insertProfile(ctx, userId, fields) {
+  const keys = Object.keys(fields).filter(
+    (k) => fields[k] !== void 0
+  );
+  const cols = [raw("user_id"), ...keys.map((k) => raw(COLUMNS[k].column))];
+  const vals = [
+    sql`${userId}::uuid`,
+    ...keys.map((k) => {
+      const { kind } = COLUMNS[k];
+      return sql`${toDb2(kind, fields[k])}::${raw(CAST[kind])}`;
+    })
+  ];
+  await ctx.db.rows(
+    sql`insert into public.profiles (${join(cols)}) values (${join(vals)})`
+  );
+}
+async function handleTaken(ctx, handle, exceptUserId) {
+  const rows = await ctx.db.rows(
+    sql`select 1 from public.profiles where handle = ${handle.toLowerCase()}::citext
+        ${exceptUserId ? sql`and user_id <> ${exceptUserId}::uuid` : sql``} limit 1`
+  );
+  return rows.length > 0;
+}
+
 // supabase/functions/_shared/lib/auth.ts
-async function getCurrentUserDoc(ctx) {
+async function getCurrentMember(ctx) {
   const identity = await ctx.auth.getUserIdentity();
   if (!identity) return null;
-  return await ctx.db.first(
+  const user = await ctx.db.first(
     "users",
     sql`where token_identifier = ${identity.tokenIdentifier}`
   );
+  if (!user) return null;
+  return await loadMember(ctx, user);
 }
-async function requireUser(ctx) {
+async function getCurrentUserId(ctx) {
+  const identity = await ctx.auth.getUserIdentity();
+  if (!identity) return null;
+  const user = await ctx.db.first(
+    "users",
+    sql`where token_identifier = ${identity.tokenIdentifier}`
+  );
+  return user?._id ?? null;
+}
+async function loadMember(ctx, user) {
+  const profile = await getProfile(ctx, user._id);
+  if (!profile) return null;
+  const wallet = await ctx.db.first("wallets", sql`where user_id = ${user._id}::uuid`);
+  return {
+    _id: user._id,
+    user,
+    profile,
+    availableBalance: wallet?.availableBalance ?? 0
+  };
+}
+async function requireMember(ctx) {
   const identity = await ctx.auth.getUserIdentity();
   if (!identity) {
     throw new AppError({
@@ -1106,34 +1204,57 @@ async function requireUser(ctx) {
       message: "Please sign in first"
     });
   }
-  const user = await getCurrentUserDoc(ctx);
-  if (!user) {
+  const me = await getCurrentMember(ctx);
+  if (!me) {
     throw new AppError({ code: "NOT_FOUND", message: "User not found" });
   }
-  return user;
+  return me;
 }
-function publicSellerName(user) {
-  return user.shopName || user.name || (user.accountType === "buyer" ? "Anonymous buyer" : "Anonymous seller");
+async function loadMemberById(ctx, userId) {
+  const user = await ctx.db.get("users", userId);
+  return user ? await loadMember(ctx, user) : null;
+}
+function emailRecipient(m) {
+  return { _id: m._id, email: m.user.email, settings: m.profile.settings };
+}
+function publicSellerName(profile) {
+  return profile.shopName || profile.displayName || (profile.accountType === "buyer" ? "Anonymous buyer" : "Anonymous seller");
 }
 
 // supabase/functions/_shared/modules/accountDeletion.ts
 var deleteMyAccount = mutation({
   args: { confirmation: v.string() },
   handler: async (ctx, { confirmation }) => {
-    const user = await requireUser(ctx);
+    const me = await requireMember(ctx);
     if (confirmation.trim().toUpperCase() !== "DELETE") {
       throw new AppError({
         code: "BAD_REQUEST",
         message: "Type DELETE to confirm"
       });
     }
-    if (user.role === "admin") {
+    if (me.user.role === "admin") {
       throw new AppError({
         code: "FORBIDDEN",
         message: "Admin accounts can't be deleted from Settings"
       });
     }
-    const id = user._id;
+    const id = me._id;
+    const [history] = await ctx.db.rows(sql`
+      select
+        (select count(*)::int from public.listings where seller_id = ${id}::uuid) as listings,
+        (select count(*)::int from public.orders where buyer_id = ${id}::uuid or seller_id = ${id}::uuid) as orders,
+        (select count(*)::int from public.reviews where reviewer_id = ${id}::uuid or reviewee_id = ${id}::uuid) as reviews,
+        (select count(*)::int from public.payout_requests where user_id = ${id}::uuid) as payouts,
+        (select count(*)::int from public.ledger_entries
+          where source_wallet_id in (select id from public.wallets where user_id = ${id}::uuid)
+             or destination_wallet_id in (select id from public.wallets where user_id = ${id}::uuid)) as ledger,
+        (select count(*)::int from public.coin_movements where user_id = ${id}::uuid) as coins`);
+    const kept = ["listings", "orders", "reviews", "payouts", "ledger", "coins"].some((k) => Number(history[k]) > 0);
+    if (kept)
+      throw new AppError({
+        code: "FORBIDDEN",
+        message: "This account has listings, orders, reviews or coin history, so it can't be deleted yet. Contact support to close it."
+      });
     const files = await ctx.db.rows(sql`
       select unnest(image_ids) as storage_id from public.listings where seller_id = ${id}::uuid
       union all
@@ -1142,14 +1263,8 @@ var deleteMyAccount = mutation({
       union all
       select unnest(image_ids) from public.posts where author_id = ${id}::uuid
       union all
-      select storage_id from public.profile_photos where user_id = ${id}::uuid
-      union all
-      select photo_storage_id from public.verifications where user_id = ${id}::uuid and photo_storage_id is not null
-      union all
-      select id_storage_id from public.age_verifications where user_id = ${id}::uuid and id_storage_id is not null
-      union all
-      select selfie_storage_id from public.age_verifications where user_id = ${id}::uuid and selfie_storage_id is not null`);
-    ctx.storage.delete(user.avatarStorageId);
+      select storage_id from public.profile_photos where user_id = ${id}::uuid`);
+    if (me.profile.avatarStorageId) ctx.storage.delete(me.profile.avatarStorageId);
     for (const f of files) ctx.storage.delete(f.storage_id);
     await ctx.db.rows(sql`
       update public.posts p set comment_count = greatest(0, p.comment_count - r.n)
@@ -1178,17 +1293,8 @@ var deleteMyAccount = mutation({
         from (select post_id, count(*)::int as n from public.post_likes
                where user_id = ${id}::uuid group by post_id) l
        where p.id = l.post_id and p.author_id <> ${id}::uuid`);
-    await ctx.db.rows(sql`
-      update public.seller_stats s
-         set review_count = greatest(0, s.review_count - r.n),
-             rating_sum = greatest(0, s.rating_sum - r.total)
-        from (select seller_id, count(*)::int as n, sum(rating)::int as total from public.reviews
-               where reviewer_id = ${id}::uuid group by seller_id) r
-       where s.seller_id = r.seller_id`);
-    await ctx.db.rows(sql`
-      update public.seller_stats s set follower_count = greatest(0, s.follower_count - 1)
-        from public.follows f
-       where f.follower_id = ${id}::uuid and f.status = 'accepted' and s.seller_id = f.seller_id`);
+    await ctx.db.rows(sql`delete from public.profiles where user_id = ${id}::uuid`);
+    await ctx.db.rows(sql`delete from public.wallets where user_id = ${id}::uuid`);
     await ctx.db.delete("users", id);
     return null;
   }
@@ -1276,10 +1382,10 @@ async function getPlan(ctx, userId) {
   return isProActive(await getSubscription(ctx, userId), ctx.now()) ? "pro" : "free";
 }
 async function requireAdmin(ctx) {
-  const user = await requireUser(ctx);
-  if (user.role !== "admin")
+  const me = await requireMember(ctx);
+  if (me.user.role !== "admin")
     throw new AppError({ code: "FORBIDDEN", message: "Admins only" });
-  return user;
+  return me;
 }
 
 // supabase/functions/_shared/domain/age.ts
@@ -1312,8 +1418,8 @@ function ageOn(birthDate, today) {
 var REASON_MAX = 300;
 async function getRow(ctx, userId) {
   return await ctx.db.first(
-    "ageVerifications",
-    sql`where user_id = ${userId}::uuid`
+    "verificationRequests",
+    sql`where user_id = ${userId}::uuid and kind = 'age'`
   );
 }
 var bad = (message) => new AppError({ code: "BAD_REQUEST", message });
@@ -1330,11 +1436,11 @@ async function requireOwnImage(ctx, storageId, userId) {
 var mine = query({
   args: {},
   handler: async (ctx) => {
-    const me = await getCurrentUserDoc(ctx);
+    const me = await getCurrentMember(ctx);
     if (!me) return null;
     const row = await getRow(ctx, me._id);
     return {
-      verified: !!me.ageVerified,
+      verified: me.profile.verifiedAgeConfirmed,
       status: row?.status ?? null,
       reason: row?.status === "rejected" ? row.reason ?? null : null
     };
@@ -1348,9 +1454,9 @@ var submit = mutation({
     selfieStorageId: v.optional(v.storageId())
   },
   handler: async (ctx, { birthDate, idPhotoStorageId, selfieStorageId }) => {
-    const me = await requireUser(ctx);
+    const me = await requireMember(ctx);
     const conflict = (message) => new AppError({ code: "CONFLICT", message });
-    if (me.ageVerified) throw conflict("Your age is already verified");
+    if (me.profile.verifiedAgeConfirmed) throw conflict("Your age is already verified");
     const existing = await getRow(ctx, me._id);
     if (existing?.status === "pending")
       throw conflict("Your documents are already in review");
@@ -1374,8 +1480,8 @@ var submit = mutation({
         reviewedAt: now.toISOString(),
         reason: void 0
       };
-      if (existing) await ctx.db.patch("ageVerifications", existing._id, fields2);
-      else await ctx.db.insert("ageVerifications", { userId: me._id, ...fields2 });
+      if (existing) await ctx.db.patch("verificationRequests", existing._id, fields2);
+      else await ctx.db.insert("verificationRequests", { userId: me._id, kind: "age", ...fields2 });
       return { status: "underage" };
     }
     if (!idPhotoStorageId || !selfieStorageId)
@@ -1396,9 +1502,9 @@ var submit = mutation({
     if (existing) {
       ctx.storage.delete(existing.idStorageId);
       ctx.storage.delete(existing.selfieStorageId);
-      await ctx.db.patch("ageVerifications", existing._id, fields);
+      await ctx.db.patch("verificationRequests", existing._id, fields);
     } else {
-      await ctx.db.insert("ageVerifications", { userId: me._id, ...fields });
+      await ctx.db.insert("verificationRequests", { userId: me._id, kind: "age", ...fields });
     }
     return { status: "pending" };
   }
@@ -1408,9 +1514,9 @@ var adminPending = query({
   handler: async (ctx, { paginationOpts }) => {
     await requireAdmin(ctx);
     const result = await ctx.db.paginate(
-      "ageVerifications",
+      "verificationRequests",
       {
-        where: sql`status = 'pending'`,
+        where: sql`status = 'pending' and kind = 'age'`,
         order: [{ column: "requested_at", cast: "timestamptz" }],
         direction: "asc"
       },
@@ -1421,13 +1527,13 @@ var adminPending = query({
       ...result,
       page: await Promise.all(
         result.page.map(async (r) => {
-          const user = await ctx.db.get("users", r.userId);
+          const user = await loadMemberById(ctx, r.userId);
           return {
             _id: r._id,
             userId: r.userId,
-            memberName: user ? publicSellerName(user) : "Deleted user",
-            email: user?.email ?? null,
-            accountType: user?.accountType ?? null,
+            memberName: user ? publicSellerName(user.profile) : "Deleted user",
+            email: user?.user.email ?? null,
+            accountType: user?.profile.accountType ?? null,
             birthDate: r.birthDate ?? null,
             age: r.birthDate ? ageOn(r.birthDate, now) : null,
             requestedAt: r.requestedAt,
@@ -1441,13 +1547,13 @@ var adminPending = query({
 });
 var review = mutation({
   args: {
-    verificationId: v.id("ageVerifications"),
+    verificationId: v.id("verificationRequests"),
     approve: v.boolean(),
     reason: v.optional(v.string())
   },
   handler: async (ctx, { verificationId, approve: approve2, reason }) => {
     await requireAdmin(ctx);
-    const row = await ctx.db.get("ageVerifications", verificationId);
+    const row = await ctx.db.get("verificationRequests", verificationId);
     if (!row || row.status !== "pending") throw bad("Not a pending request");
     const note = reason?.trim();
     if (note && note.length > REASON_MAX) throw bad("Reason is too long");
@@ -1455,14 +1561,14 @@ var review = mutation({
       throw bad("The date of birth shows they're under 18. Decline instead.");
     ctx.storage.delete(row.idStorageId);
     ctx.storage.delete(row.selfieStorageId);
-    await ctx.db.patch("ageVerifications", verificationId, {
+    await ctx.db.patch("verificationRequests", verificationId, {
       status: approve2 ? "approved" : "rejected",
       idStorageId: void 0,
       selfieStorageId: void 0,
       reviewedAt: new Date(ctx.now()).toISOString(),
       reason: approve2 ? void 0 : note || void 0
     });
-    if (approve2) await ctx.db.patch("users", row.userId, { ageVerified: true });
+    if (approve2) await updateProfile(ctx, row.userId, { verifiedAgeConfirmed: true });
     return null;
   }
 });
@@ -1479,17 +1585,17 @@ var HEARTBEAT_MIN_GAP_MS = 6e4;
 var heartbeat = mutation({
   args: {},
   handler: async (ctx) => {
-    const me = await getCurrentUserDoc(ctx);
-    if (!me) return null;
+    const meId = await getCurrentUserId(ctx);
+    if (!meId) return null;
     const row = await ctx.db.first(
       "presence",
-      sql`where user_id = ${me._id}::uuid`
+      sql`where user_id = ${meId}::uuid`
     );
     if (row && ctx.now() - Date.parse(row.lastSeenAt) < HEARTBEAT_MIN_GAP_MS)
       return null;
     const now = new Date(ctx.now()).toISOString();
     await ctx.db.rows(sql`
-      insert into public.presence (user_id, last_seen_at) values (${me._id}::uuid, ${now}::timestamptz)
+      insert into public.presence (user_id, last_seen_at) values (${meId}::uuid, ${now}::timestamptz)
       on conflict (user_id) do update set last_seen_at = excluded.last_seen_at`);
     return null;
   }
@@ -1497,35 +1603,34 @@ var heartbeat = mutation({
 var recordProfileVisit = mutation({
   args: { userId: v.id("users") },
   handler: async (ctx, { userId }) => {
-    const me = await getCurrentUserDoc(ctx);
-    if (me?._id === userId) return null;
+    const meId = await getCurrentUserId(ctx);
+    if (meId === userId) return null;
     if (!await ctx.db.get("users", userId)) return null;
     await ctx.db.rows(sql`
-      insert into public.profile_visits (user_id, count) values (${userId}::uuid, 1)
-      on conflict (user_id) do update set count = profile_visits.count + 1`);
+      insert into public.profile_views (profile_id, viewer_id) values (${userId}::uuid, ${meId}::uuid)`);
     return null;
   }
 });
 async function getActivity(ctx, userId) {
   const [presence, visits] = await Promise.all([
     ctx.db.first("presence", sql`where user_id = ${userId}::uuid`),
-    ctx.db.first("profileVisits", sql`where user_id = ${userId}::uuid`)
+    ctx.db.rows(sql`select count(*)::int as n from public.profile_views where profile_id = ${userId}::uuid`)
   ]);
   return {
     lastSeenAt: presence?.lastSeenAt ?? null,
-    profileVisits: visits?.count ?? 0
+    profileVisits: Number(visits[0]?.n ?? 0)
   };
 }
 var YEAR_MS = 365 * 24 * 60 * 60 * 1e3;
-async function getBadges(ctx, user) {
+async function getBadges(ctx, profile, memberSinceMs) {
   const [review3, photo] = await Promise.all([
-    ctx.db.first("reviews", sql`where reviewer_id = ${user._id}::uuid`),
-    ctx.db.first("profilePhotos", sql`where user_id = ${user._id}::uuid`)
+    ctx.db.first("reviews", sql`where reviewer_id = ${profile.userId}::uuid`),
+    ctx.db.first("profilePhotos", sql`where user_id = ${profile.userId}::uuid`)
   ]);
-  const details = user.accountType === "buyer" ? user.buyerDetails : user.sellerDetails;
+  const details = profile.accountType === "buyer" ? profile.buyerDetails : profile.sellerDetails;
   const candidates = [
     [
-      !!user.verified,
+      !!profile.verified,
       {
         key: "verified",
         label: "Verified",
@@ -1533,7 +1638,7 @@ async function getBadges(ctx, user) {
       }
     ],
     [
-      ctx.now() - user._creationTime > YEAR_MS,
+      ctx.now() - memberSinceMs > YEAR_MS,
       {
         key: "veteran",
         label: "1 Year Member",
@@ -1541,7 +1646,7 @@ async function getBadges(ctx, user) {
       }
     ],
     [
-      !!user.avatarStorageId && !!user.bio,
+      !!profile.avatarStorageId && !!profile.bio,
       {
         key: "profile",
         label: "Profile Complete",
@@ -1584,52 +1689,6 @@ __export(blocks_exports, {
   list: () => list,
   toggle: () => toggle
 });
-
-// supabase/functions/_shared/lib/sellerStats.ts
-async function getStats(ctx, sellerId) {
-  return await ctx.db.first(
-    "sellerStats",
-    sql`where seller_id = ${sellerId}::uuid`
-  );
-}
-async function bumpStats(ctx, sellerId, delta) {
-  const f = delta.followerCount ?? 0;
-  const r = delta.reviewCount ?? 0;
-  const s = delta.ratingSum ?? 0;
-  const n = delta.salesCount ?? 0;
-  await ctx.db.rows(sql`
-    insert into public.seller_stats (seller_id, follower_count, review_count, rating_sum, sales_count)
-    values (${sellerId}::uuid, greatest(0, ${f}::int), greatest(0, ${r}::int), greatest(0, ${s}::int), greatest(0, ${n}::int))
-    on conflict (seller_id) do update set
-      follower_count = greatest(0, seller_stats.follower_count + ${f}::int),
-      review_count = greatest(0, seller_stats.review_count + ${r}::int),
-      rating_sum = greatest(0, seller_stats.rating_sum + ${s}::int),
-      sales_count = greatest(0, seller_stats.sales_count + ${n}::int)`);
-}
-function summarize(stats) {
-  const reviewCount = stats?.reviewCount ?? 0;
-  const ratingSum = stats?.ratingSum ?? 0;
-  return {
-    followerCount: stats?.followerCount ?? 0,
-    salesCount: stats?.salesCount ?? 0,
-    reviewCount,
-    rating: reviewCount ? Math.round(ratingSum / reviewCount * 10) / 10 : null
-  };
-}
-async function canReview(ctx, reviewerId, sellerId) {
-  if (reviewerId === sellerId) return false;
-  ctx.db.touch("conversations", "unlocks");
-  const found = await ctx.db.scalar(sql`
-    select exists (
-      select 1 from public.conversations where buyer_id = ${reviewerId}::uuid and seller_id = ${sellerId}::uuid
-    ) or exists (
-      select 1 from public.unlocks
-       where buyer_id = ${reviewerId}::uuid and seller_id = ${sellerId}::uuid and status = 'granted'
-    )`);
-  return found === true || found === "t";
-}
-
-// supabase/functions/_shared/modules/blocks.ts
 async function assertNotBlocked(ctx, a, b) {
   const hit = await ctx.db.first(
     "blocks",
@@ -1645,7 +1704,7 @@ async function assertNotBlocked(ctx, a, b) {
 var isBlocked = query({
   args: { userId: v.id("users") },
   handler: async (ctx, { userId }) => {
-    const me = await getCurrentUserDoc(ctx);
+    const me = await getCurrentMember(ctx);
     if (!me) return false;
     return !!await ctx.db.first(
       "blocks",
@@ -1656,7 +1715,7 @@ var isBlocked = query({
 var toggle = mutation({
   args: { userId: v.id("users") },
   handler: async (ctx, { userId }) => {
-    const me = await requireUser(ctx);
+    const me = await requireMember(ctx);
     if (me._id === userId)
       throw new AppError({ code: "BAD_REQUEST", message: "You can't block yourself" });
     if (!await ctx.db.get("users", userId))
@@ -1680,7 +1739,6 @@ var toggle = mutation({
       );
       if (!f) continue;
       await ctx.db.delete("follows", f._id);
-      if (f.status === "accepted") await bumpStats(ctx, followed, { followerCount: -1 });
     }
     return true;
   }
@@ -1688,13 +1746,13 @@ var toggle = mutation({
 var list = query({
   args: {},
   handler: async (ctx) => {
-    const me = await getCurrentUserDoc(ctx);
+    const me = await getCurrentMember(ctx);
     if (!me) return [];
     const rows = await ctx.db.rows(sql`
-      select u.id, coalesce(nullif(u.shop_name, ''), u.name, 'Member') as display_name,
-             u.avatar_storage_id
+      select p.user_id as id, coalesce(nullif(p.shop_name, ''), p.display_name, 'Member') as display_name,
+             p.avatar_storage_id
         from public.blocks b
-        join public.users u on u.id = b.blocked_id
+        join public.profiles p on p.user_id = b.blocked_id
        where b.blocker_id = ${me._id}::uuid
        order by b.created_at desc
        limit 200`);
@@ -1721,7 +1779,7 @@ var ALBUMS_MAX = 50;
 var mine2 = query({
   args: {},
   handler: async (ctx) => {
-    const me = await getCurrentUserDoc(ctx);
+    const me = await getCurrentMember(ctx);
     if (!me) return [];
     const rows = await ctx.db.select(
       "photoAlbums",
@@ -1733,7 +1791,7 @@ var mine2 = query({
 var create = mutation({
   args: { name: v.string() },
   handler: async (ctx, { name }) => {
-    const me = await requireUser(ctx);
+    const me = await requireMember(ctx);
     const clean2 = name.trim().replace(/\s+/g, " ");
     if (!clean2 || clean2.length > NAME_MAX)
       throw new AppError({
@@ -1752,7 +1810,7 @@ var byUser = query({
   args: { userId: v.id("users") },
   handler: async (ctx, { userId }) => {
     ctx.db.touch("photoAlbums", "profilePhotos");
-    const me = await getCurrentUserDoc(ctx);
+    const me = await getCurrentMember(ctx);
     const rows = await ctx.db.rows(sql`
       select a.id::text as id, a.name,
              (select count(*) from public.profile_photos p where p.album_id = a.id)::int as photos
@@ -1767,7 +1825,7 @@ var byUser = query({
 var remove = mutation({
   args: { albumId: v.id("photoAlbums") },
   handler: async (ctx, { albumId }) => {
-    const me = await requireUser(ctx);
+    const me = await requireMember(ctx);
     const album = await ctx.db.get("photoAlbums", albumId);
     if (!album) return 0;
     if (album.userId !== me._id)
@@ -1830,8 +1888,8 @@ async function deletePostCascade(ctx, post) {
   await ctx.db.delete("posts", post._id);
 }
 async function loadFeedAuthor(ctx, userId) {
-  const user = await ctx.db.get("users", userId);
-  if (!user) {
+  const profile = await getProfile(ctx, userId);
+  if (!profile) {
     return {
       _id: userId,
       name: "Deleted user",
@@ -1842,15 +1900,15 @@ async function loadFeedAuthor(ctx, userId) {
       isPro: false
     };
   }
-  const details = user.accountType === "buyer" ? user.buyerDetails : user.sellerDetails;
+  const details = profile.accountType === "buyer" ? profile.buyerDetails : profile.sellerDetails;
   return {
-    _id: user._id,
-    name: publicSellerName(user),
-    avatarUrl: user.avatarStorageId ? await ctx.storage.getUrl(user.avatarStorageId) : null,
-    accountType: user.accountType ?? null,
+    _id: profile.userId,
+    name: publicSellerName(profile),
+    avatarUrl: profile.avatarStorageId ? await ctx.storage.getUrl(profile.avatarStorageId) : null,
+    accountType: profile.accountType ?? null,
     country: details?.country ?? null,
-    verified: !!user.verified,
-    isPro: user.accountType === "seller" && await getPlan(ctx, user._id) === "pro"
+    verified: !!profile.verified,
+    isPro: profile.accountType === "seller" && await getPlan(ctx, profile.userId) === "pro"
   };
 }
 async function loadListingPreview(ctx, listingId) {
@@ -1928,7 +1986,7 @@ async function toFeedItem(ctx, post, me) {
     commentCount: post.commentCount,
     likedByMe: !!myLike,
     likers: likers2,
-    canDelete: !!me && (me._id === post.authorId || me.role === "admin"),
+    canDelete: !!me && (me._id === post.authorId || me.user.role === "admin"),
     author
   };
 }
@@ -1938,7 +1996,7 @@ var COMMENTS_SHOWN = 100;
 var toggleLike = mutation({
   args: { photoId: v.id("profilePhotos") },
   handler: async (ctx, { photoId }) => {
-    const me = await requireUser(ctx);
+    const me = await requireMember(ctx);
     const photo = await ctx.db.get("profilePhotos", photoId);
     if (!photo) throw new AppError({ code: "NOT_FOUND", message: "Photo not found" });
     const existing = await ctx.db.first(
@@ -1956,7 +2014,7 @@ var toggleLike = mutation({
 var comments = query({
   args: { photoId: v.id("profilePhotos") },
   handler: async (ctx, { photoId }) => {
-    const me = await getCurrentUserDoc(ctx);
+    const me = await getCurrentMember(ctx);
     const rows = await ctx.db.select(
       "photoComments",
       sql`where photo_id = ${photoId}::uuid order by created_at desc, id desc limit ${COMMENTS_SHOWN}::int`
@@ -1967,7 +2025,7 @@ var comments = query({
         _creationTime: c2._creationTime,
         body: c2.body,
         author: await loadFeedAuthor(ctx, c2.authorId),
-        canDelete: !!me && (me._id === c2.authorId || me.role === "admin")
+        canDelete: !!me && (me._id === c2.authorId || me.user.role === "admin")
       }))
     );
   }
@@ -1975,7 +2033,7 @@ var comments = query({
 var addComment = mutation({
   args: { photoId: v.id("profilePhotos"), body: v.string() },
   handler: async (ctx, { photoId, body }) => {
-    const me = await requireUser(ctx);
+    const me = await requireMember(ctx);
     const photo = await ctx.db.get("profilePhotos", photoId);
     if (!photo) throw new AppError({ code: "NOT_FOUND", message: "Photo not found" });
     const text = cleanBody(body, COMMENT_MAX, "Comment", true);
@@ -1985,10 +2043,10 @@ var addComment = mutation({
 var removeComment = mutation({
   args: { commentId: v.id("photoComments") },
   handler: async (ctx, { commentId }) => {
-    const me = await requireUser(ctx);
+    const me = await requireMember(ctx);
     const comment2 = await ctx.db.get("photoComments", commentId);
     if (!comment2) return null;
-    if (comment2.authorId !== me._id && me.role !== "admin")
+    if (comment2.authorId !== me._id && me.user.role !== "admin")
       throw new AppError({ code: "FORBIDDEN", message: "You can't delete this comment" });
     await ctx.db.delete("photoComments", commentId);
     return null;
@@ -2181,6 +2239,52 @@ function throttleKey(ctx, kind, userId, extra = "") {
   return `${kind}:${userId}:${extra}:${Math.floor(ctx.now() / SIX_HOURS)}`;
 }
 
+// supabase/functions/_shared/lib/sellerStats.ts
+async function getStats(ctx, sellerId) {
+  const [row] = await ctx.db.rows(sql`
+    select
+      (select count(*)::int from public.follows where seller_id = ${sellerId}::uuid and status = 'accepted') as followers,
+      (select count(*)::int from public.reviews where reviewee_id = ${sellerId}::uuid) as reviews,
+      (select coalesce(sum(rating), 0)::int from public.reviews where reviewee_id = ${sellerId}::uuid) as rating_sum,
+      (select coalesce(total_sales_count, 0)::int from public.profiles where user_id = ${sellerId}::uuid) as sales`);
+  return {
+    followerCount: Number(row?.followers ?? 0),
+    salesCount: Number(row?.sales ?? 0),
+    reviewCount: Number(row?.reviews ?? 0),
+    ratingSum: Number(row?.rating_sum ?? 0)
+  };
+}
+async function bumpSales(ctx, sellerId, delta) {
+  await ctx.db.rows(sql`
+    update public.profiles
+       set total_sales_count = greatest(0, total_sales_count + ${delta}::int),
+           updated_at = now()
+     where user_id = ${sellerId}::uuid`);
+}
+function summarize(stats) {
+  const { reviewCount, ratingSum } = stats;
+  return {
+    followerCount: stats.followerCount,
+    salesCount: stats.salesCount,
+    reviewCount,
+    rating: reviewCount ? Math.round(ratingSum / reviewCount * 10) / 10 : null
+  };
+}
+async function canReview(ctx, reviewerId, sellerId) {
+  if (reviewerId === sellerId) return false;
+  ctx.db.touch("conversations", "unlocks");
+  const found = await ctx.db.scalar(sql`
+    select exists (
+      select 1 from public.conversations
+       where (participant_one_id = ${reviewerId}::uuid and participant_two_id = ${sellerId}::uuid)
+          or (participant_one_id = ${sellerId}::uuid and participant_two_id = ${reviewerId}::uuid)
+    ) or exists (
+      select 1 from public.unlocks
+       where buyer_id = ${reviewerId}::uuid and seller_id = ${sellerId}::uuid and status = 'granted'
+    )`);
+  return found === true || found === "t";
+}
+
 // supabase/functions/_shared/modules/messages.ts
 var messages_exports = {};
 __export(messages_exports, {
@@ -2240,38 +2344,42 @@ function deniedMessage(action2, accountType, ageVerified = true) {
 }
 
 // supabase/functions/_shared/lib/access.ts
-async function getCapabilities(ctx, user) {
-  const isPro = await getPlan(ctx, user._id) === "pro";
+async function getCapabilities(ctx, me) {
+  const isPro = await getPlan(ctx, me._id) === "pro";
   return capabilities(
-    user.accountType,
+    me.profile.accountType,
     isPro,
-    user.role === "admin",
-    isAgeVerified(user.ageVerified)
+    me.user.role === "admin",
+    isAgeVerified(me.profile.verifiedAgeConfirmed)
   );
 }
 async function requireCapability(ctx, action2) {
-  const user = await requireUser(ctx);
-  const can = await getCapabilities(ctx, user);
+  const me = await requireMember(ctx);
+  const can = await getCapabilities(ctx, me);
   if (!can[action2]) {
     throw new AppError({
       code: "FORBIDDEN",
-      message: deniedMessage(action2, user.accountType, isAgeVerified(user.ageVerified))
+      message: deniedMessage(
+        action2,
+        me.profile.accountType,
+        isAgeVerified(me.profile.verifiedAgeConfirmed)
+      )
     });
   }
-  return user;
+  return me;
 }
 
 // supabase/functions/_shared/lib/coins.ts
 async function moveCoins(ctx, userId, delta, kind, link = {}) {
   if (!Number.isInteger(delta) || delta === 0) throw new AppError({ code: "BAD_REQUEST", message: "Invalid coin amount" });
   const rows = await ctx.db.rows(sql`
-    update public.users set coin_balance = coin_balance + ${delta}::int
-     where id = ${userId}::uuid and coin_balance + ${delta}::int >= 0
-     returning coin_balance`);
+    update public.wallets set available_balance = available_balance + ${delta}::int, updated_at = now()
+     where user_id = ${userId}::uuid and available_balance + ${delta}::int >= 0
+     returning available_balance`);
   if (rows.length === 0)
     throw new AppError({ code: "BAD_REQUEST", message: delta < 0 ? "Not enough Taboo Coins" : "Account not found" });
-  const balanceAfter = Number(rows[0].coin_balance);
-  await ctx.db.insert("coinLedger", {
+  const balanceAfter = Number(rows[0].available_balance);
+  await ctx.db.insert("coinMovements", {
     userId,
     delta,
     balanceAfter,
@@ -2292,6 +2400,23 @@ async function payCoins(ctx, buyerId, sellerId, amount, kinds, link) {
   await moveCoins(ctx, sellerId, amount, kinds.seller, link);
 }
 
+// supabase/functions/_shared/lib/conversations.ts
+async function rolesIn(ctx, convo) {
+  const { participantOneId: one, participantTwoId: two } = convo;
+  const [p1, p2] = await Promise.all([getProfile(ctx, one), getProfile(ctx, two)]);
+  const oneSells = p1?.accountType === "seller";
+  const twoSells = p2?.accountType === "seller";
+  if (oneSells !== twoSells) return oneSells ? { sellerId: one, buyerId: two } : { sellerId: two, buyerId: one };
+  if (convo.listingId) {
+    const listing = await ctx.db.get("listings", convo.listingId);
+    if (listing) return listing.sellerId === one ? { sellerId: one, buyerId: two } : { sellerId: two, buyerId: one };
+  }
+  return { buyerId: one, sellerId: two };
+}
+async function withRoles(ctx, convo) {
+  return { ...convo, ...await rolesIn(ctx, convo) };
+}
+
 // supabase/functions/_shared/modules/messages.ts
 var MAX_BODY = 2e3;
 var INBOX_LIMIT = 50;
@@ -2305,16 +2430,17 @@ function cleanBody2(body) {
   return trimmed;
 }
 async function requireParticipant(ctx, conversationId) {
-  const user = await requireUser(ctx);
+  const user = await requireMember(ctx);
   const convo = await ctx.db.get("conversations", conversationId);
   if (!convo)
     throw new AppError({
       code: "NOT_FOUND",
       message: "Conversation not found"
     });
-  if (convo.buyerId !== user._id && convo.sellerId !== user._id)
+  const roles = await withRoles(ctx, convo);
+  if (roles.buyerId !== user._id && roles.sellerId !== user._id)
     throw new AppError({ code: "FORBIDDEN", message: "Not your conversation" });
-  return { user, convo, isBuyer: convo.buyerId === user._id };
+  return { user, convo: roles, isBuyer: roles.buyerId === user._id };
 }
 async function appendMessage(ctx, convo, senderId, body, contractId, tipCoins) {
   await assertNotBlocked(ctx, convo.buyerId, convo.sellerId);
@@ -2334,12 +2460,12 @@ async function appendMessage(ctx, convo, senderId, body, contractId, tipCoins) {
     sellerUnread: senderIsBuyer
   });
   const [sender, recipient] = await Promise.all([
-    ctx.db.get("users", senderId),
-    ctx.db.get("users", senderIsBuyer ? convo.sellerId : convo.buyerId)
+    getProfile(ctx, senderId),
+    loadMemberById(ctx, senderIsBuyer ? convo.sellerId : convo.buyerId)
   ]);
   if (sender && recipient)
     await queueEmail(ctx, {
-      to: recipient,
+      to: emailRecipient(recipient),
       kind: "message",
       subject: `New message from ${publicSellerName(sender)}`,
       heading: "You have a new message",
@@ -2352,7 +2478,7 @@ async function summarize2(ctx, convo, me) {
   const isBuyer = convo.buyerId === me;
   const [listing, other] = await Promise.all([
     convo.listingId ? ctx.db.get("listings", convo.listingId) : null,
-    ctx.db.get("users", isBuyer ? convo.sellerId : convo.buyerId)
+    getProfile(ctx, isBuyer ? convo.sellerId : convo.buyerId)
   ]);
   const [imageUrl, avatarUrl] = await Promise.all([
     listing?.imageIds[0] ? ctx.storage.getUrl(listing.imageIds[0]) : null,
@@ -2366,7 +2492,7 @@ async function summarize2(ctx, convo, me) {
     lastFromMe: convo.lastSenderId === me,
     unread: isBuyer ? convo.buyerUnread : convo.sellerUnread,
     other: {
-      _id: other?._id ?? null,
+      _id: other?.userId ?? null,
       name: other ? publicSellerName(other) : "Deleted user",
       avatarUrl
     },
@@ -2380,7 +2506,7 @@ async function summarize2(ctx, convo, me) {
   };
 }
 async function collectStartTip(ctx, sellerId, buyerId, confirmed) {
-  const seller = await ctx.db.get("users", sellerId);
+  const seller = await getProfile(ctx, sellerId);
   const owed = dmTipCoins(seller?.settings);
   if (owed === 0) return 0;
   if (confirmed !== owed)
@@ -2392,11 +2518,11 @@ async function collectStartTip(ctx, sellerId, buyerId, confirmed) {
   return owed;
 }
 async function assertSellerAcceptsBuyer(ctx, sellerId, buyerId) {
-  const seller = await ctx.db.get("users", sellerId);
+  const seller = await getProfile(ctx, sellerId);
   if (acceptsNewMessages(seller?.settings)) return;
   const talking = await ctx.db.first(
     "conversations",
-    sql`where seller_id = ${sellerId}::uuid and buyer_id = ${buyerId}::uuid`
+    sql`where ((participant_one_id = ${sellerId}::uuid and participant_two_id = ${buyerId}::uuid) or (participant_one_id = ${buyerId}::uuid and participant_two_id = ${sellerId}::uuid))`
   );
   if (!talking)
     throw new AppError({
@@ -2420,7 +2546,7 @@ var start = mutation({
       });
     const existing = await ctx.db.first(
       "conversations",
-      sql`where listing_id = ${listingId}::uuid and buyer_id = ${user._id}::uuid`
+      sql`where listing_id = ${listingId}::uuid and (participant_one_id = ${user._id}::uuid or participant_two_id = ${user._id}::uuid)`
     );
     if (!existing) await assertSellerAcceptsBuyer(ctx, listing.sellerId, user._id);
     const paid = existing ? 0 : await collectStartTip(ctx, listing.sellerId, user._id, tip);
@@ -2428,8 +2554,8 @@ var start = mutation({
       "conversations",
       await ctx.db.insert("conversations", {
         listingId,
-        buyerId: user._id,
-        sellerId: listing.sellerId,
+        participantOneId: user._id,
+        participantTwoId: listing.sellerId,
         lastMessageAt: new Date(ctx.now()).toISOString(),
         lastMessagePreview: "",
         lastSenderId: user._id,
@@ -2442,7 +2568,7 @@ var start = mutation({
         code: "NOT_FOUND",
         message: "Conversation missing"
       });
-    await appendMessage(ctx, convo, user._id, text, void 0, paid || void 0);
+    await appendMessage(ctx, await withRoles(ctx, convo), user._id, text, void 0, paid || void 0);
     return convo._id;
   }
 });
@@ -2454,20 +2580,20 @@ var startWithSeller = mutation({
     const text = cleanBody2(body);
     if (sellerId === user._id)
       throw new AppError({ code: "BAD_REQUEST", message: "This is your own profile" });
-    const seller = await ctx.db.get("users", sellerId);
+    const seller = await getProfile(ctx, sellerId);
     if (!seller || seller.accountType !== "seller")
       throw new AppError({ code: "NOT_FOUND", message: "Seller not found" });
     const existing = await ctx.db.first(
       "conversations",
-      sql`where listing_id is null and buyer_id = ${user._id}::uuid and seller_id = ${sellerId}::uuid`
+      sql`where listing_id is null and ((participant_one_id = ${user._id}::uuid and participant_two_id = ${sellerId}::uuid) or (participant_one_id = ${sellerId}::uuid and participant_two_id = ${user._id}::uuid))`
     );
     if (!existing) await assertSellerAcceptsBuyer(ctx, sellerId, user._id);
     const paid = existing ? 0 : await collectStartTip(ctx, sellerId, user._id, tip);
     const convo = existing ?? await ctx.db.get(
       "conversations",
       await ctx.db.insert("conversations", {
-        buyerId: user._id,
-        sellerId,
+        participantOneId: user._id,
+        participantTwoId: sellerId,
         lastMessageAt: new Date(ctx.now()).toISOString(),
         lastMessagePreview: "",
         lastSenderId: user._id,
@@ -2477,7 +2603,7 @@ var startWithSeller = mutation({
     );
     if (!convo)
       throw new AppError({ code: "NOT_FOUND", message: "Conversation missing" });
-    await appendMessage(ctx, convo, user._id, text, void 0, paid || void 0);
+    await appendMessage(ctx, await withRoles(ctx, convo), user._id, text, void 0, paid || void 0);
     return convo._id;
   }
 });
@@ -2510,13 +2636,13 @@ var tipRequirement = query({
   handler: async (ctx, { sellerId, listingId }) => {
     const listing = listingId ? await ctx.db.get("listings", listingId) : null;
     const sellerRef = listing?.sellerId ?? sellerId;
-    const me = await getCurrentUserDoc(ctx);
+    const me = await getCurrentMember(ctx);
     if (!me || !sellerRef) return { coins: 0, alreadyTalking: false };
-    const seller = await ctx.db.get("users", sellerRef);
+    const seller = await getProfile(ctx, sellerRef);
     if (!seller) return { coins: 0, alreadyTalking: false };
     const talking = await ctx.db.first(
       "conversations",
-      listingId ? sql`where listing_id = ${listingId}::uuid and buyer_id = ${me._id}::uuid` : sql`where listing_id is null and buyer_id = ${me._id}::uuid and seller_id = ${seller._id}::uuid`
+      listingId ? sql`where listing_id = ${listingId}::uuid and (participant_one_id = ${me._id}::uuid or participant_two_id = ${me._id}::uuid)` : sql`where listing_id is null and ((participant_one_id = ${me._id}::uuid and participant_two_id = ${seller.userId}::uuid) or (participant_one_id = ${seller.userId}::uuid and participant_two_id = ${me._id}::uuid))`
     );
     return { coins: talking ? 0 : dmTipCoins(seller.settings), alreadyTalking: !!talking };
   }
@@ -2542,30 +2668,33 @@ var markRead = mutation({
 var inbox = query({
   args: {},
   handler: async (ctx) => {
-    const me = await getCurrentUserDoc(ctx);
+    const me = await getCurrentMember(ctx);
     if (!me) return [];
     const convos = await ctx.db.select(
       "conversations",
-      sql`where buyer_id = ${me._id}::uuid or seller_id = ${me._id}::uuid
+      sql`where participant_one_id = ${me._id}::uuid or participant_two_id = ${me._id}::uuid
           order by last_message_at desc, id desc limit ${INBOX_LIMIT}`
     );
-    return await Promise.all(convos.map((c2) => summarize2(ctx, c2, me._id)));
+    return await Promise.all(convos.map(async (c2) => summarize2(ctx, await withRoles(ctx, c2), me._id)));
   }
 });
 var unreadCount = query({
   args: {},
   handler: async (ctx) => {
-    const me = await getCurrentUserDoc(ctx);
+    const me = await getCurrentMember(ctx);
     if (!me) return 0;
     ctx.db.touch("conversations");
-    const n = await ctx.db.scalar(sql`
-      select (
-        (select count(*) from (select 1 from public.conversations
-          where buyer_id = ${me._id}::uuid and buyer_unread limit 10) b)
-        + (select count(*) from (select 1 from public.conversations
-          where seller_id = ${me._id}::uuid and seller_unread limit 10) s)
-      )::int`);
-    return Number(n);
+    const rows = await ctx.db.select(
+      "conversations",
+      sql`where (participant_one_id = ${me._id}::uuid or participant_two_id = ${me._id}::uuid)
+          and (buyer_unread or seller_unread) limit 20`
+    );
+    let n = 0;
+    for (const c2 of rows) {
+      const convo = await withRoles(ctx, c2);
+      if (convo.buyerId === me._id ? convo.buyerUnread : convo.sellerUnread) n++;
+    }
+    return n;
   }
 });
 var getConversation = query({
@@ -2575,9 +2704,9 @@ var getConversation = query({
     const summary = await summarize2(ctx, convo, user._id);
     const [presence, otherUser] = summary.other._id ? await Promise.all([
       ctx.db.first("presence", sql`where user_id = ${summary.other._id}::uuid`),
-      ctx.db.get("users", summary.other._id)
+      getProfile(ctx, summary.other._id)
     ]) : [null, null];
-    const mine7 = user.readReceipts !== false;
+    const mine7 = user.profile.readReceipts !== false;
     const shared = mine7 && !!otherUser && otherUser.readReceipts !== false;
     return {
       ...summary,
@@ -2942,7 +3071,7 @@ var CATEGORY_LABEL_SERVER = {
 var nowIso = (ctx) => new Date(ctx.now()).toISOString();
 var OPEN = /* @__PURE__ */ new Set(["awaiting_address", "ready_to_ship"]);
 async function getOrderAs(ctx, orderId, role, opts = {}) {
-  const me = role === "seller" && opts.pro ? await requireCapability(ctx, "list") : await requireUser(ctx);
+  const me = role === "seller" && opts.pro ? await requireCapability(ctx, "list") : await requireMember(ctx);
   const order = await ctx.db.get("orders", orderId);
   const mine7 = order && (role === "seller" ? order.sellerId : order.buyerId) === me._id;
   if (!order || !mine7)
@@ -2977,18 +3106,18 @@ async function createOrder(ctx, fields) {
     updatedAt: nowIso(ctx)
   });
   const [buyer, seller] = await Promise.all([
-    ctx.db.get("users", fields.buyerId),
-    ctx.db.get("users", fields.sellerId)
+    loadMemberById(ctx, fields.buyerId),
+    loadMemberById(ctx, fields.sellerId)
   ]);
   if (buyer)
     await queueEmail(ctx, {
-      to: buyer,
+      to: emailRecipient(buyer),
       kind: "order_placed",
       transactional: true,
       subject: `Your order: ${title}`,
       heading: "Thanks for your order",
       lines: [
-        `Your order for "${title}" is placed with ${seller ? publicSellerName(seller) : "the seller"}.`,
+        `Your order for "${title}" is placed with ${seller ? publicSellerName(seller.profile) : "the seller"}.`,
         shipTo ? "We have your shipping address on file." : "Add your shipping address so the seller can ship it."
       ],
       button: { label: "View order", path: "/orders" },
@@ -2996,7 +3125,7 @@ async function createOrder(ctx, fields) {
     });
   if (seller)
     await queueEmail(ctx, {
-      to: seller,
+      to: emailRecipient(seller),
       kind: "order_received",
       transactional: true,
       subject: `New order: ${title}`,
@@ -3010,12 +3139,12 @@ async function createOrder(ctx, fields) {
 async function liveOrderForListing(ctx, listingId) {
   return await ctx.db.first(
     "orders",
-    sql`where listing_id = ${listingId}::uuid and status <> 'cancelled'`
+    sql`where listing_id = ${listingId}::uuid and status <> 'refunded'`
   );
 }
 async function toView(ctx, o, role) {
   const [other, listing, contract] = await Promise.all([
-    ctx.db.get("users", role === "buyer" ? o.sellerId : o.buyerId),
+    getProfile(ctx, role === "buyer" ? o.sellerId : o.buyerId),
     o.listingId ? ctx.db.get("listings", o.listingId) : null,
     o.contractId ? ctx.db.get("contracts", o.contractId) : null
   ]);
@@ -3033,8 +3162,8 @@ async function toView(ctx, o, role) {
     customRequestId: o.customRequestId ?? null,
     imageUrl: imageId ? await ctx.storage.getUrl(imageId) : null,
     other: other ? {
-      _id: other._id,
-      name: role === "buyer" ? publicSellerName(other) : other.name || "Anonymous buyer",
+      _id: other.userId,
+      name: role === "buyer" ? publicSellerName(other) : other.displayName || "Anonymous buyer",
       avatarUrl: other.avatarStorageId ? await ctx.storage.getUrl(other.avatarStorageId) : null
     } : null,
     /** Full address only for the buyer; the seller sees it on the label */
@@ -3060,7 +3189,7 @@ async function toView(ctx, o, role) {
 var list2 = query({
   args: { role: roleValidator, paginationOpts: paginationOptsValidator },
   handler: async (ctx, { role, paginationOpts }) => {
-    const me = await getCurrentUserDoc(ctx);
+    const me = await getCurrentMember(ctx);
     if (!me) return { page: [], isDone: true, continueCursor: "" };
     const result = await ctx.db.paginate(
       "orders",
@@ -3080,7 +3209,7 @@ var list2 = query({
 var actionCount = query({
   args: {},
   handler: async (ctx) => {
-    const me = await getCurrentUserDoc(ctx);
+    const me = await getCurrentMember(ctx);
     if (!me) return 0;
     ctx.db.touch("orders");
     return Number(
@@ -3094,7 +3223,7 @@ var actionCount = query({
 var forListing = query({
   args: { listingId: v.id("listings") },
   handler: async (ctx, { listingId }) => {
-    const me = await getCurrentUserDoc(ctx);
+    const me = await getCurrentMember(ctx);
     const listing = await ctx.db.get("listings", listingId);
     if (!me || !listing || listing.sellerId !== me._id) return null;
     const order = await liveOrderForListing(ctx, listingId);
@@ -3104,18 +3233,18 @@ var forListing = query({
 var buyerChoices = query({
   args: { listingId: v.id("listings") },
   handler: async (ctx, { listingId }) => {
-    const me = await getCurrentUserDoc(ctx);
+    const me = await getCurrentMember(ctx);
     const listing = await ctx.db.get("listings", listingId);
     if (!me || !listing || listing.sellerId !== me._id) return [];
     ctx.db.touch("conversations", "users");
     const rows = await ctx.db.rows(sql`
-      select u.id, u.name, u.avatar_storage_id,
+      select p.user_id as id, p.display_name as name, p.avatar_storage_id,
              bool_or(c.listing_id = ${listingId}::uuid) as asked_about_it,
              max(c.last_message_at) as last_at
         from public.conversations c
-        join public.users u on u.id = c.buyer_id
+        join public.profiles p on p.user_id = c.buyer_id
        where c.seller_id = ${me._id}::uuid
-       group by u.id
+       group by p.user_id
        order by bool_or(c.listing_id = ${listingId}::uuid) desc, max(c.last_message_at) desc
        limit 30`);
     return await Promise.all(
@@ -3131,7 +3260,7 @@ var buyerChoices = query({
 var myAddresses = query({
   args: {},
   handler: async (ctx) => {
-    const me = await getCurrentUserDoc(ctx);
+    const me = await getCurrentMember(ctx);
     if (!me) return { shipTo: null, shipFrom: null };
     const [shipTo, shipFrom] = await Promise.all([
       getSavedAddress(ctx, me._id, "ship_to"),
@@ -3143,7 +3272,7 @@ var myAddresses = query({
 var sellListing = mutation({
   args: { listingId: v.id("listings"), buyerId: v.optional(v.id("users")) },
   handler: async (ctx, { listingId, buyerId }) => {
-    const me = await requireUser(ctx);
+    const me = await requireMember(ctx);
     const listing = await ctx.db.get("listings", listingId);
     if (!listing) throw new AppError({ code: "NOT_FOUND", message: "Listing not found" });
     if (listing.sellerId !== me._id)
@@ -3170,14 +3299,14 @@ var sellListing = mutation({
       });
     }
     await ctx.db.patch("listings", listingId, { status: "sold" });
-    await bumpStats(ctx, me._id, { salesCount: 1 });
+    await bumpSales(ctx, me._id, 1);
     return orderId;
   }
 });
 var cancel = mutation({
   args: { orderId: v.id("orders") },
   handler: async (ctx, { orderId }) => {
-    const me = await requireUser(ctx);
+    const me = await requireMember(ctx);
     const order = await ctx.db.get("orders", orderId);
     if (!order || order.buyerId !== me._id && order.sellerId !== me._id)
       throw new AppError({ code: "NOT_FOUND", message: "Order not found" });
@@ -3231,16 +3360,16 @@ var addTracking = mutation({
       trackingUpdatedAt: now,
       updatedAt: now
     });
-    const buyer = await ctx.db.get("users", order.buyerId);
+    const buyer = await loadMemberById(ctx, order.buyerId);
     if (buyer)
       await queueEmail(ctx, {
-        to: buyer,
+        to: emailRecipient(buyer),
         kind: "tracking",
         transactional: true,
         subject: updating ? `Updated tracking for ${order.title}` : `${order.title} has shipped`,
         heading: updating ? "Tracking number updated" : "Your order has shipped",
         lines: [
-          `${publicSellerName(me)} ${updating ? "updated the tracking number for" : "shipped"} "${order.title}".`,
+          `${publicSellerName(me.profile)} ${updating ? "updated the tracking number for" : "shipped"} "${order.title}".`,
           `${carrier} tracking number: ${code}`
         ],
         button: { label: "Track your order", path: "/orders" },
@@ -3279,8 +3408,8 @@ async function verified(raw2) {
 var _whoAmI = internalMutation({
   args: {},
   handler: async (ctx) => {
-    const me = await requireUser(ctx);
-    return { _id: me._id, accountType: me.accountType ?? null, role: me.role ?? null };
+    const me = await requireMember(ctx);
+    return { _id: me._id, accountType: me.profile.accountType ?? null, role: me.user.role ?? null };
   }
 });
 var _setShipTo = internalMutation({
@@ -3323,7 +3452,7 @@ var setShipTo = action({
 var _saveAddress = internalMutation({
   args: { kind: kindValidator, address: storedAddressValidator },
   handler: async (ctx, { kind, address }) => {
-    const me = await requireUser(ctx);
+    const me = await requireMember(ctx);
     await saveAddressRow(ctx, me._id, kind, address);
     return null;
   }
@@ -3440,7 +3569,7 @@ var get = query({
     ]);
     const authors = /* @__PURE__ */ new Map();
     await Promise.all(
-      [...new Set(comments2.map((m) => m.authorId))].map(async (id) => authors.set(id, await ctx.db.get("users", id)))
+      [...new Set(comments2.map((m) => m.authorId))].map(async (id) => authors.set(id, await getProfile(ctx, id)))
     );
     return {
       ...view(c2, listing),
@@ -3492,7 +3621,7 @@ var respond = mutation({
         ...c2.listingId ? { listingId: c2.listingId } : {}
       });
       await ctx.db.patch("orders", orderId, { contractId: c2._id });
-      await bumpStats(ctx, c2.sellerId, { salesCount: 1 });
+      await bumpSales(ctx, c2.sellerId, 1);
     }
     await ctx.db.patch("contracts", c2._id, {
       status: accept ? "accepted" : "rejected",
@@ -3501,16 +3630,16 @@ var respond = mutation({
       ...orderId ? { orderId } : {}
     });
     await appendMessage(ctx, convo, me._id, `${accept ? "Accepted" : "Rejected"} the contract: ${c2.itemTitle}`, c2._id);
-    const seller = await ctx.db.get("users", c2.sellerId);
+    const seller = await loadMemberById(ctx, c2.sellerId);
     if (seller)
       await queueEmail(ctx, {
-        to: seller,
+        to: emailRecipient(seller),
         kind: "contract_answered",
         transactional: true,
-        subject: `${publicSellerName(me)} ${accept ? "accepted" : "rejected"} your contract`,
+        subject: `${publicSellerName(me.profile)} ${accept ? "accepted" : "rejected"} your contract`,
         heading: accept ? "Contract accepted" : "Contract rejected",
         lines: [
-          `${publicSellerName(me)} ${accept ? "accepted" : "rejected"} your contract for "${c2.itemTitle}" (${money(c2.totalCents)}).`,
+          `${publicSellerName(me.profile)} ${accept ? "accepted" : "rejected"} your contract for "${c2.itemTitle}" (${money(c2.totalCents)}).`,
           ...accept ? ["It's now in your Orders, ready for you to ship."] : []
         ],
         button: accept ? { label: "View order", path: "/orders" } : { label: "Open messages", path: `/messages/${c2.conversationId}` },
@@ -3547,7 +3676,7 @@ var myListings = query({
   args: {},
   handler: async (ctx) => {
     ctx.db.touch("listings");
-    const me = await requireUser(ctx);
+    const me = await requireMember(ctx);
     const rows = await ctx.db.select(
       "listings",
       sql`where seller_id = ${me._id}::uuid and status = 'active' order by created_at desc limit 100`
@@ -3630,10 +3759,10 @@ async function validateLockedMedia(ctx, sellerId, media, coverCount, alreadyAtta
 var mine3 = query({
   args: {},
   handler: async (ctx) => {
-    ctx.db.touch("coinLedger", "users");
-    const me = await getCurrentUserDoc(ctx);
+    ctx.db.touch("coinMovements", "users");
+    const me = await getCurrentMember(ctx);
     if (!me) return null;
-    const rows = await ctx.db.select("coinLedger", sql`where user_id = ${me._id}::uuid order by created_at desc, id desc limit 50`);
+    const rows = await ctx.db.select("coinMovements", sql`where user_id = ${me._id}::uuid order by created_at desc, id desc limit 50`);
     const uniq = (ids) => [...new Set(ids.filter((x) => !!x))];
     const listings = new Map(
       await Promise.all(uniq(rows.map((r) => r.listingId)).map(async (id) => [id, await ctx.db.get("listings", id)]))
@@ -3664,11 +3793,11 @@ var mine3 = query({
     };
     const others = new Map(
       await Promise.all(
-        uniq(rows.map(otherId)).map(async (id) => [id, (await ctx.db.get("users", id))?.username ?? null])
+        uniq(rows.map(otherId)).map(async (id) => [id, (await getProfile(ctx, id))?.handle ?? null])
       )
     );
     return {
-      balance: me.coinBalance ?? 0,
+      balance: me.availableBalance,
       packs: COIN_PACKS,
       history: rows.map((r) => {
         const other = otherId(r);
@@ -3701,7 +3830,7 @@ var payListing = mutation({
     await ctx.db.patch("orders", orderId, { coinAmount: amount });
     await payCoins(ctx, me._id, listing.sellerId, amount, { buyer: "purchase", seller: "sale" }, { listingId, orderId, actorId: me._id });
     await ctx.db.patch("listings", listingId, { status: "sold" });
-    await bumpStats(ctx, listing.sellerId, { salesCount: 1 });
+    await bumpSales(ctx, listing.sellerId, 1);
     return orderId;
   }
 });
@@ -3720,19 +3849,19 @@ var payUnlock = mutation({
     const amount = coinsFor(listing.priceCents);
     await moveCoins(ctx, me._id, -UNLOCK_SERVICE_FEE_COINS, "service_fee", { listingId });
     await payCoins(ctx, me._id, listing.sellerId, amount, { buyer: "unlock", seller: "unlock_sale" }, { listingId, actorId: me._id });
-    const seller = await ctx.db.get("users", listing.sellerId);
+    const seller = await loadMemberById(ctx, listing.sellerId);
     if (existing) await ctx.db.patch("unlocks", existing._id, { status: "granted", requestedAt: now, grantedAt: now });
     else
       await ctx.db.insert("unlocks", { listingId, buyerId: me._id, sellerId: listing.sellerId, status: "granted", requestedAt: now, grantedAt: now });
-    await bumpStats(ctx, listing.sellerId, { salesCount: 1 });
+    await bumpSales(ctx, listing.sellerId, 1);
     if (seller)
       await queueEmail(ctx, {
-        to: seller,
+        to: emailRecipient(seller),
         kind: "coin_unlock",
         transactional: true,
-        subject: `${publicSellerName(me)} unlocked "${listing.title}"`,
+        subject: `${publicSellerName(me.profile)} unlocked "${listing.title}"`,
         heading: "You made a sale",
-        lines: [`${publicSellerName(me)} unlocked "${listing.title}" for ${formatCoins(amount)}.`],
+        lines: [`${publicSellerName(me.profile)} unlocked "${listing.title}" for ${formatCoins(amount)}.`],
         button: { label: "See your coins", path: "/coins" },
         dedupeKey: `coin_unlock:${listingId}:${me._id}:${now}`
       });
@@ -3745,10 +3874,13 @@ var grant = mutation({
     const admin2 = await requireAdmin(ctx);
     const n = Math.trunc(amount);
     if (!n || Math.abs(n) > GRANT_MAX) throw new AppError({ code: "BAD_REQUEST", message: `Enter 1 to ${GRANT_MAX.toLocaleString("en-US")} coins` });
-    const user = await ctx.db.first("users", sql`where username = ${username.trim().replace(/^@|^\//, "").toLowerCase()}`);
-    if (!user) throw new AppError({ code: "NOT_FOUND", message: "No member has that username" });
+    const handle = username.trim().replace(/^@|^\//, "").toLowerCase();
+    const [found] = await ctx.db.rows(sql`select user_id from public.profiles where handle = ${handle}::citext limit 1`);
+    if (!found) throw new AppError({ code: "NOT_FOUND", message: "No member has that username" });
+    const user = { _id: String(found.user_id) };
     const balance = await moveCoins(ctx, user._id, n, "grant", { actorId: admin2._id, note: note?.trim() || void 0 });
-    return { name: publicSellerName(user), balance };
+    const profile = await getProfile(ctx, user._id);
+    return { name: profile ? publicSellerName(profile) : "Unknown member", balance };
   }
 });
 
@@ -3787,7 +3919,7 @@ async function toCard(ctx, listing) {
   const saleType = listing.saleType ?? "fixed";
   const [imageUrl, seller, auction, sellerPlan] = await Promise.all([
     listing.imageIds[0] ? ctx.storage.getUrl(listing.imageIds[0]) : null,
-    ctx.db.get("users", listing.sellerId),
+    getProfile(ctx, listing.sellerId),
     saleType === "auction" ? getAuctionByListing(ctx, listing._id) : null,
     getPlan(ctx, listing.sellerId)
   ]);
@@ -3813,7 +3945,7 @@ async function toCard(ctx, listing) {
       const vid = (listing.paywall?.media ?? []).find((m) => m.kind === "video");
       return vid ? Math.max(0, Math.round(Number(vid.durationSec ?? 0))) : null;
     })(),
-    sellerUsername: seller?.username ?? null,
+    sellerUsername: seller?.handle ?? null,
     auction: auction ? {
       endsAt: auction.endsAt,
       bidCount: auction.bidCount,
@@ -3867,14 +3999,14 @@ var forListing2 = query({
     const auction = await getAuctionByListing(ctx, listingId);
     if (!auction) return null;
     const [me, bids] = await Promise.all([
-      getCurrentUserDoc(ctx),
+      getCurrentMember(ctx),
       ctx.db.select(
         "bids",
         sql`where auction_id = ${auction._id}::uuid order by created_at desc, id desc limit ${BID_HISTORY_LIMIT}`
       )
     ]);
     const bidders = await Promise.all(
-      bids.map((b) => ctx.db.get("users", b.bidderId))
+      bids.map((b) => b.bidderId ? getProfile(ctx, b.bidderId) : null)
     );
     return {
       _id: auction._id,
@@ -3961,7 +4093,7 @@ var closeDue = internalMutation({
 var relist = mutation({
   args: { listingId: v.id("listings"), durationHours: v.number() },
   handler: async (ctx, { listingId, durationHours }) => {
-    const user = await requireUser(ctx);
+    const user = await requireMember(ctx);
     const listing = await ctx.db.get("listings", listingId);
     if (!listing || listing.sellerId !== user._id)
       throw new AppError({ code: "FORBIDDEN", message: "Not your listing" });
@@ -4416,7 +4548,7 @@ function cleanListing(input) {
   };
 }
 async function requireOwnListing(ctx, listingId) {
-  const user = await requireUser(ctx);
+  const user = await requireMember(ctx);
   const listing = await ctx.db.get("listings", listingId);
   if (!listing)
     throw new AppError({ code: "NOT_FOUND", message: "Listing not found" });
@@ -4438,7 +4570,7 @@ var generateUploadUrl = mutation({
     visibility: v.optional(v.union(v.literal("public"), v.literal("private")))
   },
   handler: async (ctx, { visibility }) => {
-    const user = await requireUser(ctx);
+    const user = await requireMember(ctx);
     return await ctx.storage.generateUploadUrl(
       user._id,
       visibility ?? "public"
@@ -4525,7 +4657,7 @@ var browse = query({
     if (sellerConditions.length) {
       const match = sellerConditions.reduce((acc, f) => sql`${acc} and ${f}`);
       filters.push(
-        sql`exists (select 1 from public.users u where u.id = listings.seller_id and ${match})`
+        sql`exists (select 1 from public.profiles u where u.user_id = listings.seller_id and ${match})`
       );
     }
     const where = filters.reduce(
@@ -4573,13 +4705,13 @@ var get2 = query({
     const listing = await ctx.db.get("listings", listingId);
     if (!listing) return null;
     const [seller, imageUrls, me, auction, sellerStats] = await Promise.all([
-      ctx.db.get("users", listing.sellerId),
+      getProfile(ctx, listing.sellerId),
       Promise.all(listing.imageIds.map((id) => ctx.storage.getUrl(id))),
-      getCurrentUserDoc(ctx),
+      getCurrentMember(ctx),
       getAuctionByListing(ctx, listingId),
       getStats(ctx, listing.sellerId)
     ]);
-    if (listing.status === "hidden" && me?._id !== listing.sellerId && me?.role !== "admin") return null;
+    if (listing.status === "hidden" && me?._id !== listing.sellerId && me?.user.role !== "admin") return null;
     const { paywall, ...publicFields } = listing;
     return {
       ...publicFields,
@@ -4590,14 +4722,14 @@ var get2 = query({
         return url ? [{ id, url }] : [];
       }),
       seller: seller ? {
-        _id: seller._id,
+        _id: seller.userId,
         name: publicSellerName(seller),
         location: seller.location ?? null,
-        memberSince: seller._creationTime,
-        isPro: await getPlan(ctx, seller._id) === "pro",
+        memberSince: Date.parse(seller.createdAt),
+        isPro: await getPlan(ctx, seller.userId) === "pro",
         verified: !!seller.verified,
         avatarUrl: seller.avatarStorageId ? await ctx.storage.getUrl(seller.avatarStorageId) : null,
-        activeListings: await activeListingCount(ctx, seller._id),
+        activeListings: await activeListingCount(ctx, seller.userId),
         ...summarize(sellerStats)
       } : null,
       isOwner: me?._id === listing.sellerId
@@ -4840,9 +4972,7 @@ var setStatus = mutation({
         });
     }
     await ctx.db.patch("listings", listingId, { status });
-    await bumpStats(ctx, listing.sellerId, {
-      salesCount: status === "sold" ? 1 : -1
-    });
+    await bumpSales(ctx, listing.sellerId, status === "sold" ? 1 : -1);
     return null;
   }
 });
@@ -4920,8 +5050,8 @@ var create4 = mutation({
         message: "You can't send a request to yourself"
       });
     }
-    const seller = await ctx.db.get("users", args.sellerId);
-    if (!seller || seller.accountType !== "seller" && seller.role !== "admin") {
+    const seller = await loadMemberById(ctx, args.sellerId);
+    if (!seller || seller.profile.accountType !== "seller" && seller.user.role !== "admin") {
       throw new AppError({ code: "NOT_FOUND", message: "Seller not found" });
     }
     const size = args.size.trim();
@@ -4974,7 +5104,7 @@ var respond2 = mutation({
     note: v.optional(v.string())
   },
   handler: async (ctx, { requestId, action: action2, offerCents, note }) => {
-    const me = await requireUser(ctx);
+    const me = await requireMember(ctx);
     const req = await ctx.db.get("customRequests", requestId);
     const party = req ? partyOf(req, me._id) : null;
     if (!req || !party)
@@ -5019,7 +5149,7 @@ var respond2 = mutation({
 var list3 = query({
   args: { role: partyValidator, paginationOpts: paginationOptsValidator },
   handler: async (ctx, { role, paginationOpts }) => {
-    const me = await getCurrentUserDoc(ctx);
+    const me = await getCurrentMember(ctx);
     if (!me) return { page: [], isDone: true, continueCursor: "" };
     const result = await ctx.db.paginate(
       "customRequests",
@@ -5034,10 +5164,7 @@ var list3 = query({
       ...result,
       page: await Promise.all(
         result.page.map(async (r) => {
-          const other = await ctx.db.get(
-            "users",
-            role === "buyer" ? r.sellerId : r.buyerId
-          );
+          const other = await getProfile(ctx, role === "buyer" ? r.sellerId : r.buyerId);
           return {
             _id: r._id,
             category: r.category,
@@ -5053,7 +5180,7 @@ var list3 = query({
             myTurn: r.status === "pending" && r.offeredBy !== role,
             lastOfferByMe: r.offeredBy === role,
             other: other ? {
-              _id: other._id,
+              _id: other.userId,
               name: publicSellerName(other),
               avatarUrl: other.avatarStorageId ? await ctx.storage.getUrl(other.avatarStorageId) : null
             } : null
@@ -5081,7 +5208,7 @@ async function findFavorite(ctx, userId, listingId) {
 var isFavorite = query({
   args: { listingId: v.id("listings") },
   handler: async (ctx, { listingId }) => {
-    const me = await getCurrentUserDoc(ctx);
+    const me = await getCurrentMember(ctx);
     if (!me) return false;
     return !!await findFavorite(ctx, me._id, listingId);
   }
@@ -5089,7 +5216,7 @@ var isFavorite = query({
 var toggle2 = mutation({
   args: { listingId: v.id("listings") },
   handler: async (ctx, { listingId }) => {
-    const me = await requireUser(ctx);
+    const me = await requireMember(ctx);
     const listing = await ctx.db.get("listings", listingId);
     if (!listing)
       throw new AppError({ code: "NOT_FOUND", message: "Listing not found" });
@@ -5110,7 +5237,7 @@ var toggle2 = mutation({
 var mine4 = query({
   args: { paginationOpts: paginationOptsValidator },
   handler: async (ctx, { paginationOpts }) => {
-    const me = await requireUser(ctx);
+    const me = await requireMember(ctx);
     const result = await ctx.db.paginate(
       "favorites",
       {
@@ -5133,17 +5260,17 @@ var mine4 = query({
 var followedSellers = query({
   args: {},
   handler: async (ctx) => {
-    const me = await requireUser(ctx);
+    const me = await requireMember(ctx);
     const follows = await ctx.db.select(
       "follows",
       sql`where follower_id = ${me._id}::uuid and status = 'accepted' order by created_at limit 100`
     );
     const sellers = await Promise.all(
-      follows.map((f) => ctx.db.get("users", f.sellerId))
+      follows.map((f) => getProfile(ctx, f.sellerId))
     );
     return await Promise.all(
       sellers.filter((s) => s !== null).map(async (s) => ({
-        _id: s._id,
+        _id: s.userId,
         name: publicSellerName(s),
         verified: !!s.verified,
         avatarUrl: s.avatarStorageId ? await ctx.storage.getUrl(s.avatarStorageId) : null
@@ -5172,7 +5299,7 @@ async function findFollow(ctx, followerId, sellerId) {
 var isFollowing = query({
   args: { sellerId: v.id("users") },
   handler: async (ctx, { sellerId }) => {
-    const me = await getCurrentUserDoc(ctx);
+    const me = await getCurrentMember(ctx);
     if (!me) return "none";
     const f = await findFollow(ctx, me._id, sellerId);
     return !f ? "none" : f.status === "pending" ? "pending" : "following";
@@ -5181,38 +5308,37 @@ var isFollowing = query({
 var toggle3 = mutation({
   args: { sellerId: v.id("users") },
   handler: async (ctx, { sellerId }) => {
-    const me = await requireUser(ctx);
+    const me = await requireMember(ctx);
     if (me._id === sellerId)
       throw new AppError({
         code: "BAD_REQUEST",
         message: "You can't follow yourself"
       });
-    const target = await ctx.db.get("users", sellerId);
+    const target = await loadMemberById(ctx, sellerId);
     if (!target) throw new AppError({ code: "NOT_FOUND", message: "Member not found" });
     const existing = await findFollow(ctx, me._id, sellerId);
     if (!existing) {
       await assertNotBlocked(ctx, me._id, sellerId);
-      if (me.accountType === "seller" && me.role !== "admin") {
+      if (me.profile.accountType === "seller" && me.user.role !== "admin") {
         if (await getPlan(ctx, me._id) !== "pro")
           throw new AppError({ code: "FORBIDDEN", message: "Upgrade to Premium to follow buyers" });
-        if (target.accountType !== "buyer")
+        if (target.profile.accountType !== "buyer")
           throw new AppError({ code: "BAD_REQUEST", message: "Sellers can only follow buyers" });
-      } else if (target.accountType !== "seller" && target.role !== "admin") {
+      } else if (target.profile.accountType !== "seller" && target.user.role !== "admin") {
         throw new AppError({ code: "BAD_REQUEST", message: "Buyers can only follow sellers" });
       }
     }
     if (existing) {
       await ctx.db.delete("follows", existing._id);
-      if (existing.status === "accepted") await bumpStats(ctx, sellerId, { followerCount: -1 });
       return "none";
     }
     await ctx.db.insert("follows", { followerId: me._id, sellerId, status: "pending" });
     await queueEmail(ctx, {
-      to: target,
+      to: emailRecipient(target),
       kind: "follow_request",
-      subject: `${publicSellerName(me)} wants to follow you`,
+      subject: `${publicSellerName(me.profile)} wants to follow you`,
       heading: "New follow request",
-      lines: [`${publicSellerName(me)} sent you a follow request. Accept or delete it from your notifications.`],
+      lines: [`${publicSellerName(me.profile)} sent you a follow request. Accept or delete it from your notifications.`],
       button: { label: "View notifications", path: "/notifications" },
       dedupeKey: throttleKey(ctx, "follow_request", target._id, me._id)
     });
@@ -5222,25 +5348,23 @@ var toggle3 = mutation({
 var respond3 = mutation({
   args: { followerId: v.id("users"), accept: v.boolean() },
   handler: async (ctx, { followerId, accept }) => {
-    const me = await requireUser(ctx);
+    const me = await requireMember(ctx);
     const req = await findFollow(ctx, followerId, me._id);
     if (!req) throw new AppError({ code: "NOT_FOUND", message: "That follow request is gone" });
     if (!accept) {
       await ctx.db.delete("follows", req._id);
-      if (req.status === "accepted") await bumpStats(ctx, me._id, { followerCount: -1 });
       return null;
     }
     if (req.status === "pending") {
       await ctx.db.patch("follows", req._id, { status: "accepted" });
-      await bumpStats(ctx, me._id, { followerCount: 1 });
-      const follower = await ctx.db.get("users", followerId);
+      const follower = await loadMemberById(ctx, followerId);
       if (follower)
         await queueEmail(ctx, {
-          to: follower,
+          to: emailRecipient(follower),
           kind: "follow_accepted",
-          subject: `${publicSellerName(me)} accepted your follow request`,
+          subject: `${publicSellerName(me.profile)} accepted your follow request`,
           heading: "Follow request accepted",
-          lines: [`${publicSellerName(me)} accepted your follow request.`],
+          lines: [`${publicSellerName(me.profile)} accepted your follow request.`],
           button: { label: "View profile", path: `/seller/${me._id}` },
           dedupeKey: `follow_accepted:${req._id}`
         });
@@ -5251,7 +5375,7 @@ var respond3 = mutation({
 var feed = query({
   args: {},
   handler: async (ctx) => {
-    const me = await requireUser(ctx);
+    const me = await requireMember(ctx);
     ctx.db.touch("follows");
     const followingCount = Number(
       await ctx.db.scalar(sql`
@@ -5295,109 +5419,111 @@ function notificationEventsSql(recipients, since, withMessages = false) {
   const messages = withMessages ? sql`
       union all
       -- a new direct message; target is the conversation
-      select 'message', m.created_at, a.id,
-             coalesce(nullif(a.shop_name, ''), nullif(a.name, ''), 'Someone'), null, cv.id, null, rr.id
+      select 'message', m.created_at, a.user_id,
+             coalesce(nullif(a.shop_name, ''), nullif(a.display_name, ''), 'Someone'), null, cv.id, null, rr.id
         from public.messages m
         join public.conversations cv on cv.id = m.conversation_id
-        join public.users a on a.id = m.sender_id
-        cross join lateral (values (cv.buyer_id), (cv.seller_id)) rr (id)
+        join public.profiles a on a.user_id = m.sender_id
+        cross join lateral (values (cv.participant_one_id), (cv.participant_two_id)) rr (id)
        where rr.id = any(${r}) and rr.id <> m.sender_id and m.created_at > ${since}` : empty;
   return sql`
-      select 'follow' as kind, f.created_at as at, a.id as actor_id,
-             coalesce(nullif(a.shop_name, ''), nullif(a.name, ''), 'Someone') as actor,
+      select 'follow' as kind, f.created_at as at, a.user_id as actor_id,
+             coalesce(nullif(a.shop_name, ''), nullif(a.display_name, ''), 'Someone') as actor,
              f.status as title, null::uuid as target_id, null::int as amount, f.seller_id as recipient_id
-        from public.follows f join public.users a on a.id = f.follower_id
+        from public.follows f join public.profiles a on a.user_id = f.follower_id
        where f.seller_id = any(${r}) and f.created_at > ${since}
       union all
-      select 'bid', b.created_at, a.id, coalesce(nullif(a.shop_name, ''), nullif(a.name, ''), 'A bidder'),
+      select 'bid', b.created_at, a.user_id, coalesce(nullif(a.shop_name, ''), nullif(a.display_name, ''), 'A bidder'),
              l.title, l.id, b.amount_cents, au.seller_id
         from public.bids b
         join public.auctions au on au.id = b.auction_id
         join public.listings l on l.id = au.listing_id
-        left join public.users a on a.id = b.bidder_id
+        left join public.profiles a on a.user_id = b.bidder_id
        where au.seller_id = any(${r}) and b.bidder_id is distinct from au.seller_id and b.created_at > ${since}
       union all
       select 'auction_won', au.ends_at, null, null, l.title, l.id, au.current_bid_cents, au.high_bidder_id
         from public.auctions au join public.listings l on l.id = au.listing_id
        where au.high_bidder_id = any(${r}) and au.status = 'ended' and au.ends_at > ${since}
       union all
-      select 'custom_request', c.created_at, a.id,
-             coalesce(nullif(a.name, ''), 'Anonymous buyer'), null, c.id, c.offer_cents, c.seller_id
-        from public.custom_requests c join public.users a on a.id = c.buyer_id
+      select 'custom_request', c.created_at, a.user_id,
+             coalesce(nullif(a.display_name, ''), 'Anonymous buyer'), null, c.id, c.offer_cents, c.seller_id
+        from public.custom_requests c join public.profiles a on a.user_id = c.buyer_id
        where c.seller_id = any(${r}) and c.created_at > ${since}
       union all
-      select 'custom_answered', c.updated_at, a.id,
-             coalesce(nullif(a.shop_name, ''), nullif(a.name, ''), 'The seller'), c.status, c.id, c.offer_cents, c.buyer_id
-        from public.custom_requests c join public.users a on a.id = c.seller_id
+      select 'custom_answered', c.updated_at, a.user_id,
+             coalesce(nullif(a.shop_name, ''), nullif(a.display_name, ''), 'The seller'), c.status, c.id, c.offer_cents, c.buyer_id
+        from public.custom_requests c join public.profiles a on a.user_id = c.seller_id
        where c.buyer_id = any(${r}) and c.status in ('accepted', 'declined') and c.updated_at > ${since}
       union all
-      select 'unlock_request', u.requested_at, a.id,
-             coalesce(nullif(a.name, ''), 'Anonymous buyer'), l.title, l.id, null, u.seller_id
+      select 'unlock_request', u.requested_at, a.user_id,
+             coalesce(nullif(a.display_name, ''), 'Anonymous buyer'), l.title, l.id, null, u.seller_id
         from public.unlocks u
-        join public.users a on a.id = u.buyer_id
+        join public.profiles a on a.user_id = u.buyer_id
         join public.listings l on l.id = u.listing_id
        where u.seller_id = any(${r}) and u.status = 'pending' and u.requested_at > ${since}
       union all
-      select 'unlock_granted', u.requested_at, a.id,
-             coalesce(nullif(a.shop_name, ''), nullif(a.name, ''), 'The seller'), l.title, l.id, null, u.buyer_id
+      select 'unlock_granted', u.requested_at, a.user_id,
+             coalesce(nullif(a.shop_name, ''), nullif(a.display_name, ''), 'The seller'), l.title, l.id, null, u.buyer_id
         from public.unlocks u
-        join public.users a on a.id = u.seller_id
+        join public.profiles a on a.user_id = u.seller_id
         join public.listings l on l.id = u.listing_id
        where u.buyer_id = any(${r}) and u.status = 'granted' and u.requested_at > ${since}
       union all
-      select 'review', r.updated_at, a.id,
-             coalesce(nullif(a.shop_name, ''), nullif(a.name, ''), 'A buyer'), null, null, r.rating, r.seller_id
-        from public.reviews r join public.users a on a.id = r.reviewer_id
-       where r.seller_id = any(${r}) and r.updated_at > ${since}
+      select 'review', r.updated_at, a.user_id,
+             coalesce(nullif(a.shop_name, ''), nullif(a.display_name, ''), 'A buyer'), null, null, r.rating, r.reviewee_id
+        from public.reviews r join public.profiles a on a.user_id = r.reviewer_id
+       where r.reviewee_id = any(${r}) and r.updated_at > ${since}
       union all
-      select 'post_like', pl.created_at, a.id,
-             coalesce(nullif(a.shop_name, ''), nullif(a.name, ''), 'Someone'), null, p.id, null, p.author_id
+      select 'post_like', pl.created_at, a.user_id,
+             coalesce(nullif(a.shop_name, ''), nullif(a.display_name, ''), 'Someone'), null, p.id, null, p.author_id
         from public.post_likes pl
         join public.posts p on p.id = pl.post_id
-        join public.users a on a.id = pl.user_id
+        join public.profiles a on a.user_id = pl.user_id
        where p.author_id = any(${r}) and pl.user_id <> p.author_id and pl.created_at > ${since}
       union all
-      select 'post_comment', pc.created_at, a.id,
-             coalesce(nullif(a.shop_name, ''), nullif(a.name, ''), 'Someone'), null, p.id, null, p.author_id
+      select 'post_comment', pc.created_at, a.user_id,
+             coalesce(nullif(a.shop_name, ''), nullif(a.display_name, ''), 'Someone'), null, p.id, null, p.author_id
         from public.post_comments pc
         join public.posts p on p.id = pc.post_id
-        join public.users a on a.id = pc.author_id
+        join public.profiles a on a.user_id = pc.author_id
        where p.author_id = any(${r}) and pc.author_id <> p.author_id and pc.created_at > ${since}
       union all
       -- someone liked a comment of mine; title carries the post author's id so the link can open that profile
-      select 'comment_like', cl.created_at, a.id,
-             coalesce(nullif(a.shop_name, ''), nullif(a.name, ''), 'Someone'), p.author_id::text, p.id, null, pc.author_id
+      select 'comment_like', cl.created_at, a.user_id,
+             coalesce(nullif(a.shop_name, ''), nullif(a.display_name, ''), 'Someone'), p.author_id::text, p.id, null, pc.author_id
         from public.post_comment_likes cl
         join public.post_comments pc on pc.id = cl.comment_id
         join public.posts p on p.id = pc.post_id
-        join public.users a on a.id = cl.user_id
+        join public.profiles a on a.user_id = cl.user_id
        where pc.author_id = any(${r}) and cl.user_id <> pc.author_id and cl.created_at > ${since}
       union all
       -- a seller sent me a contract; target is the conversation
-      select 'contract_sent', k.created_at, a.id,
-             coalesce(nullif(a.shop_name, ''), nullif(a.name, ''), 'The seller'), k.item_title, k.conversation_id, k.total_cents, k.buyer_id
-        from public.contracts k join public.users a on a.id = k.seller_id
+      select 'contract_sent', k.created_at, a.user_id,
+             coalesce(nullif(a.shop_name, ''), nullif(a.display_name, ''), 'The seller'), k.item_title, k.conversation_id, k.total_cents, k.buyer_id
+        from public.contracts k join public.profiles a on a.user_id = k.seller_id
        where k.buyer_id = any(${r}) and k.created_at > ${since}
       union all
       -- the buyer accepted or rejected my contract; title is the answer
-      select 'contract_answered', k.responded_at, a.id,
-             coalesce(nullif(a.name, ''), 'The buyer'), k.status, k.conversation_id, k.total_cents, k.seller_id
-        from public.contracts k join public.users a on a.id = k.buyer_id
+      select 'contract_answered', k.responded_at, a.user_id,
+             coalesce(nullif(a.display_name, ''), 'The buyer'), k.status, k.conversation_id, k.total_cents, k.seller_id
+        from public.contracts k join public.profiles a on a.user_id = k.buyer_id
        where k.seller_id = any(${r}) and k.status in ('accepted', 'rejected') and k.responded_at > ${since}
       union all
-      select 'contract_comment', cc.created_at, a.id,
-             coalesce(nullif(a.shop_name, ''), nullif(a.name, ''), 'Someone'), k.item_title, k.conversation_id, null, rr.id
+      select 'contract_comment', cc.created_at, a.user_id,
+             coalesce(nullif(a.shop_name, ''), nullif(a.display_name, ''), 'Someone'), k.item_title, k.conversation_id, null, rr.id
         from public.contract_comments cc
         join public.contracts k on k.id = cc.contract_id
-        join public.users a on a.id = cc.author_id
+        join public.profiles a on a.user_id = cc.author_id
         cross join lateral (values (k.buyer_id), (k.seller_id)) rr (id)
        where rr.id = any(${r}) and cc.author_id <> rr.id and cc.created_at > ${since}
       union all
       -- the seller added or changed the tracking number on my order
-      select 'tracking', o.tracking_updated_at, a.id,
-             coalesce(nullif(a.shop_name, ''), nullif(a.name, ''), 'The seller'), o.title, o.id, null, o.buyer_id
-        from public.orders o join public.users a on a.id = o.seller_id
-       where o.buyer_id = any(${r}) and o.tracking_updated_at > ${since}${messages}`;
+      select 'tracking', s.updated_at, a.user_id,
+             coalesce(nullif(a.shop_name, ''), nullif(a.display_name, ''), 'The seller'), o.title, o.id, null, o.buyer_id
+        from public.shipments s
+        join public.orders o on o.id = s.order_id
+        join public.profiles a on a.user_id = o.seller_id
+       where o.buyer_id = any(${r}) and s.updated_at > ${since}${messages}`;
 }
 
 // supabase/functions/_shared/modules/notifications.ts
@@ -5428,8 +5554,8 @@ async function recentFor(ctx, userId) {
   const avatars = /* @__PURE__ */ new Map();
   await Promise.all(
     actorIds.map(async (id) => {
-      const u = await ctx.db.get("users", id);
-      avatars.set(id, u?.avatarStorageId ? await ctx.storage.getUrl(u.avatarStorageId) : null);
+      const p = await getProfile(ctx, id);
+      avatars.set(id, p?.avatarStorageId ? await ctx.storage.getUrl(p.avatarStorageId) : null);
     })
   );
   return rows.map((r) => ({
@@ -5445,7 +5571,7 @@ async function recentFor(ctx, userId) {
 }
 async function seenAt(ctx, userId) {
   const [row] = await ctx.db.rows(
-    sql`select notifications_seen_at from public.users where id = ${userId}::uuid`
+    sql`select notifications_seen_at from public.profiles where user_id = ${userId}::uuid`
   );
   const value = row?.notifications_seen_at;
   return value ? new Date(value).getTime() : 0;
@@ -5453,7 +5579,7 @@ async function seenAt(ctx, userId) {
 var list4 = query({
   args: {},
   handler: async (ctx) => {
-    const me = await getCurrentUserDoc(ctx);
+    const me = await getCurrentMember(ctx);
     if (!me) return null;
     const [items, seen] = await Promise.all([
       recentFor(ctx, me._id),
@@ -5465,7 +5591,7 @@ var list4 = query({
 var unreadCount2 = query({
   args: {},
   handler: async (ctx) => {
-    const me = await getCurrentUserDoc(ctx);
+    const me = await getCurrentMember(ctx);
     if (!me) return 0;
     const [items, seen] = await Promise.all([
       recentFor(ctx, me._id),
@@ -5477,9 +5603,9 @@ var unreadCount2 = query({
 var markSeen = mutation({
   args: {},
   handler: async (ctx) => {
-    const me = await requireUser(ctx);
+    const me = await requireMember(ctx);
     await ctx.db.rows(
-      sql`update public.users set notifications_seen_at = now() where id = ${me._id}::uuid`
+      sql`update public.profiles set notifications_seen_at = now() where user_id = ${me._id}::uuid`
     );
     return null;
   }
@@ -5517,7 +5643,7 @@ var feed2 = query({
     authorId: v.optional(v.id("users"))
   },
   handler: async (ctx, { filter, sort, paginationOpts, authorId }) => {
-    const me = await getCurrentUserDoc(ctx);
+    const me = await getCurrentMember(ctx);
     const order = sort === "popular" ? [
       { column: "like_count", cast: "int" },
       { column: "created_at", cast: "timestamptz" }
@@ -5528,7 +5654,7 @@ var feed2 = query({
         where: [
           filter === "all" ? null : sql`kind = ${filter}`,
           authorId ? sql`author_id = ${authorId}::uuid` : null,
-          me?.role === "admin" ? null : sql`not hidden`
+          me?.user.role === "admin" ? null : sql`not hidden`
         ].filter((w) => w !== null).reduce((acc, w) => acc ? sql`${acc} and ${w}` : w, void 0),
         order,
         direction: "desc"
@@ -5603,10 +5729,10 @@ var repostListing = mutation({
 var remove3 = mutation({
   args: { postId: v.id("posts") },
   handler: async (ctx, { postId }) => {
-    const me = await requireUser(ctx);
+    const me = await requireMember(ctx);
     const post = await ctx.db.get("posts", postId);
     if (!post) return null;
-    if (post.authorId !== me._id && me.role !== "admin") {
+    if (post.authorId !== me._id && me.user.role !== "admin") {
       throw new AppError({ code: "FORBIDDEN", message: "Not your post" });
     }
     await deletePostCascade(ctx, post);
@@ -5616,7 +5742,7 @@ var remove3 = mutation({
 var toggleLike2 = mutation({
   args: { postId: v.id("posts") },
   handler: async (ctx, { postId }) => {
-    const me = await requireUser(ctx);
+    const me = await requireMember(ctx);
     const post = await ctx.db.get("posts", postId);
     if (!post)
       throw new AppError({ code: "NOT_FOUND", message: "Post not found" });
@@ -5643,11 +5769,11 @@ var listComments = query({
     paginationOpts: paginationOptsValidator
   },
   handler: async (ctx, { postId, parentId, paginationOpts }) => {
-    const me = await getCurrentUserDoc(ctx);
+    const me = await getCurrentMember(ctx);
     const result = await ctx.db.paginate(
       "postComments",
       {
-        where: sql`${parentId ? sql`post_id = ${postId}::uuid and parent_id = ${parentId}::uuid` : sql`post_id = ${postId}::uuid and parent_id is null`}${me?.role === "admin" ? empty : sql` and not hidden`}`,
+        where: sql`${parentId ? sql`post_id = ${postId}::uuid and parent_id = ${parentId}::uuid` : sql`post_id = ${postId}::uuid and parent_id is null`}${me?.user.role === "admin" ? empty : sql` and not hidden`}`,
         order: [{ column: "created_at", cast: "timestamptz" }],
         // Newest comments first; replies read top to bottom in order
         direction: parentId ? "asc" : "desc"
@@ -5680,7 +5806,7 @@ var listComments = query({
           likedByMe: liked.has(c2._id),
           likers: likers2.get(c2._id) ?? [],
           author: await loadFeedAuthor(ctx, c2.authorId),
-          canDelete: !!me && (me._id === c2.authorId || me.role === "admin")
+          canDelete: !!me && (me._id === c2.authorId || me.user.role === "admin")
         }))
       )
     };
@@ -5703,7 +5829,7 @@ var addComment2 = mutation({
   handler: async (ctx, { postId, body, parentId }) => {
     const me = await requireCapability(ctx, "post");
     const post = await ctx.db.get("posts", postId);
-    if (!post || post.hidden && me.role !== "admin")
+    if (!post || post.hidden && me.user.role !== "admin")
       throw new AppError({ code: "NOT_FOUND", message: "Post not found" });
     let parent = null;
     if (parentId) {
@@ -5736,10 +5862,10 @@ var addComment2 = mutation({
 var removeComment2 = mutation({
   args: { commentId: v.id("postComments") },
   handler: async (ctx, { commentId }) => {
-    const me = await requireUser(ctx);
+    const me = await requireMember(ctx);
     const comment2 = await ctx.db.get("postComments", commentId);
     if (!comment2) return null;
-    if (comment2.authorId !== me._id && me.role !== "admin") {
+    if (comment2.authorId !== me._id && me.user.role !== "admin") {
       throw new AppError({ code: "FORBIDDEN", message: "Not your comment" });
     }
     const removed = 1 + (comment2.parentId ? 0 : comment2.replyCount ?? 0);
@@ -5762,7 +5888,7 @@ var removeComment2 = mutation({
 var toggleCommentLike = mutation({
   args: { commentId: v.id("postComments") },
   handler: async (ctx, { commentId }) => {
-    const me = await requireUser(ctx);
+    const me = await requireMember(ctx);
     const comment2 = await ctx.db.get("postComments", commentId);
     if (!comment2)
       throw new AppError({ code: "NOT_FOUND", message: "Comment not found" });
@@ -5810,7 +5936,7 @@ async function vapidKeys(ctx) {
 var publicKey = mutation({
   args: {},
   handler: async (ctx) => {
-    await requireUser(ctx);
+    await requireMember(ctx);
     const { publicKey: jwk } = await vapidKeys(ctx);
     const x = b64urlToBytes(jwk.x);
     const y = b64urlToBytes(jwk.y);
@@ -5820,11 +5946,11 @@ var publicKey = mutation({
 var subscribe = mutation({
   args: { endpoint: v.string(), p256dh: v.string(), auth: v.string() },
   handler: async (ctx, { endpoint, p256dh, auth }) => {
-    const me = await requireUser(ctx);
+    const me = await requireMember(ctx);
     if (!/^https:\/\//.test(endpoint) || endpoint.length > 1e3 || !p256dh || p256dh.length > 200 || !auth || auth.length > 100)
       throw new AppError({ code: "BAD_REQUEST", message: "This browser sent an invalid push address" });
     const [{ n }] = await ctx.db.rows(sql`select count(*)::int as n from public.push_subscriptions where user_id = ${me._id}::uuid`);
-    if (Number(n) === 0) await ctx.db.rows(sql`update public.users set push_checked_at = now() where id = ${me._id}::uuid`);
+    if (Number(n) === 0) await ctx.db.rows(sql`update public.profiles set push_checked_at = now() where user_id = ${me._id}::uuid`);
     await ctx.db.rows(sql`
       insert into public.push_subscriptions (user_id, endpoint, p256dh, auth)
       values (${me._id}::uuid, ${endpoint}, ${p256dh}, ${auth})
@@ -5841,7 +5967,7 @@ var subscribe = mutation({
 var unsubscribe = mutation({
   args: { endpoint: v.string() },
   handler: async (ctx, { endpoint }) => {
-    const me = await requireUser(ctx);
+    const me = await requireMember(ctx);
     await ctx.db.rows(sql`delete from public.push_subscriptions where endpoint = ${endpoint} and user_id = ${me._id}::uuid`);
     return null;
   }
@@ -5943,7 +6069,7 @@ var submit2 = mutation({
     signature: v.string()
   },
   handler: async (ctx, args) => {
-    const me = await getCurrentUserDoc(ctx);
+    const me = await getCurrentMember(ctx);
     const description = args.description.trim();
     const reporterName = args.reporterName.trim();
     const reporterEmail = args.reporterEmail.trim().toLowerCase();
@@ -6041,7 +6167,7 @@ async function describeTarget(ctx, kind, id) {
   if (kind === "post") {
     const p = await ctx.db.get("posts", id);
     if (!p) return { exists: false, label: "Post (already removed)", path: null };
-    const a = await ctx.db.get("users", p.authorId);
+    const a = await getProfile(ctx, p.authorId);
     return {
       exists: true,
       label: `Post by ${a ? publicSellerName(a) : "a deleted user"}: ${p.body.slice(0, 80)}`,
@@ -6059,9 +6185,9 @@ async function describeTarget(ctx, kind, id) {
     };
   }
   if (kind === "profile") {
-    const u = await ctx.db.get("users", id);
+    const u = await getProfile(ctx, id);
     if (!u) return { exists: false, label: "Profile (deleted)", path: null };
-    return { exists: true, label: `Profile: ${publicSellerName(u)}`, path: `/seller/${u._id}` };
+    return { exists: true, label: `Profile: ${publicSellerName(u)}`, path: `/seller/${u.userId}` };
   }
   return null;
 }
@@ -6098,8 +6224,8 @@ var adminOpen = query({
 var adminCounts = query({
   args: {},
   handler: async (ctx) => {
-    const me = await getCurrentUserDoc(ctx);
-    if (me?.role !== "admin") return null;
+    const me = await getCurrentMember(ctx);
+    if (me?.user.role !== "admin") return null;
     ctx.db.touch("contentReports");
     const rows = await ctx.db.rows(sql`
       select count(*)::int as open,
@@ -6156,10 +6282,10 @@ __export(reviews_exports, {
   save: () => save
 });
 var BODY_MAX = 1e3;
-async function findReview(ctx, sellerId, reviewerId) {
+async function findReview(ctx, revieweeId, reviewerId) {
   return await ctx.db.first(
     "reviews",
-    sql`where seller_id = ${sellerId}::uuid and reviewer_id = ${reviewerId}::uuid`
+    sql`where reviewee_id = ${revieweeId}::uuid and reviewer_id = ${reviewerId}::uuid`
   );
 }
 var listForSeller = query({
@@ -6168,7 +6294,7 @@ var listForSeller = query({
     const result = await ctx.db.paginate(
       "reviews",
       {
-        where: sql`seller_id = ${sellerId}::uuid`,
+        where: sql`reviewee_id = ${sellerId}::uuid`,
         order: [{ column: "created_at", cast: "timestamptz" }],
         direction: "desc"
       },
@@ -6178,14 +6304,14 @@ var listForSeller = query({
       ...result,
       page: await Promise.all(
         result.page.map(async (r) => {
-          const reviewer = await ctx.db.get("users", r.reviewerId);
+          const reviewer = await getProfile(ctx, r.reviewerId);
           return {
             _id: r._id,
             rating: r.rating,
-            body: r.body,
+            body: r.comment ?? "",
             updatedAt: r.updatedAt,
             reviewer: reviewer ? {
-              _id: reviewer._id,
+              _id: reviewer.userId,
               name: publicSellerName(reviewer),
               avatarUrl: reviewer.avatarStorageId ? await ctx.storage.getUrl(reviewer.avatarStorageId) : null
             } : null
@@ -6211,14 +6337,14 @@ var listByReviewer = query({
       ...result,
       page: await Promise.all(
         result.page.map(async (r) => {
-          const seller = await ctx.db.get("users", r.sellerId);
+          const seller = await getProfile(ctx, r.revieweeId);
           return {
             _id: r._id,
             rating: r.rating,
-            body: r.body,
+            body: r.comment ?? "",
             updatedAt: r.updatedAt,
             seller: seller ? {
-              _id: seller._id,
+              _id: seller.userId,
               name: publicSellerName(seller),
               avatarUrl: seller.avatarStorageId ? await ctx.storage.getUrl(seller.avatarStorageId) : null
             } : null
@@ -6231,7 +6357,7 @@ var listByReviewer = query({
 var myReview = query({
   args: { sellerId: v.id("users") },
   handler: async (ctx, { sellerId }) => {
-    const me = await getCurrentUserDoc(ctx);
+    const me = await getCurrentMember(ctx);
     if (!me) return null;
     const [can, eligible, review3] = await Promise.all([
       getCapabilities(ctx, me),
@@ -6240,7 +6366,7 @@ var myReview = query({
     ]);
     return {
       eligible: can.buy && eligible,
-      review: review3 ? { rating: review3.rating, body: review3.body } : null
+      review: review3 ? { rating: review3.rating, body: review3.comment ?? "" } : null
     };
   }
 });
@@ -6269,19 +6395,17 @@ var save = mutation({
     if (existing) {
       await ctx.db.patch("reviews", existing._id, {
         rating,
-        body: text,
+        comment: text,
         updatedAt
       });
-      await bumpStats(ctx, sellerId, { ratingSum: rating - existing.rating });
     } else {
       await ctx.db.insert("reviews", {
-        sellerId,
+        revieweeId: sellerId,
         reviewerId: me._id,
         rating,
-        body: text,
+        comment: text,
         updatedAt
       });
-      await bumpStats(ctx, sellerId, { reviewCount: 1, ratingSum: rating });
     }
     return null;
   }
@@ -6289,14 +6413,10 @@ var save = mutation({
 var remove4 = mutation({
   args: { sellerId: v.id("users") },
   handler: async (ctx, { sellerId }) => {
-    const me = await requireUser(ctx);
+    const me = await requireMember(ctx);
     const existing = await findReview(ctx, sellerId, me._id);
     if (!existing) return null;
     await ctx.db.delete("reviews", existing._id);
-    await bumpStats(ctx, sellerId, {
-      reviewCount: -1,
-      ratingSum: -existing.rating
-    });
     return null;
   }
 });
@@ -6590,7 +6710,7 @@ var FEATURED_SELLERS = 8;
 var mine5 = query({
   args: {},
   handler: async (ctx) => {
-    const me = await getCurrentUserDoc(ctx);
+    const me = await getCurrentMember(ctx);
     if (!me) return null;
     const sub = await getSubscription(ctx, me._id);
     const isPro = isProActive(sub, ctx.now());
@@ -6600,7 +6720,7 @@ var mine5 = query({
       limits: PLAN_LIMITS[plan],
       status: sub?.status ?? null,
       expiresAt: isPro && sub ? sub.expiresAt : null,
-      isAdmin: me.role === "admin"
+      isAdmin: me.user.role === "admin"
     };
   }
 });
@@ -6613,8 +6733,8 @@ var requestPro = mutation({
     payAnotherWay: v.optional(v.boolean())
   },
   handler: async (ctx, { note, months, payAnotherWay }) => {
-    const user = await requireUser(ctx);
-    if (user.accountType !== "seller")
+    const user = await requireMember(ctx);
+    if (user.profile.accountType !== "seller")
       throw new AppError({
         code: "BAD_REQUEST",
         message: "Pro is for sellers. Become a seller first."
@@ -6653,7 +6773,7 @@ var requestPro = mutation({
 var cancelRequest = mutation({
   args: {},
   handler: async (ctx) => {
-    const user = await requireUser(ctx);
+    const user = await requireMember(ctx);
     const sub = await getSubscription(ctx, user._id);
     if (!sub || sub.status !== "pending")
       throw new AppError({
@@ -6694,12 +6814,12 @@ var adminList = query({
       ...result,
       page: await Promise.all(
         result.page.map(async (s) => {
-          const user = await ctx.db.get("users", s.userId);
+          const user = await loadMemberById(ctx, s.userId);
           return {
             _id: s._id,
             userId: s.userId,
-            sellerName: user ? publicSellerName(user) : "Deleted user",
-            email: user?.email ?? null,
+            sellerName: user ? publicSellerName(user.profile) : "Deleted user",
+            email: user?.user.email ?? null,
             requestedAt: s.requestedAt,
             expiresAt: s.expiresAt || null,
             isCurrentlyPro: isProActive(
@@ -6846,7 +6966,7 @@ var request = mutation({
 var pendingForListing = query({
   args: { listingId: v.id("listings") },
   handler: async (ctx, { listingId }) => {
-    const me = await getCurrentUserDoc(ctx);
+    const me = await getCurrentMember(ctx);
     const listing = await ctx.db.get("listings", listingId);
     if (!me || !listing || listing.sellerId !== me._id) return [];
     const rows = await ctx.db.select(
@@ -6854,7 +6974,7 @@ var pendingForListing = query({
       sql`where listing_id = ${listingId}::uuid and status = 'pending' order by created_at, id limit ${PENDING_LIMIT}`
     );
     const buyers = await Promise.all(
-      rows.map((r) => ctx.db.get("users", r.buyerId))
+      rows.map((r) => getProfile(ctx, r.buyerId))
     );
     return rows.map((r, i) => {
       const buyer = buyers[i];
@@ -6869,7 +6989,7 @@ var pendingForListing = query({
 var respond4 = mutation({
   args: { unlockId: v.id("unlocks"), grant: v.boolean() },
   handler: async (ctx, { unlockId, grant: grant2 }) => {
-    const user = await requireUser(ctx);
+    const user = await requireMember(ctx);
     const unlock = await ctx.db.get("unlocks", unlockId);
     if (!unlock)
       throw new AppError({ code: "NOT_FOUND", message: "Request not found" });
@@ -6880,7 +7000,7 @@ var respond4 = mutation({
       status: grant2 ? "granted" : "declined",
       ...grant2 ? { grantedAt: new Date(ctx.now()).toISOString() } : {}
     });
-    if (grant2) await bumpStats(ctx, unlock.sellerId, { salesCount: 1 });
+    if (grant2) await bumpSales(ctx, unlock.sellerId, 1);
     return null;
   }
 });
@@ -6893,7 +7013,7 @@ __export(users_exports, {
   findMembers: () => findMembers,
   finishSignup: () => finishSignup,
   getCurrentUser: () => getCurrentUser,
-  getProfile: () => getProfile,
+  getProfile: () => getProfile2,
   idByUsername: () => idByUsername,
   menu: () => menu,
   myAccess: () => myAccess,
@@ -6911,7 +7031,7 @@ __export(users_exports, {
   topSellers: () => topSellers,
   updateBuyerDetails: () => updateBuyerDetails,
   updateCurrentUser: () => updateCurrentUser,
-  updateProfile: () => updateProfile,
+  updateProfile: () => updateProfile2,
   updateSellerDetails: () => updateSellerDetails,
   updateSettings: () => updateSettings,
   usernameAvailable: () => usernameAvailable
@@ -6991,7 +7111,7 @@ var updateCurrentUser = mutation({
         message: "User not logged in"
       });
     }
-    const existing = await getCurrentUserDoc(ctx);
+    const existing = await getCurrentMember(ctx);
     if (existing) return existing._id;
     if (identity.email && identity.emailVerified) {
       const legacy = await ctx.db.first(
@@ -7002,21 +7122,53 @@ var updateCurrentUser = mutation({
       );
       if (legacy) {
         await ctx.db.patch("users", legacy._id, {
-          tokenIdentifier: identity.tokenIdentifier,
-          ...legacy.name || !identity.name ? {} : { name: identity.name }
+          tokenIdentifier: identity.tokenIdentifier
         });
         return legacy._id;
       }
     }
-    return await ctx.db.insert("users", {
+    if (!identity.email) {
+      throw new AppError({
+        code: "BAD_REQUEST",
+        message: "Your account needs an email address before it can be set up"
+      });
+    }
+    const accountType = identity.accountType;
+    const userId = await ctx.db.insert("users", {
       tokenIdentifier: identity.tokenIdentifier,
-      name: identity.name,
       email: identity.email,
-      verified: false,
-      ageVerified: false
+      role: accountType === "seller" ? "creator" : "buyer",
+      isActive: true,
+      isSuspended: false
     });
+    const base = handleFrom(identity.name ?? identity.email.split("@")[0] ?? "member");
+    const handle = await freeHandle(ctx, base);
+    await insertProfile(ctx, userId, {
+      handle,
+      displayName: identity.name?.trim() || handle,
+      ...accountType ? { accountType } : {}
+    });
+    await ctx.db.insert("wallets", {
+      userId,
+      availableBalance: 0,
+      pendingEscrowBalance: 0,
+      lifetimeEarnings: 0
+    });
+    return userId;
   }
 });
+function handleFrom(raw2) {
+  const cleaned = raw2.trim().toLowerCase().replace(/[^a-z0-9._-]/g, "").slice(0, 40);
+  return cleaned || "member";
+}
+async function freeHandle(ctx, base) {
+  if (!await handleTaken(ctx, base)) return base;
+  for (let i = 0; i < 5; i++) {
+    const candidate = `${base.slice(0, 30)}${Math.floor(1e3 + Math.random() * 9e3)}`;
+    if (!await handleTaken(ctx, candidate)) return candidate;
+  }
+  throw new AppError({ code: "CONFLICT", message: "That username is taken. Please choose another." });
+}
 var getCurrentUser = query({
   args: {},
   handler: async (ctx) => {
@@ -7027,17 +7179,29 @@ var getCurrentUser = query({
         message: "Called getCurrentUser without authentication present"
       });
     }
-    return await getCurrentUserDoc(ctx);
+    const me = await getCurrentMember(ctx);
+    if (!me) return null;
+    return {
+      _id: me._id,
+      email: me.user.email,
+      role: me.user.role,
+      accountType: me.profile.accountType ?? null,
+      username: me.profile.handle,
+      name: me.profile.displayName,
+      verified: !!me.profile.verified,
+      coinBalance: me.availableBalance
+    };
   }
 });
 var REQUIRED_BASICS = ["ageRange", "country", "gender"];
-function missingBasics(user) {
-  if (user.role === "admin" || !user.accountType) return [];
-  const details = user.accountType === "seller" ? user.sellerDetails : user.buyerDetails;
+function missingBasics(me) {
+  const { profile, user } = me;
+  if (user.role === "admin" || !profile.accountType) return [];
+  const details = profile.accountType === "seller" ? profile.sellerDetails : profile.buyerDetails;
   return REQUIRED_BASICS.filter((k) => !details?.[k]);
 }
-function requireBasics(user, details) {
-  if (user.role === "admin") return;
+function requireBasics(role, details) {
+  if (role === "admin") return;
   const missing = REQUIRED_BASICS.filter((k) => !details[k]);
   if (missing.length)
     throw new AppError({ code: "BAD_REQUEST", message: "Choose your age, country and gender" });
@@ -7045,33 +7209,33 @@ function requireBasics(user, details) {
 var menu = query({
   args: {},
   handler: async (ctx) => {
-    const me = await getCurrentUserDoc(ctx);
+    const me = await getCurrentMember(ctx);
     if (!me) return null;
     return {
       _id: me._id,
-      name: publicSellerName(me),
-      email: me.email ?? null,
-      accountType: me.accountType ?? null,
-      isAdmin: me.role === "admin",
+      name: publicSellerName(me.profile),
+      email: me.user.email,
+      accountType: me.profile.accountType ?? null,
+      isAdmin: me.user.role === "admin",
       isPro: await getPlan(ctx, me._id) === "pro",
-      avatarUrl: me.avatarStorageId ? await ctx.storage.getUrl(me.avatarStorageId) : null,
+      avatarUrl: me.profile.avatarStorageId ? await ctx.storage.getUrl(me.profile.avatarStorageId) : null,
       /** Age, country or gender still to choose: the site sends them to Settings until done */
       missingBasics: missingBasics(me),
-      coinBalance: me.coinBalance ?? 0
+      coinBalance: me.availableBalance
     };
   }
 });
 var myAccess = query({
   args: {},
   handler: async (ctx) => {
-    const me = await getCurrentUserDoc(ctx);
+    const me = await getCurrentMember(ctx);
     if (!me) return null;
     const isPro = await getPlan(ctx, me._id) === "pro";
     return {
-      accountType: me.accountType ?? null,
+      accountType: me.profile.accountType ?? null,
       isPro,
-      isAdmin: me.role === "admin",
-      ageVerified: isAgeVerified(me.ageVerified),
+      isAdmin: me.user.role === "admin",
+      ageVerified: isAgeVerified(me.profile.verifiedAgeConfirmed),
       can: await getCapabilities(ctx, me)
     };
   }
@@ -7079,15 +7243,15 @@ var myAccess = query({
 var setAccountType = mutation({
   args: { accountType: v.union(v.literal("buyer"), v.literal("seller")) },
   handler: async (ctx, { accountType }) => {
-    const user = await requireUser(ctx);
-    if (user.accountType === accountType) return null;
-    if (user.accountType === "seller" && user.role !== "admin") {
+    const me = await requireMember(ctx);
+    if (me.profile.accountType === accountType) return null;
+    if (me.profile.accountType === "seller" && me.user.role !== "admin") {
       throw new AppError({
         code: "FORBIDDEN",
         message: "Seller accounts can't switch back to buyer"
       });
     }
-    await ctx.db.patch("users", user._id, { accountType });
+    await updateProfile(ctx, me._id, { accountType });
     return null;
   }
 });
@@ -7096,12 +7260,7 @@ var usernameAvailable = query({
   handler: async (ctx, { name }) => {
     const wanted = name.trim().toLowerCase();
     if (!wanted) return false;
-    ctx.db.touch("users");
-    const rows = await ctx.db.rows(sql`
-      select 1 from public.users
-       where lower(name) = ${wanted} or lower(shop_name) = ${wanted}
-       limit 1`);
-    return rows.length === 0;
+    return !await handleTaken(ctx, wanted);
   }
 });
 var finishSignup = mutation({
@@ -7112,16 +7271,17 @@ var finishSignup = mutation({
     ageRange: opt
   },
   handler: async (ctx, { accountType, country, gender, ageRange }) => {
-    const user = await requireUser(ctx);
-    if (user.accountType) return null;
+    const me = await requireMember(ctx);
+    if (me.profile.accountType) return null;
     const details = { country, gender, ageRange };
     const problem = accountType === "buyer" ? invalidBuyerDetail(details) : invalidSellerDetail(details);
     if (problem) throw new AppError({ code: "BAD_REQUEST", message: problem });
     const clean2 = Object.fromEntries(Object.entries(details).filter(([, x]) => x));
-    await ctx.db.patch("users", user._id, {
+    const { profile } = me;
+    await updateProfile(ctx, me._id, {
       accountType,
-      ...country && !user.location ? { location: country } : {},
-      ...accountType === "buyer" ? { buyerDetails: { ...user.buyerDetails, ...clean2 } } : { sellerDetails: { ...user.sellerDetails, ...clean2 } }
+      ...country && !profile.location ? { location: country } : {},
+      ...accountType === "buyer" ? { buyerDetails: { ...profile.buyerDetails, ...clean2 } } : { sellerDetails: { ...profile.sellerDetails, ...clean2 } }
     });
     return null;
   }
@@ -7171,9 +7331,9 @@ var photosPage = query({
   args: { userId: v.id("users"), albumId: v.optional(v.id("photoAlbums")), page: v.number() },
   handler: async (ctx, { userId, albumId, page }) => {
     const PAGE_SIZE = 12;
-    const me = await getCurrentUserDoc(ctx);
+    const me = await getCurrentMember(ctx);
     const total = Number(
-      await ctx.db.scalar(sql`select count(*) from (${photosSource(userId, albumId, me?.role === "admin")}) photos`) ?? 0
+      await ctx.db.scalar(sql`select count(*) from (${photosSource(userId, albumId, me?.user.role === "admin")}) photos`) ?? 0
     );
     const offset = Math.max(0, Math.floor(page)) * PAGE_SIZE;
     const { page: items } = await loadPhotos(ctx, userId, albumId, offset, PAGE_SIZE);
@@ -7182,9 +7342,9 @@ var photosPage = query({
 });
 async function loadPhotos(ctx, userId, albumId, offset, limit) {
   ctx.db.touch("profilePhotos", "posts", "photoLikes", "photoComments", "postLikes");
-  const me = await getCurrentUserDoc(ctx);
+  const me = await getCurrentMember(ctx);
   const rows = await ctx.db.rows(sql`
-      select * from (${photosSource(userId, albumId, me?.role === "admin")}) photos
+      select * from (${photosSource(userId, albumId, me?.user.role === "admin")}) photos
       order by created_at desc, source_id desc, ord
       limit ${limit + 1} offset ${offset}`);
   const pageRows = rows.slice(0, limit);
@@ -7245,64 +7405,66 @@ async function loadPhotos(ctx, userId, albumId, offset, limit) {
   return { page, more: rows.length > limit };
 }
 var PHOTO_LIKERS_SHOWN = 6;
-var isPrivateProfile = (user) => user.settings?.profilePrivate === "yes";
-var canViewProfile = (user, me) => !isPrivateProfile(user) || me?._id === user._id || me?.role === "admin";
+var isPrivateProfile = (profile) => profile.settings?.profilePrivate === "yes";
+var canViewProfile = (profile, me) => !isPrivateProfile(profile) || me?._id === profile.userId || me?.user.role === "admin";
 var profileAccess = query({
   args: { userId: v.id("users") },
   handler: async (ctx, { userId }) => {
-    const user = await ctx.db.get("users", userId);
-    if (!user) return null;
-    const me = await getCurrentUserDoc(ctx);
-    if (canViewProfile(user, me)) return { locked: false, name: null, avatarUrl: null };
+    const profile = await getProfile(ctx, userId);
+    if (!profile) return null;
+    const me = await getCurrentMember(ctx);
+    if (canViewProfile(profile, me)) return { locked: false, name: null, avatarUrl: null };
     return {
       locked: true,
-      name: publicSellerName(user),
-      avatarUrl: user.avatarStorageId ? await ctx.storage.getUrl(user.avatarStorageId) : null
+      name: publicSellerName(profile),
+      avatarUrl: profile.avatarStorageId ? await ctx.storage.getUrl(profile.avatarStorageId) : null
     };
   }
 });
 var setProfilePrivate = mutation({
   args: { isPrivate: v.boolean() },
   handler: async (ctx, { isPrivate }) => {
-    const user = await requireUser(ctx);
-    await ctx.db.patch("users", user._id, {
-      settings: { ...user.settings, profilePrivate: isPrivate ? "yes" : "no" }
+    const me = await requireMember(ctx);
+    await updateProfile(ctx, me._id, {
+      settings: { ...me.profile.settings, profilePrivate: isPrivate ? "yes" : "no" }
     });
     return null;
   }
 });
-var getProfile = query({
+var getProfile2 = query({
   args: { userId: v.id("users") },
   handler: async (ctx, { userId }) => {
-    const user = await ctx.db.get("users", userId);
-    if (!user) return null;
-    const me = await getCurrentUserDoc(ctx);
-    if (!canViewProfile(user, me)) return null;
+    const profile = await getProfile(ctx, userId);
+    if (!profile) return null;
+    const me = await getCurrentMember(ctx);
+    if (!canViewProfile(profile, me)) return null;
+    const isBuyer = profile.accountType === "buyer";
+    const memberSinceMs = Date.parse(profile.createdAt);
     return {
-      isPrivate: isPrivateProfile(user),
-      _id: user._id,
-      name: publicSellerName(user),
-      username: user.username ?? null,
-      bio: user.bio ?? null,
-      location: user.location ?? null,
-      memberSince: user._creationTime,
-      isMe: me?._id === user._id,
-      isPro: await getPlan(ctx, user._id) === "pro",
-      verified: !!user.verified,
-      accountType: user.accountType ?? null,
-      avatarUrl: user.avatarStorageId ? await ctx.storage.getUrl(user.avatarStorageId) : null,
-      photos: await listProfilePhotos(ctx, user._id),
-      stats: summarize(await getStats(ctx, user._id)),
-      sellerDetails: user.accountType === "buyer" ? {} : user.sellerDetails ?? {},
-      buyerDetails: user.accountType === "buyer" ? user.buyerDetails ?? {} : {},
+      isPrivate: isPrivateProfile(profile),
+      _id: profile.userId,
+      name: publicSellerName(profile),
+      username: profile.handle,
+      bio: profile.bio ?? null,
+      location: profile.location ?? null,
+      memberSince: memberSinceMs,
+      isMe: me?._id === profile.userId,
+      isPro: await getPlan(ctx, profile.userId) === "pro",
+      verified: !!profile.verified,
+      accountType: profile.accountType ?? null,
+      avatarUrl: profile.avatarStorageId ? await ctx.storage.getUrl(profile.avatarStorageId) : null,
+      photos: await listProfilePhotos(ctx, profile.userId),
+      stats: summarize(await getStats(ctx, profile.userId)),
+      sellerDetails: isBuyer ? {} : profile.sellerDetails ?? {},
+      buyerDetails: isBuyer ? profile.buyerDetails ?? {} : {},
       // Shown in the profile's About section
-      paymentMethods: user.accountType === "buyer" ? [] : user.settings?.paymentMethods ?? [],
-      offerings: user.accountType === "buyer" ? [] : user.settings?.offerings ?? [],
-      counts: await profileCounts(ctx, user._id),
+      paymentMethods: isBuyer ? [] : profile.settings?.paymentMethods ?? [],
+      offerings: isBuyer ? [] : profile.settings?.offerings ?? [],
+      counts: await profileCounts(ctx, profile.userId),
       // Buyers aren't rated; their profile shows the reviews they've written
-      reviewsWritten: user.accountType === "buyer" ? await reviewsWritten(ctx, user._id) : null,
-      activity: await getActivity(ctx, user._id),
-      badges: await getBadges(ctx, user)
+      reviewsWritten: isBuyer ? await reviewsWritten(ctx, profile.userId) : null,
+      activity: await getActivity(ctx, profile.userId),
+      badges: await getBadges(ctx, profile, memberSinceMs)
     };
   }
 });
@@ -7340,8 +7502,8 @@ async function profileCounts(ctx, userId) {
 var updateSellerDetails = mutation({
   args: { details: sellerDetailsValidator },
   handler: async (ctx, { details }) => {
-    const user = await requireUser(ctx);
-    if (user.accountType !== "seller" && user.role !== "admin") {
+    const me = await requireMember(ctx);
+    if (me.profile.accountType !== "seller" && me.user.role !== "admin") {
       throw new AppError({
         code: "FORBIDDEN",
         message: "Only sellers have these profile details"
@@ -7349,8 +7511,8 @@ var updateSellerDetails = mutation({
     }
     const problem = invalidSellerDetail(details);
     if (problem) throw new AppError({ code: "BAD_REQUEST", message: problem });
-    requireBasics(user, details);
-    await ctx.db.patch("users", user._id, { sellerDetails: details });
+    requireBasics(me.user.role, details);
+    await updateProfile(ctx, me._id, { sellerDetails: details });
     return null;
   }
 });
@@ -7370,35 +7532,35 @@ var settingsValidator = v.object({
 var mySettings = query({
   args: {},
   handler: async (ctx) => {
-    const me = await getCurrentUserDoc(ctx);
-    return me ? withDefaults(me.settings) : null;
+    const me = await getCurrentMember(ctx);
+    return me ? withDefaults(me.profile.settings) : null;
   }
 });
 var updateSettings = mutation({
   args: { settings: settingsValidator },
   handler: async (ctx, { settings }) => {
-    const user = await requireUser(ctx);
-    if (user.accountType !== "seller" && user.role !== "admin") {
+    const me = await requireMember(ctx);
+    if (me.profile.accountType !== "seller" && me.user.role !== "admin") {
       throw new AppError({ code: "FORBIDDEN", message: "These settings are for sellers" });
     }
     const problem = invalidSetting(settings);
     if (problem) throw new AppError({ code: "BAD_REQUEST", message: problem });
     const unique = (list5) => list5 ? [...new Set(list5)] : void 0;
-    const next = { ...user.settings };
+    const next = { ...me.profile.settings };
     for (const [key, value] of Object.entries(settings)) {
       if (value !== void 0) next[key] = value;
     }
     next.paymentMethods = unique(next.paymentMethods);
     next.offerings = unique(next.offerings);
-    await ctx.db.patch("users", user._id, { settings: next });
+    await updateProfile(ctx, me._id, { settings: next });
     return null;
   }
 });
 var updateBuyerDetails = mutation({
   args: { details: buyerDetailsValidator },
   handler: async (ctx, { details }) => {
-    const user = await requireUser(ctx);
-    if (user.accountType !== "buyer") {
+    const me = await requireMember(ctx);
+    if (me.profile.accountType !== "buyer") {
       throw new AppError({
         code: "FORBIDDEN",
         message: "Only buyers have these profile details"
@@ -7406,12 +7568,12 @@ var updateBuyerDetails = mutation({
     }
     const problem = invalidBuyerDetail(details);
     if (problem) throw new AppError({ code: "BAD_REQUEST", message: problem });
-    requireBasics(user, details);
-    await ctx.db.patch("users", user._id, { buyerDetails: details });
+    requireBasics(me.user.role, details);
+    await updateProfile(ctx, me._id, { buyerDetails: details });
     return null;
   }
 });
-var updateProfile = mutation({
+var updateProfile2 = mutation({
   args: {
     shopName: v.string(),
     bio: v.string(),
@@ -7420,20 +7582,21 @@ var updateProfile = mutation({
     avatarStorageId: v.optional(v.union(v.storageId(), v.null()))
   },
   handler: async (ctx, args) => {
-    const user = await requireUser(ctx);
+    const me = await requireMember(ctx);
     if (args.shopName.length > 40 || args.bio.length > 300 || args.location.length > 60) {
       throw new AppError({
         code: "BAD_REQUEST",
         message: "Profile fields are too long"
       });
     }
-    const avatarChanged = args.avatarStorageId !== void 0 && args.avatarStorageId !== user.avatarStorageId;
+    const currentAvatar = me.profile.avatarStorageId;
+    const avatarChanged = args.avatarStorageId !== void 0 && args.avatarStorageId !== currentAvatar;
     if (avatarChanged && args.avatarStorageId)
-      await assertOwnFiles(ctx, [args.avatarStorageId], user._id, "public");
-    if (avatarChanged && user.avatarStorageId) {
-      ctx.storage.delete(user.avatarStorageId);
+      await assertOwnFiles(ctx, [args.avatarStorageId], me._id, "public");
+    if (avatarChanged && currentAvatar) {
+      ctx.storage.delete(currentAvatar);
     }
-    await ctx.db.patch("users", user._id, {
+    await updateProfile(ctx, me._id, {
       shopName: args.shopName.trim() || void 0,
       bio: args.bio.trim() || void 0,
       location: args.location.trim() || void 0,
@@ -7449,8 +7612,8 @@ var addProfilePhoto = mutation({
     albumId: v.optional(v.id("photoAlbums"))
   },
   handler: async (ctx, { storageId, description, albumId }) => {
-    const user = await requireUser(ctx);
-    await assertOwnFiles(ctx, [storageId], user._id, "public");
+    const me = await requireMember(ctx);
+    await assertOwnFiles(ctx, [storageId], me._id, "public");
     const caption = description?.trim() ?? "";
     if (caption.length > 300) {
       ctx.storage.delete(storageId);
@@ -7458,15 +7621,15 @@ var addProfilePhoto = mutation({
     }
     if (albumId) {
       const album = await ctx.db.get("photoAlbums", albumId);
-      if (!album || album.userId !== user._id) {
+      if (!album || album.userId !== me._id) {
         ctx.storage.delete(storageId);
         throw new AppError({ code: "NOT_FOUND", message: "Album not found" });
       }
     }
-    if (user.accountType !== "seller" && user.role !== "admin") {
+    if (me.profile.accountType !== "seller" && me.user.role !== "admin") {
       const count = Number(
         await ctx.db.scalar(
-          sql`select count(*)::int from public.profile_photos where user_id = ${user._id}::uuid`
+          sql`select count(*)::int from public.profile_photos where user_id = ${me._id}::uuid`
         )
       );
       if (count >= BUYER_PHOTO_MAX) {
@@ -7478,7 +7641,7 @@ var addProfilePhoto = mutation({
       }
     }
     return await ctx.db.insert("profilePhotos", {
-      userId: user._id,
+      userId: me._id,
       storageId,
       ...caption ? { description: caption } : {},
       ...albumId ? { albumId } : {}
@@ -7488,10 +7651,10 @@ var addProfilePhoto = mutation({
 var removeProfilePhoto = mutation({
   args: { photoId: v.id("profilePhotos") },
   handler: async (ctx, { photoId }) => {
-    const user = await requireUser(ctx);
+    const me = await requireMember(ctx);
     const photo = await ctx.db.get("profilePhotos", photoId);
     if (!photo) return null;
-    if (photo.userId !== user._id)
+    if (photo.userId !== me._id)
       throw new AppError({ code: "FORBIDDEN", message: "Not your photo" });
     ctx.storage.delete(photo.storageId);
     await ctx.db.delete("profilePhotos", photoId);
@@ -7505,11 +7668,11 @@ var search = query({
     if (term.length < 2) return [];
     const pattern = `%${term.replace(/[\\%_]/g, (c2) => `\\${c2}`)}%`;
     const rows = await ctx.db.rows(sql`
-      select id, coalesce(nullif(shop_name, ''), name) as display_name,
+      select user_id as id, coalesce(nullif(shop_name, ''), display_name) as display_name,
              avatar_storage_id, verified
-        from public.users
+        from public.profiles
        where account_type = 'seller'
-         and coalesce(nullif(shop_name, ''), name) ilike ${pattern}
+         and coalesce(nullif(shop_name, ''), display_name) ilike ${pattern}
        order by verified desc, created_at desc
        limit 8`);
     return await Promise.all(
@@ -7525,22 +7688,22 @@ var search = query({
 var findMembers = query({
   args: { accountType: v.union(v.literal("seller"), v.literal("buyer")), search: opt },
   handler: async (ctx, { accountType, search: text }) => {
-    const me = await getCurrentUserDoc(ctx);
+    const me = await getCurrentMember(ctx);
     const term = (text ?? "").trim().slice(0, 60);
     const pattern = term ? `%${term.replace(/[\\%_]/g, (c2) => `\\${c2}`)}%` : null;
     const rows = await ctx.db.rows(sql`
-      select u.id, coalesce(nullif(u.shop_name, ''), u.name) as display_name,
-             u.avatar_storage_id, u.verified
-        from public.users u
-       where u.account_type = ${accountType}
-         and coalesce(nullif(u.shop_name, ''), u.name) is not null
-         ${pattern ? sql`and coalesce(nullif(u.shop_name, ''), u.name) ilike ${pattern}` : empty}
-         ${me ? sql`and u.id <> ${me._id}::uuid
+      select p.user_id as id, coalesce(nullif(p.shop_name, ''), p.display_name) as display_name,
+             p.avatar_storage_id, p.verified
+        from public.profiles p
+       where p.account_type = ${accountType}
+         and coalesce(nullif(p.shop_name, ''), p.display_name) is not null
+         ${pattern ? sql`and coalesce(nullif(p.shop_name, ''), p.display_name) ilike ${pattern}` : empty}
+         ${me ? sql`and p.user_id <> ${me._id}::uuid
                    and not exists (
                      select 1 from public.blocks b
-                      where (b.blocker_id = ${me._id}::uuid and b.blocked_id = u.id)
-                         or (b.blocker_id = u.id and b.blocked_id = ${me._id}::uuid))` : empty}
-       order by u.verified desc, u.created_at desc
+                      where (b.blocker_id = ${me._id}::uuid and b.blocked_id = p.user_id)
+                         or (b.blocker_id = p.user_id and b.blocked_id = ${me._id}::uuid))` : empty}
+       order by p.verified desc, p.created_at desc
        limit 48`);
     return await Promise.all(
       rows.map(async (r) => ({
@@ -7555,38 +7718,38 @@ var findMembers = query({
 var idByUsername = query({
   args: { username: v.string() },
   handler: async (ctx, { username }) => {
-    const u = await ctx.db.first("users", sql`where username = ${username.toLowerCase().slice(0, 60)}`);
-    return u?._id ?? null;
+    const rows = await ctx.db.rows(
+      sql`select user_id from public.profiles where handle = ${username.toLowerCase().slice(0, 60)}::citext limit 1`
+    );
+    return rows[0] ? rows[0].user_id : null;
   }
 });
 var topSellers = query({
   args: {},
   handler: async (ctx) => {
-    ctx.db.touch("users", "sellerStats", "orders", "unlocks");
+    ctx.db.touch("orders", "unlocks");
     const rows = await ctx.db.rows(sql`
       with month_sales as (
         select seller_id, count(*) as n from (
           select seller_id from public.orders
-           where status <> 'cancelled' and created_at >= date_trunc('month', now())
+           where status <> 'refunded' and created_at >= date_trunc('month', now())
           union all
           select seller_id from public.unlocks
            where status = 'granted' and granted_at >= date_trunc('month', now())
         ) x group by seller_id
       )
-      select u.id, u.username, u.avatar_storage_id
-        from public.users u
-        left join public.seller_stats s on s.seller_id = u.id
-        left join month_sales m on m.seller_id = u.id
-       where coalesce(u.account_type, 'seller') = 'seller'
-         and u.username is not null
-         and u.avatar_storage_id is not null
-         and u.settings->>'promoteProfile' = 'yes'
-         and coalesce(u.settings->>'profilePrivate', 'no') <> 'yes'
+      select p.user_id as id, p.handle as username, p.avatar_storage_id
+        from public.profiles p
+        left join month_sales m on m.seller_id = p.user_id
+       where coalesce(p.account_type, 'seller') = 'seller'
+         and p.handle is not null
+         and p.avatar_storage_id is not null
+         and p.settings->>'promoteProfile' = 'yes'
+         and coalesce(p.settings->>'profilePrivate', 'no') <> 'yes'
        order by coalesce(m.n, 0) desc,
-                coalesce(s.sales_count, 0) desc,
-                coalesce(s.rating_sum::float / nullif(s.review_count, 0), 0) desc,
-                coalesce(s.follower_count, 0) desc,
-                u.created_at
+                p.total_sales_count desc,
+                p.reply_score desc,
+                p.created_at
        limit 9`);
     const out = await Promise.all(
       rows.map(async (r) => ({
@@ -7601,15 +7764,15 @@ var topSellers = query({
 var readReceipts = query({
   args: {},
   handler: async (ctx) => {
-    const me = await getCurrentUserDoc(ctx);
-    return me ? me.readReceipts !== false : null;
+    const me = await getCurrentMember(ctx);
+    return me ? me.profile.readReceipts !== false : null;
   }
 });
 var setReadReceipts = mutation({
   args: { on: v.boolean() },
   handler: async (ctx, { on }) => {
-    const me = await requireUser(ctx);
-    if (me.readReceipts !== false !== on) await ctx.db.patch("users", me._id, { readReceipts: on });
+    const me = await requireMember(ctx);
+    if (me.profile.readReceipts !== false !== on) await updateProfile(ctx, me._id, { readReceipts: on });
     return null;
   }
 });
@@ -7626,18 +7789,18 @@ __export(verification_exports, {
 var REASON_MAX2 = 300;
 async function getVerification(ctx, userId) {
   return await ctx.db.first(
-    "verifications",
-    sql`where user_id = ${userId}::uuid`
+    "verificationRequests",
+    sql`where user_id = ${userId}::uuid and kind = 'seller_badge'`
   );
 }
 var mine6 = query({
   args: {},
   handler: async (ctx) => {
-    const me = await getCurrentUserDoc(ctx);
+    const me = await getCurrentMember(ctx);
     if (!me) return null;
     const row = await getVerification(ctx, me._id);
     return {
-      verified: !!me.verified,
+      verified: me.profile.verified,
       status: row?.status ?? null,
       reason: row?.status === "rejected" ? row.reason ?? null : null
     };
@@ -7646,14 +7809,14 @@ var mine6 = query({
 var submit3 = mutation({
   args: { photoStorageId: v.storageId() },
   handler: async (ctx, { photoStorageId }) => {
-    const me = await requireUser(ctx);
+    const me = await requireMember(ctx);
     if (!isOwnFile(photoStorageId, me._id, "private"))
       throw new AppError({ code: "NOT_FOUND", message: "Photo not found" });
     await assertScrubbed(ctx, [photoStorageId]);
     const reject = (message, code = "BAD_REQUEST") => new AppError({ code, message });
-    if (me.accountType !== "seller" && me.role !== "admin")
+    if (me.profile.accountType !== "seller" && me.user.role !== "admin")
       throw reject("Only seller accounts can get verified", "FORBIDDEN");
-    if (me.verified) throw reject("You're already verified", "CONFLICT");
+    if (me.profile.verified) throw reject("You're already verified", "CONFLICT");
     const contentType = await ctx.storage.getContentType(photoStorageId);
     if (contentType === void 0)
       throw new AppError({ code: "NOT_FOUND", message: "Photo not found" });
@@ -7669,9 +7832,9 @@ var submit3 = mutation({
     };
     if (existing) {
       ctx.storage.delete(existing.photoStorageId);
-      await ctx.db.patch("verifications", existing._id, fields);
+      await ctx.db.patch("verificationRequests", existing._id, fields);
     } else {
-      await ctx.db.insert("verifications", { userId: me._id, ...fields });
+      await ctx.db.insert("verificationRequests", { userId: me._id, kind: "seller_badge", ...fields });
     }
     return null;
   }
@@ -7681,9 +7844,9 @@ var adminPending2 = query({
   handler: async (ctx, { paginationOpts }) => {
     await requireAdmin(ctx);
     const result = await ctx.db.paginate(
-      "verifications",
+      "verificationRequests",
       {
-        where: sql`status = 'pending'`,
+        where: sql`status = 'pending' and kind = 'seller_badge'`,
         order: [{ column: "requested_at", cast: "timestamptz" }],
         direction: "asc"
       },
@@ -7693,12 +7856,12 @@ var adminPending2 = query({
       ...result,
       page: await Promise.all(
         result.page.map(async (r) => {
-          const user = await ctx.db.get("users", r.userId);
+          const user = await loadMemberById(ctx, r.userId);
           return {
             _id: r._id,
             userId: r.userId,
-            sellerName: user ? publicSellerName(user) : "Deleted user",
-            email: user?.email ?? null,
+            sellerName: user ? publicSellerName(user.profile) : "Deleted user",
+            email: user?.user.email ?? null,
             requestedAt: r.requestedAt,
             photoUrl: r.photoStorageId ? await ctx.storage.getUrl(r.photoStorageId) : null
           };
@@ -7709,13 +7872,13 @@ var adminPending2 = query({
 });
 var review2 = mutation({
   args: {
-    verificationId: v.id("verifications"),
+    verificationId: v.id("verificationRequests"),
     approve: v.boolean(),
     reason: v.optional(v.string())
   },
   handler: async (ctx, { verificationId, approve: approve2, reason }) => {
     await requireAdmin(ctx);
-    const row = await ctx.db.get("verifications", verificationId);
+    const row = await ctx.db.get("verificationRequests", verificationId);
     if (!row || row.status !== "pending")
       throw new AppError({
         code: "BAD_REQUEST",
@@ -7728,13 +7891,13 @@ var review2 = mutation({
         message: "Reason is too long"
       });
     ctx.storage.delete(row.photoStorageId);
-    await ctx.db.patch("verifications", verificationId, {
+    await ctx.db.patch("verificationRequests", verificationId, {
       status: approve2 ? "approved" : "rejected",
       photoStorageId: void 0,
       reviewedAt: new Date(ctx.now()).toISOString(),
       reason: approve2 ? void 0 : note || void 0
     });
-    await ctx.db.patch("users", row.userId, { verified: approve2 });
+    await updateProfile(ctx, row.userId, { verified: approve2 });
     return null;
   }
 });
@@ -7742,10 +7905,10 @@ var revoke2 = mutation({
   args: { userId: v.id("users") },
   handler: async (ctx, { userId }) => {
     await requireAdmin(ctx);
-    await ctx.db.patch("users", userId, { verified: false });
+    await updateProfile(ctx, userId, { verified: false });
     const row = await getVerification(ctx, userId);
     if (row)
-      await ctx.db.patch("verifications", row._id, {
+      await ctx.db.patch("verificationRequests", row._id, {
         status: "rejected",
         reason: "Badge removed by an admin"
       });
@@ -7876,7 +8039,8 @@ async function identify(token) {
     tokenIdentifier: `supabase|${user.id}`,
     name: typeof meta.name === "string" && meta.name.trim() ? meta.name.trim() : void 0,
     email: user.email ?? void 0,
-    emailVerified: !!user.email_confirmed_at
+    emailVerified: !!user.email_confirmed_at,
+    accountType: meta.accountType === "buyer" || meta.accountType === "seller" ? meta.accountType : void 0
   };
   if (identities.size > 5e3) identities.clear();
   identities.set(token, { identity, until: now + IDENTITY_CACHE_MS });
