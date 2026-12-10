@@ -10,6 +10,7 @@ import {
   type Member,
 } from "../lib/auth.ts";
 import {
+  getProfile as readProfile,
   handleTaken,
   insertProfile,
   updateProfile as writeProfile,
@@ -431,22 +432,24 @@ async function loadPhotos(
 const PHOTO_LIKERS_SHOWN = 6;
 
 /** A private profile is visible only to its owner and admins. */
-const isPrivateProfile = (user: { settings?: SellerSettings }) => user.settings?.profilePrivate === "yes";
-const canViewProfile = (user: { _id: Id<"users">; settings?: SellerSettings }, me: { _id: Id<"users">; role?: string } | null) =>
-  !isPrivateProfile(user) || me?._id === user._id || me?.role === "admin";
+const isPrivateProfile = (profile: Profile) => profile.settings?.profilePrivate === "yes";
+const canViewProfile = (profile: Profile, me: Member | null) =>
+  !isPrivateProfile(profile) || me?._id === profile.userId || me?.user.role === "admin";
 
 /** Whether the profile is private to the viewer, with just enough to show a "private" page. */
 export const profileAccess = query({
   args: { userId: v.id("users") },
   handler: async (ctx, { userId }) => {
-    const user = await ctx.db.get("users", userId);
-    if (!user) return null;
-    const me = await getCurrentUserDoc(ctx);
-    if (canViewProfile(user, me)) return { locked: false as const, name: null, avatarUrl: null };
+    const profile = await readProfile(ctx, userId);
+    if (!profile) return null;
+    const me = await getCurrentMember(ctx);
+    if (canViewProfile(profile, me)) return { locked: false as const, name: null, avatarUrl: null };
     return {
       locked: true as const,
-      name: publicSellerName(user),
-      avatarUrl: user.avatarStorageId ? await ctx.storage.getUrl(user.avatarStorageId) : null,
+      name: publicSellerName(profile),
+      avatarUrl: profile.avatarStorageId
+        ? await ctx.storage.getUrl(profile.avatarStorageId as Id<"_storage">)
+        : null,
     };
   },
 });
@@ -467,40 +470,39 @@ export const setProfilePrivate = mutation({
 export const getProfile = query({
   args: { userId: v.id("users") },
   handler: async (ctx, { userId }) => {
-    const user = await ctx.db.get("users", userId);
-    if (!user) return null;
-    const me = await getCurrentUserDoc(ctx);
-    if (!canViewProfile(user, me)) return null;
+    const profile = await readProfile(ctx, userId);
+    if (!profile) return null;
+    const me = await getCurrentMember(ctx);
+    if (!canViewProfile(profile, me)) return null;
+    const isBuyer = profile.accountType === "buyer";
+    const memberSinceMs = Date.parse(profile.createdAt);
     return {
-      isPrivate: isPrivateProfile(user),
-      _id: user._id,
-      name: publicSellerName(user),
-      username: user.username ?? null,
-      bio: user.bio ?? null,
-      location: user.location ?? null,
-      memberSince: user._creationTime,
-      isMe: me?._id === user._id,
-      isPro: (await getPlan(ctx, user._id)) === "pro",
-      verified: !!user.verified,
-      accountType: user.accountType ?? null,
-      avatarUrl: user.avatarStorageId
-        ? await ctx.storage.getUrl(user.avatarStorageId)
+      isPrivate: isPrivateProfile(profile),
+      _id: profile.userId,
+      name: publicSellerName(profile),
+      username: profile.handle,
+      bio: profile.bio ?? null,
+      location: profile.location ?? null,
+      memberSince: memberSinceMs,
+      isMe: me?._id === profile.userId,
+      isPro: (await getPlan(ctx, profile.userId)) === "pro",
+      verified: !!profile.verified,
+      accountType: profile.accountType ?? null,
+      avatarUrl: profile.avatarStorageId
+        ? await ctx.storage.getUrl(profile.avatarStorageId as Id<"_storage">)
         : null,
-      photos: await listProfilePhotos(ctx, user._id),
-      stats: summarize(await getStats(ctx, user._id)),
-      sellerDetails:
-        user.accountType === "buyer" ? {} : (user.sellerDetails ?? {}),
-      buyerDetails:
-        user.accountType === "buyer" ? (user.buyerDetails ?? {}) : {},
+      photos: await listProfilePhotos(ctx, profile.userId),
+      stats: summarize(await getStats(ctx, profile.userId)),
+      sellerDetails: isBuyer ? {} : (profile.sellerDetails ?? {}),
+      buyerDetails: isBuyer ? (profile.buyerDetails ?? {}) : {},
       // Shown in the profile's About section
-      paymentMethods: user.accountType === "buyer" ? [] : (user.settings?.paymentMethods ?? []),
-      offerings: user.accountType === "buyer" ? [] : (user.settings?.offerings ?? []),
-      counts: await profileCounts(ctx, user._id),
+      paymentMethods: isBuyer ? [] : (profile.settings?.paymentMethods ?? []),
+      offerings: isBuyer ? [] : (profile.settings?.offerings ?? []),
+      counts: await profileCounts(ctx, profile.userId),
       // Buyers aren't rated; their profile shows the reviews they've written
-      reviewsWritten:
-        user.accountType === "buyer" ? await reviewsWritten(ctx, user._id) : null,
-      activity: await getActivity(ctx, user._id),
-      badges: await getBadges(ctx, user),
+      reviewsWritten: isBuyer ? await reviewsWritten(ctx, profile.userId) : null,
+      activity: await getActivity(ctx, profile.userId),
+      badges: await getBadges(ctx, profile, memberSinceMs),
     };
   },
 });

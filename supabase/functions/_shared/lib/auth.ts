@@ -25,6 +25,17 @@ export async function getCurrentMember(ctx: QueryCtx): Promise<Member | null> {
   return await loadMember(ctx, user);
 }
 
+/** The signed-in user's id only (no profile or wallet), for cheap checks like heartbeats. */
+export async function getCurrentUserId(ctx: QueryCtx): Promise<Id<"users"> | null> {
+  const identity = await ctx.auth.getUserIdentity();
+  if (!identity) return null;
+  const user = await ctx.db.first(
+    "users",
+    sql`where token_identifier = ${identity.tokenIdentifier}`,
+  );
+  return user?._id ?? null;
+}
+
 /** Builds the member view for a login row. */
 export async function loadMember(ctx: QueryCtx, user: Doc<"users">): Promise<Member | null> {
   const profile = await getProfile(ctx, user._id);
