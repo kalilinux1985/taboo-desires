@@ -1,22 +1,45 @@
 import { AppError } from "../core/errors.ts";
 import type { QueryCtx } from "../core/functions.ts";
-import type { Doc } from "../core/schema.ts";
+import type { Doc, Id, Profile } from "../core/schema.ts";
 import { sql } from "../core/sql.ts";
+import { getProfile } from "./profiles.ts";
 
-/** Returns the signed-in user's row, or null if signed out / not synced yet. */
-export async function getCurrentUserDoc(
-  ctx: QueryCtx,
-): Promise<Doc<"users"> | null> {
+/** A signed-in member: login row, public profile and wallet balance */
+export type Member = {
+  _id: Id<"users">;
+  user: Doc<"users">;
+  profile: Profile;
+  /** Taboo Coins available to spend (wallets.available_balance) */
+  availableBalance: number;
+};
+
+/** Returns the signed-in member, or null if signed out / not synced yet. */
+export async function getCurrentMember(ctx: QueryCtx): Promise<Member | null> {
   const identity = await ctx.auth.getUserIdentity();
   if (!identity) return null;
-  return await ctx.db.first(
+  const user = await ctx.db.first(
     "users",
     sql`where token_identifier = ${identity.tokenIdentifier}`,
   );
+  if (!user) return null;
+  return await loadMember(ctx, user);
 }
 
-/** Throws unless a signed-in user with a synced row exists. */
-export async function requireUser(ctx: QueryCtx): Promise<Doc<"users">> {
+/** Builds the member view for a login row. */
+export async function loadMember(ctx: QueryCtx, user: Doc<"users">): Promise<Member | null> {
+  const profile = await getProfile(ctx, user._id);
+  if (!profile) return null;
+  const wallet = await ctx.db.first("wallets", sql`where user_id = ${user._id}::uuid`);
+  return {
+    _id: user._id,
+    user,
+    profile,
+    availableBalance: wallet?.availableBalance ?? 0,
+  };
+}
+
+/** Throws unless a signed-in member with a synced profile exists. */
+export async function requireMember(ctx: QueryCtx): Promise<Member> {
   const identity = await ctx.auth.getUserIdentity();
   if (!identity) {
     throw new AppError({
@@ -24,17 +47,17 @@ export async function requireUser(ctx: QueryCtx): Promise<Doc<"users">> {
       message: "Please sign in first",
     });
   }
-  const user = await getCurrentUserDoc(ctx);
-  if (!user) {
+  const me = await getCurrentMember(ctx);
+  if (!me) {
     throw new AppError({ code: "NOT_FOUND", message: "User not found" });
   }
-  return user;
+  return me;
 }
 
-export function publicSellerName(user: Doc<"users">): string {
+export function publicSellerName(profile: Profile): string {
   return (
-    user.shopName ||
-    user.name ||
-    (user.accountType === "buyer" ? "Anonymous buyer" : "Anonymous seller")
+    profile.shopName ||
+    profile.displayName ||
+    (profile.accountType === "buyer" ? "Anonymous buyer" : "Anonymous seller")
   );
 }

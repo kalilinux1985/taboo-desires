@@ -38,29 +38,21 @@ type SystemFields<T extends string> = { _id: Id<T>; _creationTime: number };
 export type LockedMedia = { storageId: Id<"_storage">; kind: MediaKind; /** Video length in seconds */ durationSec?: number };
 
 type Fields = {
+  /** Login identity and account standing (spec: users). Profile fields live on Profile, balances on wallets. */
   users: {
-    tokenIdentifier: string;
-    name?: string;
-    /** Unique, set by the database from the shop name or name: the profile address /username */
-    username?: string;
-    /** Taboo Coins; changed only through lib/coins.ts */
-    coinBalance?: number;
-    /** Privacy switch for read receipts and typing indicators (default on) */
-    readReceipts?: boolean;
-    email?: string;
-    shopName?: string;
-    bio?: string;
-    location?: string;
-    avatarStorageId?: Id<"_storage">;
-    role?: "admin";
-    accountType?: "buyer" | "seller";
-    verified: boolean;
-    /** Proved they're 18+ (an admin approved their ID check) */
-    ageVerified: boolean;
-    sellerDetails?: SellerDetails;
-    /** Seller settings: payment methods, offerings, notifications and visibility */
-    settings?: SellerSettings;
-    buyerDetails?: BuyerDetails;
+    /** Supabase Auth identity: "supabase|<auth user id>" */
+    tokenIdentifier?: string;
+    email: string;
+    passwordHash?: string;
+    role: UserRole;
+    isActive: boolean;
+    isSuspended: boolean;
+  };
+  wallets: {
+    userId: Id<"users">;
+    availableBalance: number;
+    pendingEscrowBalance: number;
+    lifetimeEarnings: number;
   };
   presence: { userId: Id<"users">; lastSeenAt: string };
   profileVisits: { userId: Id<"users">; count: number };
@@ -317,6 +309,43 @@ type Fields = {
   };
 };
 
+export type UserRole = "buyer" | "creator" | "moderator" | "admin";
+export type DmPrivacyRule = "open" | "premium_buyers_only" | "pay_per_message";
+
+/**
+ * Public profile and app settings (spec: profiles). Keyed by user_id, so it is read and
+ * written through lib/profiles.ts rather than the generic table helpers.
+ */
+export type Profile = {
+  userId: Id<"users">;
+  handle: string;
+  displayName: string;
+  bio?: string;
+  avatarUrl?: string;
+  bannerUrl?: string;
+  dmPrivacyRule: DmPrivacyRule;
+  ppmFeeTokens: number;
+  replyScore: number;
+  responseTimeMinutes?: number;
+  verifiedAgeConfirmed: boolean;
+  totalSalesCount: number;
+  totalSalesVolumeTokens: number;
+  createdAt: string;
+  updatedAt: string;
+  // App fields kept beside the spec columns
+  shopName?: string;
+  location?: string;
+  accountType?: "buyer" | "seller";
+  verified: boolean;
+  avatarStorageId?: Id<"_storage">;
+  sellerDetails?: SellerDetails;
+  buyerDetails?: BuyerDetails;
+  settings?: SellerSettings;
+  notificationsSeenAt?: string;
+  pushCheckedAt?: string;
+  readReceipts: boolean;
+};
+
 export type TableName = keyof Fields | "_storage";
 export type DbTable = keyof Fields;
 export type NewDoc<T extends DbTable> = Fields[T];
@@ -351,22 +380,20 @@ export const TABLES: { [T in DbTable]: TableDef<T> } = {
     sqlName: "users",
     columns: {
       tokenIdentifier: c("token_identifier"),
-      name: c("name"),
-      username: c("username"),
-      coinBalance: c("coin_balance", "int"),
-      readReceipts: c("read_receipts", "bool"),
       email: c("email"),
-      shopName: c("shop_name"),
-      bio: c("bio"),
-      location: c("location"),
-      avatarStorageId: c("avatar_storage_id"),
+      passwordHash: c("password_hash"),
       role: c("role"),
-      accountType: c("account_type"),
-      verified: c("verified", "bool"),
-      ageVerified: c("age_verified", "bool"),
-      sellerDetails: c("seller_details", "json"),
-      settings: c("settings", "json"),
-      buyerDetails: c("buyer_details", "json"),
+      isActive: c("is_active", "bool"),
+      isSuspended: c("is_suspended", "bool"),
+    },
+  },
+  wallets: {
+    sqlName: "wallets",
+    columns: {
+      userId: c("user_id", "uuid"),
+      availableBalance: c("available_balance", "int"),
+      pendingEscrowBalance: c("pending_escrow_balance", "int"),
+      lifetimeEarnings: c("lifetime_earnings", "int"),
     },
   },
   presence: {

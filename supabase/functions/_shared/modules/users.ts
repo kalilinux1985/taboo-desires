@@ -4,10 +4,17 @@ import type { Doc, Id } from "../core/schema.ts";
 import { empty, raw, sql } from "../core/sql.ts";
 import { paginationOptsValidator, v } from "../core/values.ts";
 import {
-  getCurrentUserDoc,
+  getCurrentMember,
   publicSellerName,
-  requireUser,
+  requireMember,
+  type Member,
 } from "../lib/auth.ts";
+import {
+  handleTaken,
+  insertProfile,
+  updateProfile as writeProfile,
+} from "../lib/profiles.ts";
+import type { Profile } from "../core/schema.ts";
 import { isAgeVerified } from "../domain/age.ts";
 import { getPlan } from "../lib/subscription.ts";
 import { getCapabilities } from "../lib/access.ts";
@@ -67,7 +74,7 @@ export const updateCurrentUser = mutation({
       });
     }
     // Check first so repeat sign-ins don't write (and don't trigger live-update broadcasts)
-    const existing = await getCurrentUserDoc(ctx);
+    const existing = await getCurrentMember(ctx);
     if (existing) return existing._id;
     // Accounts created before the switch to Supabase Auth are taken over by the
     // first Supabase login whose verified email matches, so nothing is lost.
@@ -81,20 +88,58 @@ export const updateCurrentUser = mutation({
       if (legacy) {
         await ctx.db.patch("users", legacy._id, {
           tokenIdentifier: identity.tokenIdentifier,
-          ...(legacy.name || !identity.name ? {} : { name: identity.name }),
         });
+        // Legacy accounts already have a profile and wallet from the migration
         return legacy._id;
       }
     }
-    return await ctx.db.insert("users", {
+    if (!identity.email) {
+      throw new AppError({
+        code: "BAD_REQUEST",
+        message: "Your account needs an email address before it can be set up",
+      });
+    }
+    // Sign-up choices from the form arrive on the identity, so the new rows are complete from the start
+    const accountType = identity.accountType;
+    const userId = await ctx.db.insert("users", {
       tokenIdentifier: identity.tokenIdentifier,
-      name: identity.name,
       email: identity.email,
-      verified: false,
-      ageVerified: false,
+      role: accountType === "seller" ? "creator" : "buyer",
+      isActive: true,
+      isSuspended: false,
     });
+    const base = handleFrom(identity.name ?? identity.email.split("@")[0] ?? "member");
+    const handle = await freeHandle(ctx, base);
+    await insertProfile(ctx, userId, {
+      handle,
+      displayName: identity.name?.trim() || handle,
+      ...(accountType ? { accountType } : {}),
+    });
+    await ctx.db.insert("wallets", {
+      userId,
+      availableBalance: 0,
+      pendingEscrowBalance: 0,
+      lifetimeEarnings: 0,
+    });
+    return userId;
   },
 });
+
+/** A username as stored: lower case, letters, digits, dots, dashes and underscores. */
+function handleFrom(raw: string): string {
+  const cleaned = raw.trim().toLowerCase().replace(/[^a-z0-9._-]/g, "").slice(0, 40);
+  return cleaned || "member";
+}
+
+/** The username if it's free, otherwise the same name with a few random digits. */
+async function freeHandle(ctx: QueryCtx, base: string): Promise<string> {
+  if (!(await handleTaken(ctx, base))) return base;
+  for (let i = 0; i < 5; i++) {
+    const candidate = `${base.slice(0, 30)}${Math.floor(1000 + Math.random() * 9000)}`;
+    if (!(await handleTaken(ctx, candidate))) return candidate;
+  }
+  throw new AppError({ code: "CONFLICT", message: "That username is taken. Please choose another." });
+}
 
 export const getCurrentUser = query({
   args: {},
@@ -106,18 +151,29 @@ export const getCurrentUser = query({
         message: "Called getCurrentUser without authentication present",
       });
     }
-    return await getCurrentUserDoc(ctx);
+    const me = await getCurrentMember(ctx);
+    if (!me) return null;
+    return {
+      _id: me._id,
+      email: me.user.email,
+      role: me.user.role,
+      accountType: me.profile.accountType ?? null,
+      username: me.profile.handle,
+      name: me.profile.displayName,
+      verified: !!me.profile.verified,
+      coinBalance: me.availableBalance,
+    };
   },
 });
 
-/** Compact signed-in user summary for the header account menu. */
 /** Age, country and gender: every member must choose them (in Settings) after signing up. */
 const REQUIRED_BASICS = ["ageRange", "country", "gender"] as const;
 
 /** The required profile answers this member hasn't chosen yet (admins and members with no account type: none). */
-function missingBasics(user: Doc<"users">): string[] {
-  if (user.role === "admin" || !user.accountType) return [];
-  const details = (user.accountType === "seller" ? user.sellerDetails : user.buyerDetails) as Record<string, unknown> | undefined;
+function missingBasics(me: Member): string[] {
+  const { profile, user } = me;
+  if (user.role === "admin" || !profile.accountType) return [];
+  const details = (profile.accountType === "seller" ? profile.sellerDetails : profile.buyerDetails) as Record<string, unknown> | undefined;
   return REQUIRED_BASICS.filter((k) => !details?.[k]);
 }
 
@@ -131,21 +187,21 @@ function requireBasics(user: Doc<"users">, details: Record<string, unknown>) {
 export const menu = query({
   args: {},
   handler: async (ctx) => {
-    const me = await getCurrentUserDoc(ctx);
+    const me = await getCurrentMember(ctx);
     if (!me) return null;
     return {
       _id: me._id,
-      name: publicSellerName(me),
-      email: me.email ?? null,
-      accountType: me.accountType ?? null,
-      isAdmin: me.role === "admin",
+      name: publicSellerName(me.profile),
+      email: me.user.email,
+      accountType: me.profile.accountType ?? null,
+      isAdmin: me.user.role === "admin",
       isPro: (await getPlan(ctx, me._id)) === "pro",
-      avatarUrl: me.avatarStorageId
-        ? await ctx.storage.getUrl(me.avatarStorageId)
+      avatarUrl: me.profile.avatarStorageId
+        ? await ctx.storage.getUrl(me.profile.avatarStorageId as Id<"_storage">)
         : null,
       /** Age, country or gender still to choose: the site sends them to Settings until done */
       missingBasics: missingBasics(me),
-      coinBalance: me.coinBalance ?? 0,
+      coinBalance: me.availableBalance,
     };
   },
 });
@@ -174,15 +230,15 @@ export const myAccess = query({
 export const setAccountType = mutation({
   args: { accountType: v.union(v.literal("buyer"), v.literal("seller")) },
   handler: async (ctx, { accountType }) => {
-    const user = await requireUser(ctx);
-    if (user.accountType === accountType) return null;
-    if (user.accountType === "seller" && user.role !== "admin") {
+    const me = await requireMember(ctx);
+    if (me.profile.accountType === accountType) return null;
+    if (me.profile.accountType === "seller" && me.user.role !== "admin") {
       throw new AppError({
         code: "FORBIDDEN",
         message: "Seller accounts can't switch back to buyer",
       });
     }
-    await ctx.db.patch("users", user._id, { accountType });
+    await writeProfile(ctx, me._id, { accountType });
     return null;
   },
 });
@@ -193,12 +249,7 @@ export const usernameAvailable = query({
   handler: async (ctx, { name }) => {
     const wanted = name.trim().toLowerCase();
     if (!wanted) return false;
-    ctx.db.touch("users");
-    const rows = await ctx.db.rows(sql`
-      select 1 from public.users
-       where lower(name) = ${wanted} or lower(shop_name) = ${wanted}
-       limit 1`);
-    return rows.length === 0;
+    return !(await handleTaken(ctx, wanted));
   },
 });
 
@@ -214,19 +265,20 @@ export const finishSignup = mutation({
     ageRange: opt,
   },
   handler: async (ctx, { accountType, country, gender, ageRange }) => {
-    const user = await requireUser(ctx);
-    if (user.accountType) return null; // already set up: never overwrite
+    const me = await requireMember(ctx);
+    if (me.profile.accountType) return null; // already set up: never overwrite
     const details = { country, gender, ageRange };
     const problem =
       accountType === "buyer" ? invalidBuyerDetail(details) : invalidSellerDetail(details);
     if (problem) throw new AppError({ code: "BAD_REQUEST", message: problem });
     const clean = Object.fromEntries(Object.entries(details).filter(([, x]) => x));
-    await ctx.db.patch("users", user._id, {
+    const { profile } = me;
+    await writeProfile(ctx, me._id, {
       accountType,
-      ...(country && !user.location ? { location: country } : {}),
+      ...(country && !profile.location ? { location: country } : {}),
       ...(accountType === "buyer"
-        ? { buyerDetails: { ...user.buyerDetails, ...clean } }
-        : { sellerDetails: { ...user.sellerDetails, ...clean } }),
+        ? { buyerDetails: { ...profile.buyerDetails, ...clean } }
+        : { sellerDetails: { ...profile.sellerDetails, ...clean } }),
     });
     return null;
   },
