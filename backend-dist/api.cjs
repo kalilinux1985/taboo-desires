@@ -2416,6 +2416,9 @@ async function rolesIn(ctx, convo) {
 async function withRoles(ctx, convo) {
   return { ...convo, ...await rolesIn(ctx, convo) };
 }
+function orderedPair(a, b) {
+  return a < b ? { participantOneId: a, participantTwoId: b } : { participantOneId: b, participantTwoId: a };
+}
 
 // supabase/functions/_shared/modules/messages.ts
 var MAX_BODY = 2e3;
@@ -2554,8 +2557,7 @@ var start = mutation({
       "conversations",
       await ctx.db.insert("conversations", {
         listingId,
-        participantOneId: user._id,
-        participantTwoId: listing.sellerId,
+        ...orderedPair(user._id, listing.sellerId),
         lastMessageAt: new Date(ctx.now()).toISOString(),
         lastMessagePreview: "",
         lastSenderId: user._id,
@@ -2592,8 +2594,7 @@ var startWithSeller = mutation({
     const convo = existing ?? await ctx.db.get(
       "conversations",
       await ctx.db.insert("conversations", {
-        participantOneId: user._id,
-        participantTwoId: sellerId,
+        ...orderedPair(user._id, sellerId),
         lastMessageAt: new Date(ctx.now()).toISOString(),
         lastMessagePreview: "",
         lastSenderId: user._id,
