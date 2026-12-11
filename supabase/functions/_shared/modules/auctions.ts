@@ -142,7 +142,7 @@ export const relist = mutation({
     const listing = await ctx.db.get("listings", listingId);
     if (!listing || listing.sellerId !== user._id)
       throw new AppError({ code: "FORBIDDEN", message: "Not your listing" });
-    if (listing.status !== "ended")
+    if (listing.status !== "archived")
       throw new AppError({
         code: "BAD_REQUEST",
         message: "Only unsold auctions can be relisted",

@@ -22,9 +22,10 @@ export const CONDITIONS = [
 ] as const;
 export type Condition = (typeof CONDITIONS)[number];
 
-// "ended" = auction closed with no bids (unsold)
-// "hidden" = held back after 2 or more reports, until an admin decides
-export const LISTING_STATUSES = ["active", "sold", "ended", "hidden"] as const;
+// Matches the spec listing_status enum.
+// "archived" = auction closed with no bids (unsold)
+// "suspended" = held back after 2 or more reports, until an admin decides
+export const LISTING_STATUSES = ["draft", "active", "sold", "archived", "suspended"] as const;
 export type ListingStatus = (typeof LISTING_STATUSES)[number];
 
 export const SALE_TYPES = ["fixed", "auction"] as const;

@@ -76,9 +76,9 @@ export const requestPro = mutation({
       payAnotherWay: !!payAnotherWay,
     };
     // An active seller can request a renewal; their current end date is kept until approved
-    if (sub) await ctx.db.patch("subscriptions", sub._id, fields);
+    if (sub) await ctx.db.patch("premiumSubscriptions", sub._id, fields);
     else
-      await ctx.db.insert("subscriptions", {
+      await ctx.db.insert("premiumSubscriptions", {
         userId: user._id,
         plan: "pro",
         expiresAt: "",
@@ -105,7 +105,7 @@ export const cancelRequest = mutation({
     )
       ? "active"
       : "cancelled";
-    await ctx.db.patch("subscriptions", sub._id, { status });
+    await ctx.db.patch("premiumSubscriptions", sub._id, { status });
     return null;
   },
 });
@@ -119,7 +119,7 @@ export const adminList = query({
   handler: async (ctx, { status, paginationOpts }) => {
     await requireAdmin(ctx);
     const result = await ctx.db.paginate(
-      "subscriptions",
+      "premiumSubscriptions",
       status === "pending"
         ? {
             where: sql`status = 'pending'`,
@@ -162,7 +162,7 @@ export const adminList = query({
 });
 
 export const approve = mutation({
-  args: { subscriptionId: v.id("subscriptions"), months: v.number() },
+  args: { subscriptionId: v.id("premiumSubscriptions"), months: v.number() },
   handler: async (ctx, { subscriptionId, months }) => {
     await requireAdmin(ctx);
     if (!isAllowedMonths(months))
@@ -170,7 +170,7 @@ export const approve = mutation({
         code: "BAD_REQUEST",
         message: "Pick a valid length",
       });
-    const sub = await ctx.db.get("subscriptions", subscriptionId);
+    const sub = await ctx.db.get("premiumSubscriptions", subscriptionId);
     if (!sub)
       throw new AppError({ code: "NOT_FOUND", message: "Request not found" });
     // Stack on any remaining paid time, regardless of the current request status
@@ -179,7 +179,7 @@ export const approve = mutation({
       months,
       ctx.now(),
     );
-    await ctx.db.patch("subscriptions", subscriptionId, {
+    await ctx.db.patch("premiumSubscriptions", subscriptionId, {
       status: "active",
       expiresAt,
     });
@@ -188,10 +188,10 @@ export const approve = mutation({
 });
 
 export const decline = mutation({
-  args: { subscriptionId: v.id("subscriptions") },
+  args: { subscriptionId: v.id("premiumSubscriptions") },
   handler: async (ctx, { subscriptionId }) => {
     await requireAdmin(ctx);
-    const sub = await ctx.db.get("subscriptions", subscriptionId);
+    const sub = await ctx.db.get("premiumSubscriptions", subscriptionId);
     if (!sub || sub.status !== "pending")
       throw new AppError({
         code: "BAD_REQUEST",
@@ -201,7 +201,7 @@ export const decline = mutation({
       { status: "active", expiresAt: sub.expiresAt },
       ctx.now(),
     );
-    await ctx.db.patch("subscriptions", subscriptionId, {
+    await ctx.db.patch("premiumSubscriptions", subscriptionId, {
       status: stillPro ? "active" : "declined",
     });
     return null;
@@ -209,12 +209,12 @@ export const decline = mutation({
 });
 
 export const revoke = mutation({
-  args: { subscriptionId: v.id("subscriptions") },
+  args: { subscriptionId: v.id("premiumSubscriptions") },
   handler: async (ctx, { subscriptionId }) => {
     await requireAdmin(ctx);
-    const sub = await ctx.db.get("subscriptions", subscriptionId);
+    const sub = await ctx.db.get("premiumSubscriptions", subscriptionId);
     if (!sub) throw new AppError({ code: "NOT_FOUND", message: "Not found" });
-    await ctx.db.patch("subscriptions", subscriptionId, {
+    await ctx.db.patch("premiumSubscriptions", subscriptionId, {
       status: "cancelled",
       expiresAt: "",
     });
@@ -227,12 +227,12 @@ export const featured = query({
   args: {},
   handler: async (ctx) => {
     const nowIso = new Date(ctx.now()).toISOString();
-    ctx.db.touch("subscriptions");
+    ctx.db.touch("premiumSubscriptions");
     const listings = await ctx.db.docs(
       "listings",
       sql`
         select l.* from (
-          select user_id, expires_at from public.subscriptions
+          select user_id, expires_at from public.premium_subscriptions
            where status = 'active' and expires_at > ${nowIso}::timestamptz
            order by expires_at desc, id desc limit ${FEATURED_SELLERS}
         ) s

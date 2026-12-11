@@ -95,7 +95,7 @@ type Fields = {
   photoAlbums: { userId: Id<"users">; name: string };
   photoLikes: { photoId: Id<"profilePhotos">; userId: Id<"users"> };
   photoComments: { photoId: Id<"profilePhotos">; authorId: Id<"users">; body: string };
-  subscriptions: {
+  premiumSubscriptions: {
     userId: Id<"users">;
     plan: "pro";
     status: SubscriptionStatus;
@@ -128,7 +128,7 @@ type Fields = {
     imageIds: Id<"_storage">[];
     status: ListingStatus;
     /** The status a hidden listing goes back to */
-    hiddenPrevStatus?: Exclude<ListingStatus, "hidden">;
+    hiddenPrevStatus?: Exclude<ListingStatus, "suspended">;
     saleType: SaleType;
     paywall?: { media: LockedMedia[] };
   };
@@ -459,8 +459,8 @@ export const TABLES: { [T in DbTable]: TableDef<T> } = {
     sqlName: "photo_comments",
     columns: { photoId: c("photo_id", "uuid"), authorId: c("author_id", "uuid"), body: c("body") },
   },
-  subscriptions: {
-    sqlName: "subscriptions",
+  premiumSubscriptions: {
+    sqlName: "premium_subscriptions",
     columns: {
       userId: c("user_id", "uuid"),
       plan: c("plan"),

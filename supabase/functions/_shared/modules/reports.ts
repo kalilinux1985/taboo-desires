@@ -64,8 +64,8 @@ async function openReporters(ctx: QueryCtxLike, kind: ReportTargetKind, id: stri
 async function hideTarget(ctx: QueryCtxLike, kind: ReportTargetKind, id: string) {
   if (kind === "listing") {
     const l = await ctx.db.get("listings", id as Id<"listings">);
-    if (!l || l.status === "hidden") return null;
-    await ctx.db.patch("listings", l._id, { status: "hidden", hiddenPrevStatus: l.status });
+    if (!l || l.status === "suspended") return null;
+    await ctx.db.patch("listings", l._id, { status: "suspended", hiddenPrevStatus: l.status });
     return { ownerId: l.sellerId, what: `your listing "${l.title}"` };
   }
   if (kind === "post") {
@@ -87,11 +87,11 @@ async function hideTarget(ctx: QueryCtxLike, kind: ReportTargetKind, id: string)
 async function unhideTarget(ctx: QueryCtxLike, kind: ReportTargetKind, id: string) {
   if (kind === "listing") {
     const l = await ctx.db.get("listings", id as Id<"listings">);
-    if (!l || l.status !== "hidden") return;
+    if (!l || l.status !== "suspended") return;
     let status = l.hiddenPrevStatus ?? "active";
     // An auction that finished while the listing was hidden: settle it the way the close job would
     const auction = await getAuctionByListing(ctx, l._id);
-    if (auction?.status === "ended") status = (auction.bidCount ?? 0) > 0 ? "sold" : "ended";
+    if (auction?.status === "ended") status = (auction.bidCount ?? 0) > 0 ? "sold" : "archived";
     await ctx.db.patch("listings", l._id, { status, hiddenPrevStatus: undefined });
   } else if (kind === "post") {
     const p = await ctx.db.get("posts", id as Id<"posts">);

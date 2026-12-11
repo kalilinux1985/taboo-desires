@@ -1,7 +1,7 @@
 import { AppError } from "../core/errors.ts";
 import { acceptsNewMessages, dmTipCoins } from "../domain/sellerSettings.ts";
 import { mutation, query, type MutationCtx, type QueryCtx } from "../core/functions.ts";
-import type { Doc, Id } from "../core/schema.ts";
+import type { Doc, Id, Profile } from "../core/schema.ts";
 import { sql } from "../core/sql.ts";
 import { paginationOptsValidator, v } from "../core/values.ts";
 import {
@@ -12,7 +12,8 @@ import {
 import { assertNotBlocked } from "./blocks.ts";
 import { queueEmail, throttleKey } from "../lib/email.ts";
 import { requireCapability } from "../lib/access.ts";
-import { sendCoinTip } from "../lib/coins.ts";
+import { payCoins, sendCoinTip } from "../lib/coins.ts";
+import { getPlan } from "../lib/subscription.ts";
 import { getProfile } from "../lib/profiles.ts";
 import { orderedPair, withRoles, type ConvoRoles } from "../lib/conversations.ts";
 import { loadMemberById, emailRecipient } from "../lib/auth.ts";
@@ -158,7 +159,10 @@ async function assertSellerAcceptsBuyer(
   buyerId: Id<"users">,
 ) {
   const seller = await getProfile(ctx, sellerId);
-  if (acceptsNewMessages(seller?.settings)) return;
+  if (acceptsNewMessages(seller?.settings)) {
+    await assertDmRule(ctx, seller, buyerId);
+    return;
+  }
   const talking = await ctx.db.first(
     "conversations",
     sql`where ((participant_one_id = ${sellerId}::uuid and participant_two_id = ${buyerId}::uuid) or (participant_one_id = ${buyerId}::uuid and participant_two_id = ${sellerId}::uuid))`,
@@ -168,6 +172,23 @@ async function assertSellerAcceptsBuyer(
       code: "FORBIDDEN",
       message: "This seller isn't accepting new messages right now",
     });
+}
+
+/**
+ * The seller's dm_privacy_rule, checked when a new conversation starts.
+ * pay_per_message charges the seller's fee once, when the conversation starts.
+ */
+async function assertDmRule(ctx: MutationCtx, seller: Profile | null, buyerId: Id<"users">) {
+  const rule = seller?.dmPrivacyRule ?? "open";
+  if (rule === "open") return;
+  if (rule === "premium_buyers_only") {
+    if ((await getPlan(ctx, buyerId)) !== "pro")
+      throw new AppError({ code: "FORBIDDEN", message: "This seller only messages members with Premium" });
+    return;
+  }
+  const fee = seller?.ppmFeeTokens ?? 0;
+  if (fee > 0)
+    await payCoins(ctx, buyerId, seller!.userId, fee, { buyer: "tip", seller: "tip_received" }, {});
 }
 
 export const start = mutation({
