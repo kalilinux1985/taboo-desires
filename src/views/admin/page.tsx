@@ -59,7 +59,7 @@ function ApproveControls({
   pending,
   requestedMonths,
 }: {
-  subscriptionId: Id<"subscriptions">;
+  subscriptionId: Id<"premiumSubscriptions">;
   pending: boolean;
   requestedMonths: number | null;
 }) {

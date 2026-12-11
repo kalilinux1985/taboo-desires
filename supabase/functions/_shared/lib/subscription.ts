@@ -8,9 +8,9 @@ import { isProActive, type PlanId } from "../domain/plans.ts";
 export async function getSubscription(
   ctx: QueryCtx,
   userId: Id<"users">,
-): Promise<Doc<"subscriptions"> | null> {
+): Promise<Doc<"premiumSubscriptions"> | null> {
   return await ctx.db.first(
-    "subscriptions",
+    "premiumSubscriptions",
     sql`where user_id = ${userId}::uuid`,
   );
 }

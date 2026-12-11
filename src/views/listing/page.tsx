@@ -161,7 +161,7 @@ function OwnerActions({
           <CheckCircle2 /> Relist
         </Button>
       )}
-      {isAuction && status === "ended" && <RelistAuctionButton listingId={listingId} />}
+      {isAuction && status === "archived" && <RelistAuctionButton listingId={listingId} />}
       {canDelete && (
       <AlertDialog>
         <AlertDialogTrigger asChild>
@@ -299,7 +299,7 @@ function InstantContentView({
       <div className="mx-auto flex max-w-[1170px] flex-col gap-5 px-5 py-8 lg:py-[60px]">
         <div className="grid gap-5 lg:grid-cols-[minmax(0,665fr)_minmax(0,445fr)]">
           <div className="flex min-w-0 flex-col gap-6 pt-[6px]">
-            {(listing.status === "sold" || listing.status === "ended") && (
+            {(listing.status === "sold" || listing.status === "archived") && (
               <div className="flex gap-2">
                 <Badge variant={listing.status === "sold" ? "destructive" : "secondary"}>
                   {listing.status === "sold" ? "Sold" : "Unsold"}

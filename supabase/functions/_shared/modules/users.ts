@@ -579,7 +579,30 @@ export const mySettings = query({
   args: {},
   handler: async (ctx) => {
     const me = await getCurrentMember(ctx);
-    return me ? withDefaults(me.profile.settings) : null;
+    if (!me) return null;
+    return {
+      ...withDefaults(me.profile.settings),
+      dmPrivacyRule: me.profile.dmPrivacyRule,
+      ppmFeeTokens: me.profile.ppmFeeTokens,
+    };
+  },
+});
+
+/** Who may start a new conversation with this seller (spec dm_privacy_rule), and the pay-per-message fee. */
+export const setDmPrivacyRule = mutation({
+  args: {
+    rule: v.union(v.literal("open"), v.literal("premium_buyers_only"), v.literal("pay_per_message")),
+    ppmFeeTokens: v.optional(v.number()),
+  },
+  handler: async (ctx, { rule, ppmFeeTokens }) => {
+    const me = await requireMember(ctx);
+    if (ppmFeeTokens !== undefined && (!Number.isInteger(ppmFeeTokens) || ppmFeeTokens < 0 || ppmFeeTokens > 1000))
+      throw new AppError({ code: "BAD_REQUEST", message: "The message fee must be a whole number of coins from 0 to 1000" });
+    await writeProfile(ctx, me._id, {
+      dmPrivacyRule: rule,
+      ...(ppmFeeTokens !== undefined ? { ppmFeeTokens } : {}),
+    });
+    return null;
   },
 });
 

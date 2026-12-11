@@ -371,7 +371,7 @@ export const get = query({
       getAuctionByListing(ctx, listingId),
       getStats(ctx, listing.sellerId),
     ]);
-    if (listing.status === "hidden" && me?._id !== listing.sellerId && me?.user.role !== "admin") return null;
+    if (listing.status === "suspended" && me?._id !== listing.sellerId && me?.user.role !== "admin") return null;
     const { paywall, ...publicFields } = listing;
     return {
       ...publicFields,

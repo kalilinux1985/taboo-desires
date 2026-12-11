@@ -55,19 +55,25 @@ function Hint({ children }: { children: ReactNode }) {
 
 type SettingsState = Record<SettingKey, string> & { paymentMethods: string[]; offerings: string[] };
 
+type DmRule = "open" | "premium_buyers_only" | "pay_per_message";
+
 function Form({
   initialDetails,
   initialSettings,
+  initialDm,
   email,
 }: {
   initialDetails: SellerDetails;
   initialSettings: SettingsState;
+  initialDm: { rule: DmRule; fee: number };
   email: string;
 }) {
   const updateDetails = useMutation(api.users.updateSellerDetails);
   const updateSettings = useMutation(api.users.updateSettings);
+  const setDmRule = useMutation(api.users.setDmPrivacyRule);
   const [details, setDetails] = useState<SellerDetails>(initialDetails);
   const [settings, setSettings] = useState<SettingsState>(initialSettings);
+  const [dm, setDm] = useState(initialDm);
   const [newEmail, setNewEmail] = useState(email);
   const [password, setPassword] = useState("");
   const [open, setOpen] = useState(false);
@@ -102,6 +108,10 @@ function Form({
       ) satisfies SellerDetails;
       await updateDetails({ details: cleanDetails });
       await updateSettings({ settings: settings satisfies SellerSettings });
+      await setDmRule({
+        rule: dm.rule,
+        ppmFeeTokens: dm.rule === "pay_per_message" ? dm.fee : undefined,
+      });
 
       if (emailChanged || password) {
         const { error } = await supabase.auth.updateUser({
@@ -207,6 +217,37 @@ function Form({
           </div>
           ),
         )}
+        <div className="grid gap-2">
+          <Label htmlFor="dm-rule">Who Can Message Me</Label>
+          <Select value={dm.rule} onValueChange={(v) => setDm((d) => ({ ...d, rule: v as DmRule }))}>
+            <SelectTrigger id="dm-rule" className="w-full cursor-pointer">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent className="settings-menu bg-[#111317] shadow-none">
+              <SelectItem value="open" className="cursor-pointer">Anyone</SelectItem>
+              <SelectItem value="premium_buyers_only" className="cursor-pointer">Premium members only</SelectItem>
+              <SelectItem value="pay_per_message" className="cursor-pointer">Anyone who pays a fee</SelectItem>
+            </SelectContent>
+          </Select>
+          {dm.rule === "pay_per_message" && (
+            <div className="grid gap-2">
+              <Label htmlFor="dm-fee">Fee to start a conversation (coins)</Label>
+              <Input
+                id="dm-fee"
+                type="number"
+                min={0}
+                max={1000}
+                value={dm.fee}
+                onChange={(e) =>
+                  setDm((d) => ({ ...d, fee: Math.max(0, Math.min(1000, Math.floor(Number(e.target.value) || 0))) }))
+                }
+              />
+            </div>
+          )}
+          <Hint>
+            Buyers who don't meet this rule can't start a new conversation with you. A fee is charged once, when the conversation starts.
+          </Hint>
+        </div>
         <ReadReceiptsToggle />
         <Button onClick={save} disabled={saving} className="w-fit cursor-pointer">
           {saving && <Spinner />} Update Settings
@@ -227,5 +268,12 @@ export default function SellerSettingsForm({
   const settings = useQuery(api.users.mySettings, {});
   if (settings === undefined) return <Skeleton className="h-96 w-full" />;
   if (settings === null) return null;
-  return <Form initialDetails={details} initialSettings={settings as SettingsState} email={email} />;
+  return (
+    <Form
+      initialDetails={details}
+      initialSettings={settings as SettingsState}
+      initialDm={{ rule: settings.dmPrivacyRule, fee: settings.ppmFeeTokens }}
+      email={email}
+    />
+  );
 }
