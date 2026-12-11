@@ -30,3 +30,10 @@ export type ConvoRoles = { buyerId: Id<"users">; sellerId: Id<"users"> };
 export async function withRoles<T extends Doc<"conversations">>(ctx: QueryCtx, convo: T): Promise<T & ConvoRoles> {
   return { ...convo, ...(await rolesIn(ctx, convo)) };
 }
+
+/** The live table requires participant_one_id < participant_two_id, so the pair is stored in id order. */
+export function orderedPair(a: Id<"users">, b: Id<"users">) {
+  return a < b
+    ? { participantOneId: a, participantTwoId: b }
+    : { participantOneId: b, participantTwoId: a };
+}
