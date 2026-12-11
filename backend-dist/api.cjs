@@ -217,8 +217,8 @@ var TABLES = {
     sqlName: "photo_comments",
     columns: { photoId: c("photo_id", "uuid"), authorId: c("author_id", "uuid"), body: c("body") }
   },
-  subscriptions: {
-    sqlName: "subscriptions",
+  premiumSubscriptions: {
+    sqlName: "premium_subscriptions",
     columns: {
       userId: c("user_id", "uuid"),
       plan: c("plan"),
@@ -1374,7 +1374,7 @@ function nextExpiry(sub, months, nowMs) {
 // supabase/functions/_shared/lib/subscription.ts
 async function getSubscription(ctx, userId) {
   return await ctx.db.first(
-    "subscriptions",
+    "premiumSubscriptions",
     sql`where user_id = ${userId}::uuid`
   );
 }
@@ -2522,7 +2522,10 @@ async function collectStartTip(ctx, sellerId, buyerId, confirmed) {
 }
 async function assertSellerAcceptsBuyer(ctx, sellerId, buyerId) {
   const seller = await getProfile(ctx, sellerId);
-  if (acceptsNewMessages(seller?.settings)) return;
+  if (acceptsNewMessages(seller?.settings)) {
+    await assertDmRule(ctx, seller, buyerId);
+    return;
+  }
   const talking = await ctx.db.first(
     "conversations",
     sql`where ((participant_one_id = ${sellerId}::uuid and participant_two_id = ${buyerId}::uuid) or (participant_one_id = ${buyerId}::uuid and participant_two_id = ${sellerId}::uuid))`
@@ -2532,6 +2535,18 @@ async function assertSellerAcceptsBuyer(ctx, sellerId, buyerId) {
       code: "FORBIDDEN",
       message: "This seller isn't accepting new messages right now"
     });
+}
+async function assertDmRule(ctx, seller, buyerId) {
+  const rule = seller?.dmPrivacyRule ?? "open";
+  if (rule === "open") return;
+  if (rule === "premium_buyers_only") {
+    if (await getPlan(ctx, buyerId) !== "pro")
+      throw new AppError({ code: "FORBIDDEN", message: "This seller only messages members with Premium" });
+    return;
+  }
+  const fee = seller?.ppmFeeTokens ?? 0;
+  if (fee > 0)
+    await payCoins(ctx, buyerId, seller.userId, fee, { buyer: "tip", seller: "tip_received" }, {});
 }
 var start = mutation({
   args: { listingId: v.id("listings"), body: v.string(), tip: v.optional(v.number()) },
@@ -4098,7 +4113,7 @@ var relist = mutation({
     const listing = await ctx.db.get("listings", listingId);
     if (!listing || listing.sellerId !== user._id)
       throw new AppError({ code: "FORBIDDEN", message: "Not your listing" });
-    if (listing.status !== "ended")
+    if (listing.status !== "archived")
       throw new AppError({
         code: "BAD_REQUEST",
         message: "Only unsold auctions can be relisted"
@@ -4229,7 +4244,7 @@ var CONDITIONS = [
   "week",
   "custom_wear"
 ];
-var LISTING_STATUSES = ["active", "sold", "ended", "hidden"];
+var LISTING_STATUSES = ["draft", "active", "sold", "archived", "suspended"];
 var SALE_TYPES = ["fixed", "auction"];
 var MEDIA_KINDS = ["image", "video"];
 
@@ -4712,7 +4727,7 @@ var get2 = query({
       getAuctionByListing(ctx, listingId),
       getStats(ctx, listing.sellerId)
     ]);
-    if (listing.status === "hidden" && me?._id !== listing.sellerId && me?.user.role !== "admin") return null;
+    if (listing.status === "suspended" && me?._id !== listing.sellerId && me?.user.role !== "admin") return null;
     const { paywall, ...publicFields } = listing;
     return {
       ...publicFields,
@@ -6023,8 +6038,8 @@ async function openReporters(ctx, kind, id) {
 async function hideTarget(ctx, kind, id) {
   if (kind === "listing") {
     const l = await ctx.db.get("listings", id);
-    if (!l || l.status === "hidden") return null;
-    await ctx.db.patch("listings", l._id, { status: "hidden", hiddenPrevStatus: l.status });
+    if (!l || l.status === "suspended") return null;
+    await ctx.db.patch("listings", l._id, { status: "suspended", hiddenPrevStatus: l.status });
     return { ownerId: l.sellerId, what: `your listing "${l.title}"` };
   }
   if (kind === "post") {
@@ -6044,10 +6059,10 @@ async function hideTarget(ctx, kind, id) {
 async function unhideTarget(ctx, kind, id) {
   if (kind === "listing") {
     const l = await ctx.db.get("listings", id);
-    if (!l || l.status !== "hidden") return;
+    if (!l || l.status !== "suspended") return;
     let status = l.hiddenPrevStatus ?? "active";
     const auction = await getAuctionByListing(ctx, l._id);
-    if (auction?.status === "ended") status = (auction.bidCount ?? 0) > 0 ? "sold" : "ended";
+    if (auction?.status === "ended") status = (auction.bidCount ?? 0) > 0 ? "sold" : "archived";
     await ctx.db.patch("listings", l._id, { status, hiddenPrevStatus: void 0 });
   } else if (kind === "post") {
     const p = await ctx.db.get("posts", id);
@@ -6760,9 +6775,9 @@ var requestPro = mutation({
       requestedMonths: months ?? 1,
       payAnotherWay: !!payAnotherWay
     };
-    if (sub) await ctx.db.patch("subscriptions", sub._id, fields);
+    if (sub) await ctx.db.patch("premiumSubscriptions", sub._id, fields);
     else
-      await ctx.db.insert("subscriptions", {
+      await ctx.db.insert("premiumSubscriptions", {
         userId: user._id,
         plan: "pro",
         expiresAt: "",
@@ -6785,7 +6800,7 @@ var cancelRequest = mutation({
       { status: "active", expiresAt: sub.expiresAt },
       ctx.now()
     ) ? "active" : "cancelled";
-    await ctx.db.patch("subscriptions", sub._id, { status });
+    await ctx.db.patch("premiumSubscriptions", sub._id, { status });
     return null;
   }
 });
@@ -6797,7 +6812,7 @@ var adminList = query({
   handler: async (ctx, { status, paginationOpts }) => {
     await requireAdmin(ctx);
     const result = await ctx.db.paginate(
-      "subscriptions",
+      "premiumSubscriptions",
       status === "pending" ? {
         where: sql`status = 'pending'`,
         order: [{ column: "requested_at", cast: "timestamptz" }],
@@ -6837,7 +6852,7 @@ var adminList = query({
   }
 });
 var approve = mutation({
-  args: { subscriptionId: v.id("subscriptions"), months: v.number() },
+  args: { subscriptionId: v.id("premiumSubscriptions"), months: v.number() },
   handler: async (ctx, { subscriptionId, months }) => {
     await requireAdmin(ctx);
     if (!isAllowedMonths(months))
@@ -6845,7 +6860,7 @@ var approve = mutation({
         code: "BAD_REQUEST",
         message: "Pick a valid length"
       });
-    const sub = await ctx.db.get("subscriptions", subscriptionId);
+    const sub = await ctx.db.get("premiumSubscriptions", subscriptionId);
     if (!sub)
       throw new AppError({ code: "NOT_FOUND", message: "Request not found" });
     const expiresAt = nextExpiry(
@@ -6853,7 +6868,7 @@ var approve = mutation({
       months,
       ctx.now()
     );
-    await ctx.db.patch("subscriptions", subscriptionId, {
+    await ctx.db.patch("premiumSubscriptions", subscriptionId, {
       status: "active",
       expiresAt
     });
@@ -6861,10 +6876,10 @@ var approve = mutation({
   }
 });
 var decline = mutation({
-  args: { subscriptionId: v.id("subscriptions") },
+  args: { subscriptionId: v.id("premiumSubscriptions") },
   handler: async (ctx, { subscriptionId }) => {
     await requireAdmin(ctx);
-    const sub = await ctx.db.get("subscriptions", subscriptionId);
+    const sub = await ctx.db.get("premiumSubscriptions", subscriptionId);
     if (!sub || sub.status !== "pending")
       throw new AppError({
         code: "BAD_REQUEST",
@@ -6874,19 +6889,19 @@ var decline = mutation({
       { status: "active", expiresAt: sub.expiresAt },
       ctx.now()
     );
-    await ctx.db.patch("subscriptions", subscriptionId, {
+    await ctx.db.patch("premiumSubscriptions", subscriptionId, {
       status: stillPro ? "active" : "declined"
     });
     return null;
   }
 });
 var revoke = mutation({
-  args: { subscriptionId: v.id("subscriptions") },
+  args: { subscriptionId: v.id("premiumSubscriptions") },
   handler: async (ctx, { subscriptionId }) => {
     await requireAdmin(ctx);
-    const sub = await ctx.db.get("subscriptions", subscriptionId);
+    const sub = await ctx.db.get("premiumSubscriptions", subscriptionId);
     if (!sub) throw new AppError({ code: "NOT_FOUND", message: "Not found" });
-    await ctx.db.patch("subscriptions", subscriptionId, {
+    await ctx.db.patch("premiumSubscriptions", subscriptionId, {
       status: "cancelled",
       expiresAt: ""
     });
@@ -6897,12 +6912,12 @@ var featured = query({
   args: {},
   handler: async (ctx) => {
     const nowIso4 = new Date(ctx.now()).toISOString();
-    ctx.db.touch("subscriptions");
+    ctx.db.touch("premiumSubscriptions");
     const listings = await ctx.db.docs(
       "listings",
       sql`
         select l.* from (
-          select user_id, expires_at from public.subscriptions
+          select user_id, expires_at from public.premium_subscriptions
            where status = 'active' and expires_at > ${nowIso4}::timestamptz
            order by expires_at desc, id desc limit ${FEATURED_SELLERS}
         ) s
@@ -7027,6 +7042,7 @@ __export(users_exports, {
   search: () => search,
   sellerDetailsValidator: () => sellerDetailsValidator,
   setAccountType: () => setAccountType,
+  setDmPrivacyRule: () => setDmPrivacyRule,
   setProfilePrivate: () => setProfilePrivate,
   setReadReceipts: () => setReadReceipts,
   topSellers: () => topSellers,
@@ -7534,7 +7550,28 @@ var mySettings = query({
   args: {},
   handler: async (ctx) => {
     const me = await getCurrentMember(ctx);
-    return me ? withDefaults(me.profile.settings) : null;
+    if (!me) return null;
+    return {
+      ...withDefaults(me.profile.settings),
+      dmPrivacyRule: me.profile.dmPrivacyRule,
+      ppmFeeTokens: me.profile.ppmFeeTokens
+    };
+  }
+});
+var setDmPrivacyRule = mutation({
+  args: {
+    rule: v.union(v.literal("open"), v.literal("premium_buyers_only"), v.literal("pay_per_message")),
+    ppmFeeTokens: v.optional(v.number())
+  },
+  handler: async (ctx, { rule, ppmFeeTokens }) => {
+    const me = await requireMember(ctx);
+    if (ppmFeeTokens !== void 0 && (!Number.isInteger(ppmFeeTokens) || ppmFeeTokens < 0 || ppmFeeTokens > 1e3))
+      throw new AppError({ code: "BAD_REQUEST", message: "The message fee must be a whole number of coins from 0 to 1000" });
+    await updateProfile(ctx, me._id, {
+      dmPrivacyRule: rule,
+      ...ppmFeeTokens !== void 0 ? { ppmFeeTokens } : {}
+    });
+    return null;
   }
 });
 var updateSettings = mutation({
