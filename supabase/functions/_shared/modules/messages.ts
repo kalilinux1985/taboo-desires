@@ -14,7 +14,7 @@ import { queueEmail, throttleKey } from "../lib/email.ts";
 import { requireCapability } from "../lib/access.ts";
 import { sendCoinTip } from "../lib/coins.ts";
 import { getProfile } from "../lib/profiles.ts";
-import { withRoles, type ConvoRoles } from "../lib/conversations.ts";
+import { orderedPair, withRoles, type ConvoRoles } from "../lib/conversations.ts";
 import { loadMemberById, emailRecipient } from "../lib/auth.ts";
 
 const MAX_BODY = 2000;
@@ -198,8 +198,7 @@ export const start = mutation({
         "conversations",
         await ctx.db.insert("conversations", {
           listingId,
-          participantOneId: user._id,
-          participantTwoId: listing.sellerId,
+          ...orderedPair(user._id, listing.sellerId),
           lastMessageAt: new Date(ctx.now()).toISOString(),
           lastMessagePreview: "",
           lastSenderId: user._id,
@@ -242,8 +241,7 @@ export const startWithSeller = mutation({
       (await ctx.db.get(
         "conversations",
         await ctx.db.insert("conversations", {
-          participantOneId: user._id,
-          participantTwoId: sellerId,
+          ...orderedPair(user._id, sellerId),
           lastMessageAt: new Date(ctx.now()).toISOString(),
           lastMessagePreview: "",
           lastSenderId: user._id,
