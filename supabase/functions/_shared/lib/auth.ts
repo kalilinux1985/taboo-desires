@@ -77,9 +77,5 @@ export function emailRecipient(m: Member) {
 }
 
 export function publicSellerName(profile: Profile): string {
-  return (
-    profile.shopName ||
-    profile.displayName ||
-    (profile.accountType === "buyer" ? "Anonymous buyer" : "Anonymous seller")
-  );
+  return profile.displayName;
 }
