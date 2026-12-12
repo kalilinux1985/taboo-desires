@@ -308,7 +308,6 @@ export type Profile = {
   displayName: string;
   bio?: string;
   avatarUrl?: string;
-  bannerUrl?: string;
   dmPrivacyRule: DmPrivacyRule;
   ppmFeeTokens: number;
   replyScore: number;
@@ -318,18 +317,6 @@ export type Profile = {
   totalSalesVolumeTokens: number;
   createdAt: string;
   updatedAt: string;
-  // App fields kept beside the spec columns
-  shopName?: string;
-  location?: string;
-  accountType?: "buyer" | "seller";
-  verified: boolean;
-  avatarStorageId?: Id<"_storage">;
-  sellerDetails?: SellerDetails;
-  buyerDetails?: BuyerDetails;
-  settings?: SellerSettings;
-  notificationsSeenAt?: string;
-  pushCheckedAt?: string;
-  readReceipts: boolean;
 };
 
 export type TableName = keyof Fields | "_storage";

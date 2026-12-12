@@ -16,7 +16,6 @@ const COLUMNS: { [K in keyof Profile]-?: { column: string; kind: ColumnKind } } 
   displayName: { column: "display_name", kind: "text" },
   bio: { column: "bio", kind: "text" },
   avatarUrl: { column: "avatar_url", kind: "text" },
-  bannerUrl: { column: "banner_url", kind: "text" },
   dmPrivacyRule: { column: "dm_privacy_rule", kind: "text" },
   ppmFeeTokens: { column: "ppm_fee_tokens", kind: "int" },
   replyScore: { column: "reply_score", kind: "numeric" },
@@ -26,17 +25,6 @@ const COLUMNS: { [K in keyof Profile]-?: { column: string; kind: ColumnKind } } 
   totalSalesVolumeTokens: { column: "total_sales_volume_tokens", kind: "bigint" },
   createdAt: { column: "created_at", kind: "ts" },
   updatedAt: { column: "updated_at", kind: "ts" },
-  shopName: { column: "shop_name", kind: "text" },
-  location: { column: "location", kind: "text" },
-  accountType: { column: "account_type", kind: "text" },
-  verified: { column: "verified", kind: "bool" },
-  avatarStorageId: { column: "avatar_storage_id", kind: "text" },
-  sellerDetails: { column: "seller_details", kind: "json" },
-  buyerDetails: { column: "buyer_details", kind: "json" },
-  settings: { column: "settings", kind: "json" },
-  notificationsSeenAt: { column: "notifications_seen_at", kind: "ts" },
-  pushCheckedAt: { column: "push_checked_at", kind: "ts" },
-  readReceipts: { column: "read_receipts", kind: "bool" },
 };
 
 const CAST: Record<ColumnKind, string> = {
