@@ -19,11 +19,11 @@
 }
 
 @theme inline {
-  /* Two fonts site-wide: Nurma for headings, Plus Jakarta Sans for everything else */
+  /* Two fonts site-wide: Cinzel for display/headings, Plus Jakarta Sans for everything else */
   --font-sans: var(--font-jakarta), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jakarta), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-nurma), Arial, sans-serif;
-  --font-serif: var(--font-jakarta), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-cinzel), "Cinzel", Georgia, serif;
+  --font-serif: var(--font-cinzel), "Cinzel", Georgia, serif;
 
   /* Shadows are the profile's: black at 30% */
   --shadow-2xs: 0 1px 2px rgb(12 15 21 / 30%);
@@ -71,10 +71,8 @@
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
-/* Theme in the site palette (see the list at the top): drop shadows black at
-   30%, inner shadows black at 28%. */
 :root {
-  --radius: 3px; /* every corner is 5px (circles stay round) */
+  --radius: 3px;
   --background: #141519;
   --foreground: #ffffff;
   --card: #141519;
@@ -90,7 +88,7 @@
   --accent: #202128;
   --accent-foreground: #ffffff;
   --destructive: #5B21B6;
-  --border: #59595b40; /* #59595B at 25% */
+  --border: #59595b40;
   --input: #59595b40;
   --ring: #5B21B6;
   --chart-1: #5B21B6;
@@ -111,27 +109,34 @@
 @layer base {
   * {
     @apply outline-ring;
-    border-color: #59595b40; /* #59595B at 25% */
+    border-color: #59595b40;
   }
 
   :root {
-    /* Older per-page font names now point at the two site fonts */
-    --font-profile-heading: var(--font-nurma), Arial, sans-serif;
-    --font-profile-display: var(--font-nurma), Arial, sans-serif;
+    --font-profile-heading: var(--font-cinzel), "Cinzel", Georgia, serif;
+    --font-profile-display: var(--font-cinzel), "Cinzel", Georgia, serif;
     --font-profile-text: var(--font-jakarta), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
     --font-profile-buyer: var(--font-jakarta), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-    --font-signin-serif: var(--font-jakarta), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-signin-serif: var(--font-cinzel), "Cinzel", Georgia, serif;
     --font-signin-rounded: var(--font-jakarta), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-    font-synthesis: none; /* Nurma has no bold or italic: never fake them */
+    font-synthesis: none;
   }
+
   h1,
   h2,
-  h3,
+  h3 {
+    font-family: var(--font-cinzel), "Cinzel", Georgia, serif !important;
+    letter-spacing: 0.04em;
+  }
+
   h4,
   h5,
   h6 {
-    font-family: var(--font-nurma), Arial, sans-serif !important;
+    font-family: var(--font-jakarta), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif !important;
+    font-weight: 600;
+    letter-spacing: -0.01em;
   }
+
   .font-mono {
     font-variant-numeric: tabular-nums;
   }
@@ -146,20 +151,12 @@
   }
 }
 
-/* Locked surfaces: the page is #0c0f15, and every text field and picker is
-   #111317 with a #59595B (25%) border and an inner shadow, whatever classes a
-   component sets and whatever state the field is in (focus, disabled, invalid,
-   browser autofill). */
 @layer base {
   html,
   body {
     background-color: #0c0f15 !important;
   }
 
-  /* Comments, replies and the comment box */
-  /* Comment and reply boxes and the comment field: their own bg-background
-     (#141519) with the text fields' inner shadow at half strength. input/textarea
-     are listed with [class] so this beats the site-wide text field rule. */
   .comment-surface,
   input.comment-surface[class],
   textarea.comment-surface[class] {
@@ -185,11 +182,9 @@
   [data-slot="select-trigger"],
   [role="combobox"] {
     border-color: #59595b40 !important;
-    /* Every text field and picker: #111317 (the header search stays as it is, see field-bare) */
     background-color: #111317 !important;
   }
 
-  /* Sign-in page fields: recessed, with a faint edge and the design's inner shadow */
   input.signin-field,
   select.signin-field {
     box-shadow:
@@ -201,7 +196,6 @@
     border-color: #5B21B6 !important;
   }
 
-  /* No focus ring or outline when clicking into a text field */
   input:focus,
   input:focus-visible,
   textarea:focus,
@@ -210,7 +204,6 @@
     --tw-ring-shadow: 0 0 #0C0F15 !important;
   }
 
-  /* A field drawn by its container (the header search) */
   input.field-bare {
     background-color: transparent !important;
     box-shadow: none !important;
@@ -226,34 +219,27 @@
     caret-color: var(--foreground);
   }
 
-  /* Settings pages: the profile page's surfaces. Cards are the profile's outer
-     card (#202128), fields and pickers the comment box (#111317, inner shadow). */
   .settings-design [data-slot="card-light"] {
-    border-color: #59595b40 !important; /* #59595B at 25%, like every card */
+    border-color: #59595b40 !important;
     background-color: #202128 !important;
     box-shadow: 0 6px 14px rgba(12,15,21, 0.35) !important;
   }
-  .settings-design textarea,
-  .settings-design input:not(
-      [type="checkbox"],
-      [type="radio"],
-      [type="file"],
-      [type="range"],
-      [type="color"],
-      [type="hidden"],
-      [type="submit"],
-      [type="button"]
-    ),
-  /* Settings headings and field labels use Nurma */
+
+  /* Settings page section titles use Cinzel; form labels stay crisp in Plus Jakarta Sans */
   .settings-design h1,
   .settings-design h2,
   .settings-design h3,
-  .settings-design [data-slot="card-title"],
-  .settings-design [data-slot="label"] {
-    font-family: var(--font-nurma), Arial, sans-serif !important;
-    font-weight: 400 !important;
+  .settings-design [data-slot="card-title"] {
+    font-family: var(--font-cinzel), "Cinzel", Georgia, serif !important;
+    font-weight: 500 !important;
+    letter-spacing: 0.04em;
   }
-  /* Settings dropdown menus (they open outside the page, so they carry this class) */
+
+  .settings-design [data-slot="label"] {
+    font-family: var(--font-jakarta), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif !important;
+    font-weight: 500 !important;
+  }
+
   .settings-menu {
     background-color: #111317 !important;
     box-shadow: none !important;
@@ -265,7 +251,6 @@
       inset 3px 5px 4px rgb(20 21 25 / 12%) !important;
   }
 
-  /* Cards: #141519, 1px #59595B border at 25%, 5px corners */
   [data-slot="card-light"] {
     border-color: #59595b40 !important;
     border-radius: 5px !important;
@@ -274,12 +259,10 @@
   }
 }
 
-/* Buyer and seller profiles: violet outlines #5B21B6 */
 .profile-design {
   --color-violet-bright: #5B21B6;
 }
 
-/* bg-background is used by text fields and comment boxes: the field color */
 .bg-background,
 .bg-background\/50 {
   background-color: #111317;
