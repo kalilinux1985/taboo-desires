@@ -41,12 +41,13 @@ function SettingsInner({ kind }: { kind?: SettingsKind }) {
 
   const isSeller = kind === "seller";
   // Shown until age, country and gender are chosen (the site sends new members here after sign-up)
-  const setupBanner = me.missingBasics.length > 0 && (
+  const setupMode = me.missingBasics.length > 0;
+  const setupBanner = setupMode && (
     <div role="alert" className="rounded-[5px] border border-[#5B21B6] bg-[#5B21B6]/15 p-4 text-sm text-white">
       <p className="font-semibold">Welcome! One more step before you start.</p>
       <p className="mt-1">
-        Choose your <b>age</b>, <b>country</b> and <b>gender</b> below (marked <span className="text-white">*</span>), then save.
-        You can use the rest of the site once they're set.
+        Choose your <b>age</b>, <b>country</b> and <b>gender</b> below (marked <span className="text-white">*</span>), then tap{" "}
+        <b>Update and continue</b>. You'll go straight to the feed.
       </p>
     </div>
   );
@@ -61,7 +62,7 @@ function SettingsInner({ kind }: { kind?: SettingsKind }) {
             <ProfileForm profile={profile} />
           </CardContent>
         </Card>
-        <SellerSettingsForm details={profile.sellerDetails} email={me.email ?? ""} />
+        <SellerSettingsForm details={profile.sellerDetails} email={me.email ?? ""} setupMode={setupMode} />
         {!me.isAdmin && (
           <Card>
             <CardHeader>
@@ -100,7 +101,7 @@ function SettingsInner({ kind }: { kind?: SettingsKind }) {
           <CardDescription>Optional. Shown on your buyer profile.</CardDescription>
         </CardHeader>
         <CardContent>
-          <BuyerDetailsForm initial={profile.buyerDetails} />
+          <BuyerDetailsForm initial={profile.buyerDetails} setupMode={setupMode} />
         </CardContent>
       </Card>
       <Card>
