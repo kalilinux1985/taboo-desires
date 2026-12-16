@@ -34,10 +34,10 @@
   --shadow-xl: 0 14px 34px -8px rgb(12 15 21 / 30%);
   --shadow-2xl: 0 14px 34px -8px rgb(12 15 21 / 30%);
 
-  --radius-sm: 5px;
-  --radius-md: 5px;
-  --radius-lg: 5px;
-  --radius-xl: 5px;
+  --radius-sm: 3px;
+  --radius-md: 3px;
+  --radius-lg: 3px;
+  --radius-xl: 3px;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -74,7 +74,7 @@
 /* Theme in the site palette (see the list at the top): drop shadows black at
    30%, inner shadows black at 28%. */
 :root {
-  --radius: 5px; /* every corner is 5px (circles stay round) */
+  --radius: 3px; /* every corner is 5px (circles stay round) */
   --background: #141519;
   --foreground: #ffffff;
   --card: #141519;
