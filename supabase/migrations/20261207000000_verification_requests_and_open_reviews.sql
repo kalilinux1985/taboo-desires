@@ -1,4 +1,4 @@
-alter table public.reviews alter column order_id drop not null;
+alter table public.reviews add column if not exists order_id uuid references public.orders (id) on delete set null;
 
 create table public.verification_requests (
   id uuid primary key default gen_random_uuid(),
