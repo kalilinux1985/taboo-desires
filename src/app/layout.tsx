@@ -1,14 +1,24 @@
 import type { ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
-import localFont from "next/font/local";
+import { Cinzel, Plus_Jakarta_Sans } from "next/font/google";
 import { DefaultProviders } from "@/components/providers/default.tsx";
 import "../index.css";
 
 /** Plus Jakarta Sans: body text, buttons, fields, prices — everything that isn't a heading */
-const sans = Plus_Jakarta_Sans({ subsets: ["latin"], style: ["normal", "italic"], variable: "--font-jakarta" });
-/** Nurma (Cometype): the display face for the wordmark, page titles and member names */
-const nurma = localFont({ src: "./fonts/Nurma-Regular.woff", variable: "--font-nurma", display: "swap" });
+const sans = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  variable: "--font-jakarta",
+  display: "swap",
+});
+
+/** Cinzel: the display face for the wordmark, page titles and member names */
+const cinzel = Cinzel({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-cinzel",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: {
@@ -35,7 +45,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
-      className={`dark ${sans.variable} ${nurma.variable}`}
+      className={`dark ${sans.variable} ${cinzel.variable}`}
     >
       <body>
         <DefaultProviders>{children}</DefaultProviders>
