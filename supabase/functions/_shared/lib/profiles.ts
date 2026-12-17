@@ -61,6 +61,8 @@ function fromRow(row: Record<string, unknown>): Profile {
     if (kind === "numeric") value = Number(value);
     if (kind === "bigint") value = Number(value);
     if (kind === "ts" && value instanceof Date) value = value.toISOString();
+    // Some rows hold JSON as a string (double-encoded); decode so callers always get an object
+    if (kind === "json" && typeof value === "string") value = JSON.parse(value);
     out[field] = value;
   }
   return out as unknown as Profile;
