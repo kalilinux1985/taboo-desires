@@ -1114,6 +1114,7 @@ function fromRow(row) {
     if (kind === "numeric") value = Number(value);
     if (kind === "bigint") value = Number(value);
     if (kind === "ts" && value instanceof Date) value = value.toISOString();
+    if (kind === "json" && typeof value === "string") value = JSON.parse(value);
     out[field] = value;
   }
   return out;
