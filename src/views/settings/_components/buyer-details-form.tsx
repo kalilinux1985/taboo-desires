@@ -15,12 +15,20 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { getErrorMessage } from "@/lib/listings.ts";
 import { cn } from "@/lib/utils.ts";
 import { REQUIRED_BASICS } from "@/lib/settings.ts";
+import { useNavigate } from "@/lib/navigation.ts";
 
 // Select items can't use an empty value, so this stands in for "not answered"
 const NONE = "none";
 
 /** Buyer-only profile answers shown on the buyer profile's About card. */
-export default function BuyerDetailsForm({ initial }: { initial: BuyerDetails }) {
+export default function BuyerDetailsForm({
+  initial,
+  setupMode = false,
+}: {
+  initial: BuyerDetails;
+  setupMode?: boolean;
+}) {
+  const navigate = useNavigate();
   const update = useMutation(api.users.updateBuyerDetails);
   const [details, setDetails] = useState<BuyerDetails>(initial);
   const [saving, setSaving] = useState(false);
@@ -44,6 +52,8 @@ export default function BuyerDetailsForm({ initial }: { initial: BuyerDetails })
       if (picks.length) clean.lookingFor = picks;
       await update({ details: clean });
       toast.success("Details saved");
+      // New members land here from sign-up: once their basics are saved, take them to the feed
+      if (setupMode) navigate("/", { replace: true });
     } catch (e) {
       toast.error(getErrorMessage(e, "Could not save details"));
     } finally {
@@ -89,6 +99,11 @@ export default function BuyerDetailsForm({ initial }: { initial: BuyerDetails })
           );
         })}
       </div>
+      {setupMode && (
+        <Button onClick={save} disabled={saving} className="w-full cursor-pointer">
+          {saving && <Spinner />} Update and continue
+        </Button>
+      )}
       <div className="grid gap-2">
         <Label>What I&apos;m looking for</Label>
         <div className="flex flex-wrap gap-2">
@@ -113,7 +128,7 @@ export default function BuyerDetailsForm({ initial }: { initial: BuyerDetails })
       </div>
       <div className="flex">
         <Button onClick={save} disabled={saving} className="cursor-pointer">
-          {saving && <Spinner />} Save details
+          {saving && <Spinner />} {setupMode ? "Update and continue" : "Save details"}
         </Button>
       </div>
     </div>

@@ -35,6 +35,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import MultiSelect from "@/components/multi-select.tsx";
 import { DetailSelect, type Field } from "./detail-select.tsx";
 import { REQUIRED_BASICS } from "@/lib/settings.ts";
+import { useNavigate } from "@/lib/navigation.ts";
 
 const MIN_PASSWORD = 6;
 
@@ -62,12 +63,15 @@ function Form({
   initialSettings,
   initialDm,
   email,
+  setupMode,
 }: {
   initialDetails: SellerDetails;
   initialSettings: SettingsState;
   initialDm: { rule: DmRule; fee: number };
   email: string;
+  setupMode: boolean;
 }) {
+  const navigate = useNavigate();
   const updateDetails = useMutation(api.users.updateSellerDetails);
   const updateSettings = useMutation(api.users.updateSettings);
   const setDmRule = useMutation(api.users.setDmPrivacyRule);
@@ -123,6 +127,8 @@ function Form({
         if (emailChanged) toast.info("Check both inboxes to confirm your new email address.");
       }
       toast.success("Settings updated");
+      // New members land here from sign-up: once their basics are saved, take them to the feed
+      if (setupMode) navigate("/", { replace: true });
     } catch (e) {
       toast.error(getErrorMessage(e, "Could not update your settings"));
     } finally {
@@ -134,6 +140,11 @@ function Form({
     <div className="flex flex-col gap-6">
       <Section title="More About You">
         {primary.map(renderDetail)}
+        {setupMode && (
+          <Button onClick={save} disabled={saving} className="w-full cursor-pointer">
+            {saving && <Spinner />} Update and continue
+          </Button>
+        )}
         <Collapsible open={open} onOpenChange={setOpen} className="flex flex-col gap-4">
           <CollapsibleTrigger asChild>
             <Button variant="secondary" className="w-full cursor-pointer">
@@ -250,7 +261,7 @@ function Form({
         </div>
         <ReadReceiptsToggle />
         <Button onClick={save} disabled={saving} className="w-fit cursor-pointer">
-          {saving && <Spinner />} Update Settings
+          {saving && <Spinner />} {setupMode ? "Update and continue" : "Update Settings"}
         </Button>
       </Section>
     </div>
@@ -261,9 +272,11 @@ function Form({
 export default function SellerSettingsForm({
   details,
   email,
+  setupMode = false,
 }: {
   details: SellerDetails;
   email: string;
+  setupMode?: boolean;
 }) {
   const settings = useQuery(api.users.mySettings, {});
   if (settings === undefined) return <Skeleton className="h-96 w-full" />;
@@ -274,6 +287,7 @@ export default function SellerSettingsForm({
       initialSettings={settings as SettingsState}
       initialDm={{ rule: settings.dmPrivacyRule, fee: settings.ppmFeeTokens }}
       email={email}
+      setupMode={setupMode}
     />
   );
 }
