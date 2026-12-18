@@ -66,12 +66,12 @@ export function CoinPay({
 
   return (
     <div className="flex flex-col gap-2.5">
-      <div className="rounded-[5px] border border-[#5B21B6] bg-[#5B21B6]/10 p-3">
+      <div className="rounded-[2px] border border-[#7C3AED] bg-[#7C3AED]/10 p-3">
         <div className="flex items-center justify-between gap-2">
           <span className="flex items-center gap-2 text-[15px] font-semibold text-white">
             <CoinIcon className="size-5" /> Taboo Coins
           </span>
-          <span className="flex items-center gap-1 rounded-[5px] bg-[#5B21B6] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
+          <span className="flex items-center gap-1 rounded-[2px] bg-[#7C3AED] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
             <Sparkles className="size-3" /> Best way to pay
           </span>
         </div>
@@ -85,7 +85,7 @@ export function CoinPay({
           disabled={disabled || busy}
           onClick={() => (!isAuthenticated ? signin() : short ? undefined : setConfirm(true))}
           asChild={short}
-          className="mt-2.5 h-10 w-full cursor-pointer rounded-[5px] bg-[#5B21B6] text-white hover:bg-[#5B21B6]/85"
+          className="mt-2.5 h-10 w-full cursor-pointer rounded-[2px] bg-[#7C3AED] text-white hover:bg-[#7C3AED]/85"
         >
           {short ? <Link href="/coins">Get {formatCoins(cost - balance)} more</Link> : <span>{instant ? "Unlock" : "Pay"} with {formatCoins(cost)}</span>}
         </Button>
@@ -110,7 +110,7 @@ export function CoinPay({
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel className="cursor-pointer">Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={pay} disabled={busy} className={cn("cursor-pointer bg-[#5B21B6] text-white hover:bg-[#5B21B6]/85")}>
+            <AlertDialogAction onClick={pay} disabled={busy} className={cn("cursor-pointer bg-[#7C3AED] text-white hover:bg-[#7C3AED]/85")}>
               Pay {formatCoins(cost)}
             </AlertDialogAction>
           </AlertDialogFooter>

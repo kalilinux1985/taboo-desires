@@ -6,24 +6,24 @@
 @custom-variant dark (&:is(.dark *));
 
 /* Site palette. Only these colors are used (white is the text color):
-     page background     #0C0F15
-     card light          #202128
-     card dark           #141519
+     page background     #0F0F10
+     card light          #0F0F10
+     card dark           #0F0F10
      outline / borders   #59595B at 25%
-     text fields, menus  #111317
-     primary accent      #5B21B6
+     text fields, menus  #0F0F10
+     primary accent      #7C3AED
    Don't introduce any other colors. */
 @theme {
-  --color-violet-600: #5B21B6;
-  --color-violet-bright: #5B21B6;
+  --color-violet-600: #7C3AED;
+  --color-violet-bright: #7C3AED;
 }
 
 @theme inline {
-  /* Two fonts site-wide: Cinzel for display/headings, Plus Jakarta Sans for everything else */
-  --font-sans: var(--font-jakarta), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-jakarta), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-cinzel), "Cinzel", Georgia, serif;
-  --font-serif: var(--font-cinzel), "Cinzel", Georgia, serif;
+  /* Two fonts site-wide: Cinzel Decorative for display/headings, Cormorant for everything else */
+  --font-sans: var(--font-cormorant), "Cormorant", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-cormorant), "Cormorant", ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-cinzel-decorative), "Cinzel", Georgia, serif;
+  --font-serif: var(--font-cinzel-decorative), "Cinzel", Georgia, serif;
 
   /* Shadows are the profile's: black at 30% */
   --shadow-2xs: 0 1px 2px rgb(12 15 21 / 30%);
@@ -73,66 +73,67 @@
 
 :root {
   --radius: 3px;
-  --background: #141519;
+  --background: #0F0F10;
   --foreground: #ffffff;
-  --card: #141519;
+  --card: #0F0F10;
   --card-foreground: #ffffff;
-  --popover: #141519;
+  --popover: #0F0F10;
   --popover-foreground: #ffffff;
-  --primary: #5B21B6;
+  --primary: #7C3AED;
   --primary-foreground: #ffffff;
-  --secondary: #202128;
+  --secondary: #0F0F10;
   --secondary-foreground: #ffffff;
-  --muted: #141519;
+  --muted: #0F0F10;
   --muted-foreground: #ffffff;
-  --accent: #202128;
+  --accent: #0F0F10;
   --accent-foreground: #ffffff;
-  --destructive: #5B21B6;
-  --border: #59595b40;
-  --input: #59595b40;
-  --ring: #5B21B6;
-  --chart-1: #5B21B6;
-  --chart-2: #5B21B6;
-  --chart-3: #5B21B6;
-  --chart-4: #5B21B6;
-  --chart-5: #5B21B6;
-  --sidebar: #141519;
+  --destructive: #7C3AED;
+  --border: #80808033;
+  --input: #80808033;
+  --ring: #7C3AED;
+  --chart-1: #7C3AED;
+  --chart-2: #7C3AED;
+  --chart-3: #7C3AED;
+  --chart-4: #7C3AED;
+  --chart-5: #7C3AED;
+  --sidebar: #0F0F10;
   --sidebar-foreground: #ffffff;
-  --sidebar-primary: #5B21B6;
+  --sidebar-primary: #7C3AED;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #202128;
+  --sidebar-accent: #0F0F10;
   --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: #59595b40;
-  --sidebar-ring: #5B21B6;
+  --sidebar-border: #80808033;
+  --sidebar-ring: #7C3AED;
 }
 
 @layer base {
   * {
     @apply outline-ring;
-    border-color: #59595b40;
+    border-color: #80808033;
   }
 
   :root {
-    --font-profile-heading: var(--font-cinzel), "Cinzel", Georgia, serif;
-    --font-profile-display: var(--font-cinzel), "Cinzel", Georgia, serif;
-    --font-profile-text: var(--font-jakarta), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-    --font-profile-buyer: var(--font-jakarta), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-    --font-signin-serif: var(--font-cinzel), "Cinzel", Georgia, serif;
-    --font-signin-rounded: var(--font-jakarta), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-profile-heading: var(--font-cinzel-decorative), "Cinzel", Georgia, serif;
+    --font-profile-display: var(--font-cinzel-decorative), "Cinzel", Georgia, serif;
+    --font-nurma: var(--font-cinzel-decorative), Georgia, serif;
+    --font-profile-text: var(--font-cormorant), "Cormorant", ui-sans-serif, system-ui, sans-serif;
+    --font-profile-buyer: var(--font-cormorant), "Cormorant", ui-sans-serif, system-ui, sans-serif;
+    --font-signin-serif: var(--font-cinzel-decorative), "Cinzel", Georgia, serif;
+    --font-signin-rounded: var(--font-cormorant), "Cormorant", ui-sans-serif, system-ui, sans-serif;
     font-synthesis: none;
   }
 
   h1,
   h2,
   h3 {
-    font-family: var(--font-cinzel), "Cinzel", Georgia, serif !important;
+    font-family: var(--font-cinzel-decorative), "Cinzel", Georgia, serif !important;
     letter-spacing: 0.04em;
   }
 
   h4,
   h5,
   h6 {
-    font-family: var(--font-jakarta), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif !important;
+    font-family: var(--font-cormorant), "Cormorant", ui-sans-serif, system-ui, sans-serif !important;
     font-weight: 600;
     letter-spacing: -0.01em;
   }
@@ -181,8 +182,8 @@
   select,
   [data-slot="select-trigger"],
   [role="combobox"] {
-    border-color: #59595b40 !important;
-    background-color: #111317 !important;
+    border-color: #80808033 !important;
+    background-color: #0F0F10 !important;
   }
 
   input.signin-field,
@@ -193,7 +194,7 @@
   }
   input.signin-field:focus,
   select.signin-field:focus {
-    border-color: #5B21B6 !important;
+    border-color: #7C3AED !important;
   }
 
   input:focus,
@@ -201,7 +202,7 @@
   textarea:focus,
   textarea:focus-visible {
     outline: none !important;
-    --tw-ring-shadow: 0 0 #0C0F15 !important;
+    --tw-ring-shadow: 0 0 #0F0F10 !important;
   }
 
   input.field-bare {
@@ -220,100 +221,50 @@
   }
 
   .settings-design [data-slot="card-light"] {
-    border-color: #59595b40 !important;
-    background-color: #202128 !important;
-    box-shadow: 0 6px 14px rgba(12,15,21, 0.35) !important;
+    border-color: #80808033 !important;
+    background-color: #0F0F10 !important;
+    box-shadow: 0 6px 14px rgba(0,0,0, 0.35) !important;
   }
 
-  /* Settings page section titles use Cinzel; form labels stay crisp in Plus Jakarta Sans */
+  /* Settings page section titles use Cinzel Decorative; form labels use Cormorant */
   .settings-design h1,
   .settings-design h2,
   .settings-design h3,
   .settings-design [data-slot="card-title"] {
-    font-family: var(--font-cinzel), "Cinzel", Georgia, serif !important;
+    font-family: var(--font-cinzel-decorative), "Cinzel", Georgia, serif !important;
     font-weight: 500 !important;
     letter-spacing: 0.04em;
   }
 
   .settings-design [data-slot="label"] {
-    font-family: var(--font-jakarta), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif !important;
+    font-family: var(--font-cormorant), "Cormorant", ui-sans-serif, system-ui, sans-serif !important;
     font-weight: 500 !important;
   }
 
   .settings-menu {
-    background-color: #111317 !important;
+    background-color: #0F0F10 !important;
     box-shadow: none !important;
   }
   .settings-design [data-slot="select-trigger"] {
-    background-color: #111317 !important;
+    background-color: #0F0F10 !important;
     box-shadow:
       inset 0 3px 13px rgb(12 15 21 / 50%),
       inset 3px 5px 4px rgb(20 21 25 / 12%) !important;
   }
 
   [data-slot="card-light"] {
-    border-color: #59595b40 !important;
+    border-color: #80808033 !important;
     border-radius: 5px !important;
-    background-color: #141519 !important;
-    box-shadow: 0 14px 34px -8px rgba(12,15,21, 0.3) !important;
+    background-color: #0F0F10 !important;
+    box-shadow: 0 14px 34px -8px rgba(0,0,0, 0.3) !important;
   }
 }
 
 .profile-design {
-  --color-violet-bright: #5B21B6;
-}
-
-/*
- * Seller profile in the Taboo Desires colour schema. Scoped to .seller-schema, so the
- * buyer profile, listing, settings and legal pages keep their current look.
- * Fonts: Cinzel Decorative for headings and names, Cormorant for everything else.
- */
-.seller-schema {
   --color-violet-bright: #7C3AED;
-  --font-profile-heading: var(--font-cinzel-decorative), Georgia, serif;
-  --font-profile-display: var(--font-cinzel-decorative), Georgia, serif;
-  --font-profile-buyer: var(--font-cormorant), Georgia, serif;
-  --font-profile-text: var(--font-cormorant), Georgia, serif;
-  --font-nurma: var(--font-cinzel-decorative), Georgia, serif;
-  --font-sans: var(--font-cormorant), Georgia, serif;
-  background-color: #0F0F10;
-  color: #FFFFFF;
-}
-
-/* Cards and page backgrounds: #0F0F10 with a black drop shadow */
-.seller-schema [class*="bg-[#0C0F15]"],
-.seller-schema [class*="bg-[#141519]"],
-.seller-schema [class*="bg-[#202128]"] {
-  background-color: #0F0F10;
-}
-
-.seller-schema [class*="border-[#59595b40]"] {
-  border-width: 0.5px;
-  border-color: rgba(128, 128, 128, 0.2);
-}
-
-.seller-schema [class*="shadow-["] {
-  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.3);
-}
-
-.seller-schema [class*="rounded-[5px]"] {
-  border-radius: 2px;
-}
-
-/* Violet #7C3AED for buttons, icons and links */
-.seller-schema [class*="bg-[#5B21B6]"] {
-  background-color: #7C3AED;
-}
-
-.seller-schema [class*="text-[#5B21B6]"] {
-  color: #7C3AED;
-}
-
-.seller-schema [class*="border-[#5B21B6]"] {
-  border-color: #7C3AED;
 }
 
 .bg-background,
 .bg-background\/50 {
-  background-color: #111317;
+  background-color: #0F0F10;
 }

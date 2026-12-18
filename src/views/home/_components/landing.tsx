@@ -26,8 +26,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs.t
 
 const SERIF = "[font-family:var(--font-profile-buyer),Cambria,Georgia,serif]";
 const SANS = "font-sans";
-const PAGE = "bg-[#141519]";
-const CARD = "rounded-[5px] border border-[#59595b40] bg-[#202128] py-0 shadow-[0_4px_14px_rgba(12,15,21,0.3)]";
+const PAGE = "bg-[#0F0F10]";
+const CARD = "rounded-[2px] border border-[#80808033] bg-[#0F0F10] py-0 shadow-[0_4px_14px_rgba(0,0,0,0.3)]";
 
 type Step = { icon: LucideIcon; title: string; text: string };
 
@@ -59,7 +59,7 @@ function Heading({ children, dot }: { children: React.ReactNode; dot: string }) 
   return (
     <h2 className={cn(SANS, "text-[34px] font-bold leading-tight tracking-tight text-white sm:text-[44px]")}>
       {children}
-      <span className="text-[#5B21B6]">{dot}</span>
+      <span className="text-[#7C3AED]">{dot}</span>
     </h2>
   );
 }
@@ -70,9 +70,9 @@ function StepCards({ steps }: { steps: Step[] }) {
       {steps.map((s, i) => (
         <Card key={s.title} data-slot="card" className={cn(CARD, "gap-0 p-[28px]")}>
           <div className="flex items-start justify-between">
-            <span className={cn(SANS, "text-[44px] font-bold leading-none text-[#5B21B6]")}>{String(i + 1).padStart(2, "0")}</span>
-            <span className="flex size-14 items-center justify-center rounded-full bg-[#5B21B6]/20">
-              <s.icon className="size-6 text-[#5B21B6]" strokeWidth={1.75} />
+            <span className={cn(SANS, "text-[44px] font-bold leading-none text-[#7C3AED]")}>{String(i + 1).padStart(2, "0")}</span>
+            <span className="flex size-14 items-center justify-center rounded-full bg-[#7C3AED]/20">
+              <s.icon className="size-6 text-[#7C3AED]" strokeWidth={1.75} />
             </span>
           </div>
           <h3 className={cn(SANS, "mt-3 text-[19px] font-bold text-white")}>{s.title}</h3>
@@ -92,14 +92,14 @@ export default function Landing() {
       {/* Hero */}
       <section className="mx-auto grid max-w-[1110px] items-center gap-10 px-5 pb-14 pt-8 lg:grid-cols-[1fr_400px]">
         <div>
-          <img src="/logo.png" alt="Taboo Desires" className="size-[110px] rounded-[5px] object-cover" />
+          <img src="/logo.png" alt="Taboo Desires" className="size-[110px] rounded-[2px] object-cover" />
           <h1 className={cn(SERIF, "mt-6 text-[40px] leading-[1.15] text-white sm:text-[48px]")}>
-            <span className="text-[#5B21B6]">Buy <span className="text-[0.55em]">&amp;</span> Sell</span> Used Panties, Worn Socks &amp; More<span className="text-[#5B21B6]">.</span>
+            <span className="text-[#7C3AED]">Buy <span className="text-[0.55em]">&amp;</span> Sell</span> Used Panties, Worn Socks &amp; More<span className="text-[#7C3AED]">.</span>
           </h1>
           <p className={cn(SERIF, "mt-4 text-[17px] leading-[24px] text-white")}>
             Dive into a world where you can sell, swap, and snag your favorite treasures! Join the fun and connect with other savvy sellers and buyers.
           </p>
-          <Button asChild className={cn(SERIF, "mt-8 h-[76px] w-full cursor-pointer rounded-[5px] bg-[#5B21B6] text-[28px] text-white hover:bg-[#5B21B6]")}>
+          <Button asChild className={cn(SERIF, "mt-8 h-[76px] w-full cursor-pointer rounded-[2px] bg-[#7C3AED] text-[28px] text-white hover:bg-[#7C3AED]")}>
             <Link href="/signin">Get Started</Link>
           </Button>
         </div>
@@ -112,13 +112,13 @@ export default function Landing() {
                 key={s._id}
                 href={`/${s.username}`}
                 aria-label="View top seller's profile"
-                className="block aspect-square cursor-pointer overflow-hidden rounded-[5px] bg-[#202128] transition-opacity hover:opacity-85"
+                className="block aspect-square cursor-pointer overflow-hidden rounded-[2px] bg-[#0F0F10] transition-opacity hover:opacity-85"
               >
                 <img src={s.avatarUrl!} alt="" loading="lazy" className="size-full object-cover" />
               </Link>
             ) : (
-              <div key={`empty-${i}`} aria-hidden className="flex aspect-square items-end justify-center overflow-hidden rounded-[5px] bg-[#202128]">
-                <UserRound className="size-[88%] translate-y-[8%] text-[#141519]" strokeWidth={1.1} fill="currentColor" />
+              <div key={`empty-${i}`} aria-hidden className="flex aspect-square items-end justify-center overflow-hidden rounded-[2px] bg-[#0F0F10]">
+                <UserRound className="size-[88%] translate-y-[8%] text-[#0F0F10]" strokeWidth={1.1} fill="currentColor" />
               </div>
             );
           })}
@@ -132,15 +132,15 @@ export default function Landing() {
           <p className={cn(SANS, "mt-2 text-[17px] text-white")}>Buying &amp; Selling worn items couldn&rsquo;t be easier</p>
         </div>
         <Tabs defaultValue="sellers" className="mt-8 gap-6">
-          <TabsList className="grid h-[54px] w-full grid-cols-2 gap-[30px] rounded-[5px] bg-transparent p-0">
+          <TabsList className="grid h-[54px] w-full grid-cols-2 gap-[30px] rounded-[2px] bg-transparent p-0">
             {(["sellers", "buyers"] as const).map((v) => (
               <TabsTrigger
                 key={v}
                 value={v}
                 className={cn(
                   SANS,
-                  "h-[54px] cursor-pointer rounded-[5px] border-0 bg-[#202128] text-[16px] font-bold text-white shadow-none",
-                  "data-[state=active]:bg-[#5B21B6] data-[state=active]:text-white",
+                  "h-[54px] cursor-pointer rounded-[2px] border-0 bg-[#0F0F10] text-[16px] font-bold text-white shadow-none",
+                  "data-[state=active]:bg-[#7C3AED] data-[state=active]:text-white",
                 )}
               >
                 {v === "sellers" ? "For Sellers" : "For Buyers"}
@@ -150,7 +150,7 @@ export default function Landing() {
           <TabsContent value="sellers">
             <StepCards steps={SELLER_STEPS} />
             <div className="mt-6 text-center">
-              <Button asChild className={cn(SANS, "h-[50px] cursor-pointer rounded-[5px] bg-[#5B21B6] px-12 text-[16px] font-bold text-white hover:bg-[#5B21B6]")}>
+              <Button asChild className={cn(SANS, "h-[50px] cursor-pointer rounded-[2px] bg-[#7C3AED] px-12 text-[16px] font-bold text-white hover:bg-[#7C3AED]")}>
                 <Link href="/sell">Start Selling Today</Link>
               </Button>
             </div>
@@ -158,7 +158,7 @@ export default function Landing() {
           <TabsContent value="buyers">
             <StepCards steps={BUYER_STEPS} />
             <div className="mt-6 text-center">
-              <Button asChild className={cn(SANS, "h-[50px] cursor-pointer rounded-[5px] bg-[#5B21B6] px-12 text-[16px] font-bold text-white hover:bg-[#5B21B6]")}>
+              <Button asChild className={cn(SANS, "h-[50px] cursor-pointer rounded-[2px] bg-[#7C3AED] px-12 text-[16px] font-bold text-white hover:bg-[#7C3AED]")}>
                 <Link href="/browse">Start Shopping Today</Link>
               </Button>
             </div>
@@ -177,15 +177,15 @@ export default function Landing() {
             const n = counts?.[c.key] ?? 0;
             return (
               <Card key={c.key} data-slot="card" className={cn(CARD, "items-center gap-0 px-6 pb-6 pt-7 text-center")}>
-                <c.icon className="size-7 text-[#5B21B6]" strokeWidth={1.75} />
+                <c.icon className="size-7 text-[#7C3AED]" strokeWidth={1.75} />
                 <h3 className={cn(SANS, "mt-3 text-[19px] font-bold text-white")}>
                   {c.title}
                   {n > 0 && (
-                    <span className="text-[16px] font-bold text-[#5B21B6]"> - {n.toLocaleString("en-US")} {n === 1 ? "item" : "items"}</span>
+                    <span className="text-[16px] font-bold text-[#7C3AED]"> - {n.toLocaleString("en-US")} {n === 1 ? "item" : "items"}</span>
                   )}
                 </h3>
                 <p className={cn(SANS, "mb-5 mt-2 flex-1 text-[15px] leading-6 text-white")}>{c.text}</p>
-                <Button asChild className={cn(SANS, "h-[56px] w-full cursor-pointer gap-2 rounded-[5px] bg-[#5B21B6] text-[18px] font-bold text-white hover:bg-[#5B21B6]")}>
+                <Button asChild className={cn(SANS, "h-[56px] w-full cursor-pointer gap-2 rounded-[2px] bg-[#7C3AED] text-[18px] font-bold text-white hover:bg-[#7C3AED]")}>
                   <Link href={c.href}>
                     {c.title} <ArrowRight className="size-5" />
                   </Link>

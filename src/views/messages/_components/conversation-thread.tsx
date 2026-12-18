@@ -57,9 +57,9 @@ function TipMenu({ conversationId }: { conversationId: Id<"conversations"> }) {
           disabled={busy}
           aria-label="Send a coin tip"
           title="Send a coin tip"
-          className="h-11 shrink-0 cursor-pointer gap-1.5 rounded-[5px] border border-[#5B21B6]/60 px-3 text-white hover:bg-[#5B21B6]/20"
+          className="h-11 shrink-0 cursor-pointer gap-1.5 rounded-[2px] border border-[#7C3AED]/60 px-3 text-white hover:bg-[#7C3AED]/20"
         >
-          {busy ? <Spinner /> : <Coins className="size-5 text-[#5B21B6]" />}{" "}
+          {busy ? <Spinner /> : <Coins className="size-5 text-[#7C3AED]" />}{" "}
           <span className="hidden sm:inline">Tip</span>
         </Button>
       </DropdownMenuTrigger>
@@ -135,7 +135,7 @@ function Composer({
   }
 
   return (
-    <form onSubmit={submit} className="flex items-center gap-3 border-t border-[#59595b40] bg-[#141519] p-4">
+    <form onSubmit={submit} className="flex items-center gap-3 border-t border-[#80808033] bg-[#0F0F10] p-4">
       {!isSeller && <TipMenu conversationId={conversationId} />}
       {isSeller && (
         <>
@@ -145,9 +145,9 @@ function Composer({
             onClick={() => setContractOpen(true)}
             aria-label="Send a contract"
             title="Send a contract"
-            className="h-11 shrink-0 cursor-pointer gap-1.5 rounded-[5px] border border-[#5B21B6]/60 px-3 text-white hover:bg-[#5B21B6]/20"
+            className="h-11 shrink-0 cursor-pointer gap-1.5 rounded-[2px] border border-[#7C3AED]/60 px-3 text-white hover:bg-[#7C3AED]/20"
           >
-            <FileSignature className="size-5 text-[#5B21B6]" /> <span className="hidden sm:inline">Contract</span>
+            <FileSignature className="size-5 text-[#7C3AED]" /> <span className="hidden sm:inline">Contract</span>
           </Button>
           <ContractDialog conversationId={conversationId} open={contractOpen} onOpenChange={setContractOpen} />
         </>
@@ -160,14 +160,14 @@ function Composer({
         maxLength={2000}
         rows={1}
         placeholder="Type a message"
-        className="max-h-32 min-h-11 resize-none rounded-[5px] bg-[#0C0F15]"
+        className="max-h-32 min-h-11 resize-none rounded-[2px] bg-[#0F0F10]"
       />
       <Button
         type="submit"
         size="icon"
         variant="ghost"
         disabled={!body.trim() || sending}
-        className="size-11 shrink-0 cursor-pointer text-[#5B21B6] hover:bg-transparent hover:text-[#5B21B6]"
+        className="size-11 shrink-0 cursor-pointer text-[#7C3AED] hover:bg-transparent hover:text-[#7C3AED]"
         aria-label="Send message"
       >
         {sending ? <Spinner /> : <Send className="size-6" />}
@@ -179,12 +179,12 @@ function Composer({
 function TypingBubble({ other }: { other: { name: string; avatarUrl: string | null } }) {
   return (
     <div className="flex max-w-[80%] items-start gap-2 self-start" aria-live="polite">
-      <ProfileAvatar name={other.name} url={other.avatarUrl} className="mt-0.5 size-9 rounded-[5px] text-sm" />
-      <div className="flex items-center gap-1 rounded-[5px] bg-[#202128] px-4 py-3" aria-label={`${other.name} is typing`}>
+      <ProfileAvatar name={other.name} url={other.avatarUrl} className="mt-0.5 size-9 rounded-[2px] text-sm" />
+      <div className="flex items-center gap-1 rounded-[2px] bg-[#0F0F10] px-4 py-3" aria-label={`${other.name} is typing`}>
         {[0, 1, 2].map((i) => (
           <span
             key={i}
-            className="size-2 animate-bounce rounded-full bg-[#5B21B6]"
+            className="size-2 animate-bounce rounded-full bg-[#7C3AED]"
             style={{ animationDelay: `${i * 150}ms` }}
           />
         ))}
@@ -245,19 +245,19 @@ function MessageList({
           <div className={cn("flex min-w-0 flex-col gap-1", mine ? "items-end" : "items-start")}>
             <div
               className={cn(
-                "whitespace-pre-wrap break-words rounded-[5px] border px-4 py-2 text-base",
-                mine ? "border-[#59595b40] bg-[#0C0F15] text-foreground" : "border-transparent bg-[#202128] text-foreground/90",
+                "whitespace-pre-wrap break-words rounded-[2px] border px-4 py-2 text-base",
+                mine ? "border-[#80808033] bg-[#0F0F10] text-foreground" : "border-transparent bg-[#0F0F10] text-foreground/90",
               )}
             >
               {!!m.tipCoins && (
-                <span className="mb-1 inline-flex items-center gap-1 text-sm font-medium text-[#5B21B6]">
+                <span className="mb-1 inline-flex items-center gap-1 text-sm font-medium text-[#7C3AED]">
                   <Coins className="size-4" /> {m.tipCoins}-coin tip
                 </span>
               )}
               {m.tipCoins && m.body === `Sent a ${m.tipCoins}-coin tip` ? null : m.body}
               </div>
             {contractCard && m.contractId && <ContractCard contractId={m.contractId} />}
-            <span className="px-1 text-xs text-[#5B21B6]">
+            <span className="px-1 text-xs text-[#7C3AED]">
               {format(m._creationTime, "h:mm a")}
               {receipt && <span className="text-muted-foreground"> · {receipt}</span>}
             </span>
@@ -269,12 +269,12 @@ function MessageList({
               <div className="flex max-w-[80%] self-end">{bubble}</div>
             ) : (
               <div className="flex max-w-[80%] items-start gap-2 self-start">
-                <ProfileAvatar name={other.name} url={other.avatarUrl} className="mt-0.5 size-9 rounded-[5px] text-sm" />
+                <ProfileAvatar name={other.name} url={other.avatarUrl} className="mt-0.5 size-9 rounded-[2px] text-sm" />
                 {bubble}
               </div>
             )}
             {newDay && (
-              <p className="py-2 text-center text-sm text-[#5B21B6]">{format(m._creationTime, "MMM d, yyyy h:mm a")}</p>
+              <p className="py-2 text-center text-sm text-[#7C3AED]">{format(m._creationTime, "MMM d, yyyy h:mm a")}</p>
             )}
           </div>
         );
@@ -328,16 +328,16 @@ export default function ConversationThread({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex items-center gap-3 border-b border-[#59595b40] px-5 py-4">
+      <div className="flex items-center gap-3 border-b border-[#80808033] px-5 py-4">
         <Button asChild variant="ghost" size="icon-sm" className="cursor-pointer md:hidden">
           <Link href="/messages" aria-label="Back to inbox">
             <ArrowLeft />
           </Link>
         </Button>
-        <ProfileAvatar name={convo.other.name} url={convo.other.avatarUrl} className="size-12 rounded-[5px] text-xl" />
+        <ProfileAvatar name={convo.other.name} url={convo.other.avatarUrl} className="size-12 rounded-[2px] text-xl" />
         <div className="flex min-w-0 flex-1 flex-col">
           <p className="truncate text-lg font-bold">{convo.other.name}</p>
-          <p className={cn("truncate text-sm", otherTyping ? "text-[#5B21B6]" : "text-muted-foreground")}>
+          <p className={cn("truncate text-sm", otherTyping ? "text-[#7C3AED]" : "text-muted-foreground")}>
             {otherTyping
               ? "Typing…"
               : convo.otherLastSeenAt
@@ -349,7 +349,7 @@ export default function ConversationThread({
         </div>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon-sm" aria-label="Conversation options" className="cursor-pointer text-[#5B21B6]">
+            <Button variant="ghost" size="icon-sm" aria-label="Conversation options" className="cursor-pointer text-[#7C3AED]">
               <EllipsisVertical />
             </Button>
           </DropdownMenuTrigger>

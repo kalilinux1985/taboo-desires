@@ -1,38 +1,22 @@
 import type { ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
-import { Cinzel, Cinzel_Decorative, Cormorant, Plus_Jakarta_Sans } from "next/font/google";
+import { Cinzel_Decorative, Cormorant } from "next/font/google";
 import { DefaultProviders } from "@/components/providers/default.tsx";
 import "../index.css";
 
-/** Plus Jakarta Sans: body text, buttons, fields, prices — everything that isn't a heading */
-const sans = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  style: ["normal", "italic"],
-  variable: "--font-jakarta",
-  display: "swap",
-});
-
-/** Cinzel: the display face for the wordmark, page titles and member names */
-const cinzel = Cinzel({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-cinzel",
-  display: "swap",
-});
-
-/** Cinzel Decorative: the seller profile's headings and display names */
-const cinzelDecorative = Cinzel_Decorative({
-  subsets: ["latin"],
-  weight: ["400", "700"],
-  variable: "--font-cinzel-decorative",
-  display: "swap",
-});
-
-/** Cormorant: the seller profile's body text */
-const cormorant = Cormorant({
+/** Cormorant: body text, buttons, fields, prices — everything that isn't a heading */
+const sans = Cormorant({
   subsets: ["latin"],
   weight: ["300", "400", "500", "600", "700"],
   variable: "--font-cormorant",
+  display: "swap",
+});
+
+/** Cinzel Decorative: the display face for the wordmark, page titles, headings and member names */
+const cinzel = Cinzel_Decorative({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  variable: "--font-cinzel-decorative",
   display: "swap",
 });
 
@@ -61,7 +45,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
-      className={`dark ${sans.variable} ${cinzel.variable} ${cinzelDecorative.variable} ${cormorant.variable}`}
+      className={`dark ${sans.variable} ${cinzel.variable}`}
     >
       <body>
         <DefaultProviders>{children}</DefaultProviders>

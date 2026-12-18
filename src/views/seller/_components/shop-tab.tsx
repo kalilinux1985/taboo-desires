@@ -33,7 +33,7 @@ export function ShopHeader({
 }) {
   return (
     <div className="flex items-center gap-[23px]">
-      <div className="flex size-[115px] shrink-0 items-center justify-center overflow-hidden rounded-[5px] bg-[#202128]">
+      <div className="flex size-[115px] shrink-0 items-center justify-center overflow-hidden rounded-[2px] bg-[#0F0F10]">
         {avatarUrl ? (
           <img src={avatarUrl} alt={name} className="size-full object-cover" />
         ) : (
@@ -44,12 +44,12 @@ export function ShopHeader({
         <h1 className={cn(SERIF, "truncate text-[22px] leading-tight text-white")}>{name}</h1>
         <p className={cn(SERIF, "mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-white")}>
           <Button variant="plain" size="none" type="button" onClick={onReviews} className="flex cursor-pointer items-center gap-1.5 hover:underline">
-            <Star className="size-3.5 text-[#5B21B6]" strokeWidth={1.75} />
+            <Star className="size-3.5 text-[#7C3AED]" strokeWidth={1.75} />
             {(rating ?? 0).toFixed(1)} ({reviewCount})
           </Button>
           {verified && (
             <span className="flex items-center gap-1.5">
-              <ShieldCheck className="size-3.5 text-[#5B21B6]" strokeWidth={1.75} /> ID Verified
+              <ShieldCheck className="size-3.5 text-[#7C3AED]" strokeWidth={1.75} /> ID Verified
             </span>
           )}
         </p>
@@ -61,9 +61,9 @@ export function ShopHeader({
 /** One shop listing: picture, the seller's avatar over its bottom-left, name, title, description, price, bookmark. */
 function ShopCard({ listing }: { listing: ListingCardData }) {
   return (
-    <div className={cn(CARD, "relative flex min-w-0 flex-col overflow-hidden bg-[#141519]")}>
+    <div className={cn(CARD, "relative flex min-w-0 flex-col overflow-hidden bg-[#0F0F10]")}>
       <Link href={`/listing/${listing._id}`} className="group flex flex-1 cursor-pointer flex-col">
-        <div className="relative aspect-[1.68] overflow-hidden bg-[#202128]">
+        <div className="relative aspect-[1.68] overflow-hidden bg-[#0F0F10]">
           {listing.imageUrl ? (
             <img src={listing.imageUrl} alt={listing.title} loading="lazy" className="size-full object-cover" />
           ) : (
@@ -71,7 +71,7 @@ function ShopCard({ listing }: { listing: ListingCardData }) {
               <ImageIcon className="size-[55%] text-white/40" strokeWidth={1.1} />
             </div>
           )}
-          <span className="absolute -bottom-[11px] left-[20px] flex size-[44px] items-center justify-center overflow-hidden rounded-[5px] bg-[#202128]">
+          <span className="absolute -bottom-[11px] left-[20px] flex size-[44px] items-center justify-center overflow-hidden rounded-[2px] bg-[#0F0F10]">
             {listing.sellerAvatarUrl ? (
               <img src={listing.sellerAvatarUrl} alt="" className="size-full object-cover" />
             ) : (
@@ -80,10 +80,10 @@ function ShopCard({ listing }: { listing: ListingCardData }) {
           </span>
         </div>
         <div className={cn(SERIF, "flex min-h-[148px] flex-1 flex-col px-[14px] pb-[14px] pt-[15px]")}>
-          <span className="truncate text-[12px] text-[#5B21B6]">{listing.sellerName}</span>
+          <span className="truncate text-[12px] text-[#7C3AED]">{listing.sellerName}</span>
           <h3 className="mt-[9px] truncate text-[14px] text-white group-hover:underline">{listing.title}</h3>
           <p className="mt-[9px] line-clamp-2 text-[12px] leading-[17px] text-white">{listing.description}</p>
-          <span className="mt-auto pt-3 text-[19px] text-[#5B21B6] tabular-nums">
+          <span className="mt-auto pt-3 text-[19px] text-[#7C3AED] tabular-nums">
             {listingPriceDetail(listing)}
           </span>
         </div>
@@ -92,7 +92,7 @@ function ShopCard({ listing }: { listing: ListingCardData }) {
         listingId={listing._id}
         sellerId={listing.sellerId}
         variant="bookmark"
-        className="absolute bottom-[14px] right-[14px] text-[#5B21B6] [&_svg]:size-[17px]"
+        className="absolute bottom-[14px] right-[14px] text-[#7C3AED] [&_svg]:size-[17px]"
       />
     </div>
   );
@@ -125,16 +125,16 @@ export function ShopTab({ sellerId, total: allCount, isMe }: { sellerId: Id<"use
         <div className="flex flex-col gap-1">
           <h2 className={cn(SANS, "flex flex-wrap items-baseline gap-x-2.5 leading-tight")}>
             <span className="text-[22px] text-white">Shop</span>
-            <span className="text-[20px] tracking-[0.02em] text-[#5B21B6]">
+            <span className="text-[20px] tracking-[0.02em] text-[#7C3AED]">
               {allCount} {allCount === 1 ? "Listing" : "Listings"}
             </span>
           </h2>
-          <span className="h-0.5 w-[60px] bg-[#5B21B6]" />
+          <span className="h-0.5 w-[60px] bg-[#7C3AED]" />
         </div>
         <Select value={category} onValueChange={(v) => setCategory(v as Category | "all")}>
           <SelectTrigger
             aria-label="Filter by category"
-            className={cn(SERIF, "h-[38px] w-full cursor-pointer rounded-[5px] border-2 border-[#5B21B6] bg-[#111317] px-3 text-[15px] text-white sm:w-[445px] lg:w-[445px]")}
+            className={cn(SERIF, "h-[38px] w-full cursor-pointer rounded-[2px] border-2 border-[#7C3AED] bg-[#0F0F10] px-3 text-[15px] text-white sm:w-[445px] lg:w-[445px]")}
           >
             <SelectValue placeholder="Filter By Category" />
           </SelectTrigger>
@@ -157,7 +157,7 @@ export function ShopTab({ sellerId, total: allCount, isMe }: { sellerId: Id<"use
             : `Showing ${from}-${to} of ${total} Listings.`}
       </p>
 
-      <div className="rounded-[5px] bg-[#141519] p-[17px]">
+      <div className="rounded-[2px] bg-[#0F0F10] p-[17px]">
         {data === undefined ? (
           <div className="grid gap-[17px] sm:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 6 }).map((_, i) => (
@@ -182,24 +182,24 @@ export function ShopTab({ sellerId, total: allCount, isMe }: { sellerId: Id<"use
         )}
       </div>
 
-      <div className="mt-[27px] grid grid-cols-2 overflow-hidden rounded-[5px] border-2 border-[#5B21B6]">
+      <div className="mt-[27px] grid grid-cols-2 overflow-hidden rounded-[2px] border-2 border-[#7C3AED]">
         <Button
           type="button"
           variant="ghost"
           disabled={page === 0}
           onClick={() => go(Math.max(0, page - 1))}
-          className={cn(SANS, "h-[58px] cursor-pointer gap-3 rounded-none border-r-2 border-[#5B21B6] text-[19px] uppercase tracking-[0.02em] text-white hover:bg-[#5B21B6]/20")}
+          className={cn(SANS, "h-[58px] cursor-pointer gap-3 rounded-none border-r-2 border-[#7C3AED] text-[19px] uppercase tracking-[0.02em] text-white hover:bg-[#7C3AED]/20")}
         >
-          <ChevronLeft className="size-5 text-[#5B21B6]" /> Previous
+          <ChevronLeft className="size-5 text-[#7C3AED]" /> Previous
         </Button>
         <Button
           type="button"
           variant="ghost"
           disabled={(page + 1) * pageSize >= total}
           onClick={() => go(page + 1)}
-          className={cn(SANS, "h-[58px] cursor-pointer gap-3 rounded-none text-[19px] uppercase tracking-[0.02em] text-white hover:bg-[#5B21B6]/20")}
+          className={cn(SANS, "h-[58px] cursor-pointer gap-3 rounded-none text-[19px] uppercase tracking-[0.02em] text-white hover:bg-[#7C3AED]/20")}
         >
-          Next <ChevronRight className="size-5 text-[#5B21B6]" />
+          Next <ChevronRight className="size-5 text-[#7C3AED]" />
         </Button>
       </div>
     </div>

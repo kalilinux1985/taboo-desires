@@ -16,7 +16,7 @@ function BlockedList() {
     return (
       <div className="flex flex-col gap-3">
         {Array.from({ length: 3 }).map((_, i) => (
-          <Skeleton key={i} className="h-14 rounded-[5px]" />
+          <Skeleton key={i} className="h-14 rounded-[2px]" />
         ))}
       </div>
     );
@@ -27,7 +27,7 @@ function BlockedList() {
   return (
     <ul className="flex flex-col gap-2">
       {blocked.map((u) => (
-        <li key={u._id} className="flex items-center gap-3 rounded-[5px] bg-[#202128] p-3">
+        <li key={u._id} className="flex items-center gap-3 rounded-[2px] bg-[#0F0F10] p-3">
           <Link href={`/seller/${u._id}`} className="flex min-w-0 flex-1 items-center gap-3">
             <ProfileAvatar name={u.name} url={u.avatarUrl} className="size-10 text-lg" />
             <span className="truncate font-medium text-white">{u.name}</span>

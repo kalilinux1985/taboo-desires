@@ -36,13 +36,13 @@ import RepostDialog from "./repost-dialog.tsx";
 
 const PAGE = 10;
 const PILL_OUTLINE =
-  "h-10 cursor-pointer gap-1.5 rounded-[5px] border-2 border-[#5B21B6] bg-transparent px-4 font-bold text-[#5B21B6] hover:bg-[#5B21B6]/20 hover:text-[#5B21B6]";
+  "h-10 cursor-pointer gap-1.5 rounded-[2px] border-2 border-[#7C3AED] bg-transparent px-4 font-bold text-[#7C3AED] hover:bg-[#7C3AED]/20 hover:text-[#7C3AED]";
 
 function FeedSkeleton() {
   return (
     <div className="flex flex-col">
       {Array.from({ length: 3 }).map((_, i) => (
-        <div key={i} className="flex gap-4 border-b border-[#59595b40] py-6">
+        <div key={i} className="flex gap-4 border-b border-[#80808033] py-6">
           <Skeleton className="size-14 shrink-0 rounded-full sm:size-20" />
           <div className="flex flex-1 flex-col gap-3">
             <Skeleton className="h-5 w-40" />
@@ -79,9 +79,9 @@ export default function ActivityFeed() {
         className="flex flex-col gap-2"
       >
         <h1 className="flex flex-wrap items-baseline gap-x-3 [font-family:var(--font-nurma),Arial,sans-serif] font-normal text-4xl md:text-5xl">
-          Activity <span className="text-2xl text-[#5B21B6] md:text-3xl">What&apos;s happening?</span>
+          Activity <span className="text-2xl text-[#7C3AED] md:text-3xl">What&apos;s happening?</span>
         </h1>
-        <span className="h-1 w-24 rounded-full bg-[#5B21B6]" />
+        <span className="h-1 w-24 rounded-full bg-[#7C3AED]" />
       </motion.header>
 
       <div className="flex items-center justify-between gap-3 pt-6">
@@ -115,11 +115,11 @@ export default function ActivityFeed() {
             </DropdownMenu>
           </div>
         ) : access === undefined ? (
-          <Skeleton className="h-11 w-40 rounded-[5px]" />
+          <Skeleton className="h-11 w-40 rounded-[2px]" />
         ) : access?.accountType === "seller" ? (
           <Button
             onClick={() => sendToPlans("post")}
-            className="h-11 cursor-pointer rounded-[5px] px-5 text-base font-bold"
+            className="h-11 cursor-pointer rounded-[2px] px-5 text-base font-bold"
           >
             <Plus className="size-5" /> Add Post
           </Button>
@@ -137,7 +137,7 @@ export default function ActivityFeed() {
         </Button>
       </div>
 
-      <Separator className="my-5 bg-[#59595b40]" />
+      <Separator className="my-5 bg-[#80808033]" />
 
       <div className="flex items-center justify-between gap-3">
         <DropdownMenu>
@@ -169,7 +169,7 @@ export default function ActivityFeed() {
         </Button>
       </div>
 
-      <Separator className="mt-5 bg-[#59595b40]" />
+      <Separator className="mt-5 bg-[#80808033]" />
 
       <FeedList key={`${filter}-${sort}-${refreshKey}`} filter={filter} sort={sort} onCompose={canPost ? () => setComposer("post") : null} />
 

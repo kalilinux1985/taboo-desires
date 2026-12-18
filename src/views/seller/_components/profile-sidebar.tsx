@@ -43,7 +43,7 @@ export default function SellerAbout({ profile }: { profile: Profile }) {
       <p className="text-center text-[15px] text-white">
         {profile.stats.followerCount} Followers - {profile.counts.following} Following
       </p>
-      <span className="mb-3 mt-[21px] block h-px bg-[#59595b40]" />
+      <span className="mb-3 mt-[21px] block h-px bg-[#80808033]" />
       <dl className="flex flex-col">
         <Detail label="Gender" value={value("gender")} />
         <Detail label="Age" value={value("ageRange")} />
@@ -66,7 +66,7 @@ export default function SellerAbout({ profile }: { profile: Profile }) {
         type="button"
         aria-expanded={more}
         onClick={() => setMore((m) => !m)}
-        className="mt-1 cursor-pointer text-[11px] uppercase tracking-[0.06em] text-[#ffffff] hover:text-[#5B21B6]"
+        className="mt-1 cursor-pointer text-[11px] uppercase tracking-[0.06em] text-[#ffffff] hover:text-[#7C3AED]"
       >
         {more ? "Less" : "More"}
       </Button>
@@ -87,11 +87,11 @@ export function ProfileHeaderCard({ profile, onReviews }: { profile: Profile; on
   const { rating, reviewCount } = profile.stats;
   return (
     <Frame className="[grid-area:header]" innerClassName="flex flex-col px-[22px] py-[18px] lg:min-h-[345px]">
-      <p className={cn(SANS, "flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.06em] text-[#5B21B6]")}>
+      <p className={cn(SANS, "flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.06em] text-[#7C3AED]")}>
         <CircleCheck className="size-3" /> {profile.isPro ? "Premium Seller" : "Seller"}
       </p>
       <h1 className={cn(NURMA, "mt-1 truncate text-[24px] uppercase leading-tight tracking-[0.03em] text-white")}>{profile.name}</h1>
-      <p className={cn(SERIF, "mt-1 flex flex-wrap items-center gap-x-4 text-[17px] text-[#5B21B6]")}>
+      <p className={cn(SERIF, "mt-1 flex flex-wrap items-center gap-x-4 text-[17px] text-[#7C3AED]")}>
         <Button variant="plain" size="none"
           type="button"
           onClick={onReviews}

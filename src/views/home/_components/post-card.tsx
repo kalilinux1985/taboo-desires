@@ -3,7 +3,7 @@ import ReportButton from "@/components/report-button.tsx";
 import ZoomImage from "@/components/zoom-image.tsx";
 import Link from "next/link";
 import { useMutation } from "@/lib/backend/react.tsx";
-import { Clock, Lock, MessageSquare, MessageSquareHeart, MoreHorizontal, Trash2 } from "lucide-react";
+import { Clock, Lock, MessageSquareText, Heart, MoreHorizontal, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { api } from "@/lib/backend/api.ts";
 import { Button } from "@/components/ui/button.tsx";
@@ -26,7 +26,7 @@ import LikerAvatars from "./liker-avatars.tsx";
 export function PostImages({ images }: { images: string[] }) {
   if (images.length === 1) {
     return (
-      <div className="w-full max-w-[210px] overflow-hidden rounded-[5px] bg-[#202128]">
+      <div className="w-full max-w-[210px] overflow-hidden rounded-[2px] bg-[#0F0F10]">
         <ZoomImage src={images[0]} className="w-full"><img src={images[0]} alt="" loading="lazy" className="max-h-[22rem] w-full object-cover" /></ZoomImage>
       </div>
     );
@@ -34,7 +34,7 @@ export function PostImages({ images }: { images: string[] }) {
   return (
     <div className="grid max-w-[426px] grid-cols-2 gap-1.5">
       {images.map((url) => (
-        <div key={url} className="aspect-square overflow-hidden rounded-[5px] bg-[#202128]">
+        <div key={url} className="aspect-square overflow-hidden rounded-[2px] bg-[#0F0F10]">
           <ZoomImage src={url} className="size-full"><img src={url} alt="" loading="lazy" className="size-full object-cover" /></ZoomImage>
         </div>
       ))}
@@ -46,7 +46,7 @@ export function ListingPreview({ listing }: { listing: NonNullable<FeedItem["lis
   return (
     <Link
       href={`/listing/${listing._id}`}
-      className="group relative block w-full max-w-[210px] cursor-pointer overflow-hidden rounded-[5px] bg-[#202128]"
+      className="group relative block w-full max-w-[210px] cursor-pointer overflow-hidden rounded-[2px] bg-[#0F0F10]"
     >
       {listing.imageUrl && (
         <img
@@ -58,7 +58,7 @@ export function ListingPreview({ listing }: { listing: NonNullable<FeedItem["lis
       )}
       <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 bg-gradient-to-t from-[#0c0f15]/85 to-transparent px-2.5 pb-2 pt-8 text-white">
         <span className="flex min-w-0 items-center gap-1 truncate text-xs">
-          {listing.isLocked && <Lock className="size-3 shrink-0 text-[#5B21B6]" />}
+          {listing.isLocked && <Lock className="size-3 shrink-0 text-[#7C3AED]" />}
           <span className="truncate">{listing.title}</span>
         </span>
         <span className="shrink-0 text-xs font-bold">
@@ -78,7 +78,7 @@ export function roleLabel(author: FeedItem["author"]) {
 
 /**
  * One activity post: round avatar on the left; name and flag, the text in a
- * rounded-[5px] bubble, media, then comment count | likes with liker faces and the
+ * rounded-[2px] bubble, media, then comment count | likes with liker faces and the
  * age on the right; comments below. Used by the home feed and the seller profile.
  */
 export default function PostCard({ item, online }: { item: FeedItem; online: boolean }) {
@@ -100,17 +100,17 @@ export default function PostCard({ item, online }: { item: FeedItem; online: boo
   const text = item.body || (item.kind !== "status" ? `${verb.lead} ${verb.link}${item.listing ? `: ${item.listing.title}` : ""}` : "");
 
   return (
-    <article className="flex gap-3 rounded-[5px] border border-[#59595b40] bg-[#202128] p-4 shadow-[0_14px_34px_-8px_rgba(12,15,21,0.3)] sm:gap-4">
+    <article className="flex gap-3 rounded-[2px] border border-[#80808033] bg-[#0F0F10] p-4 shadow-[0_14px_34px_-8px_rgba(0,0,0,0.3)] sm:gap-4">
       <Link href={profile} className="relative h-fit shrink-0 cursor-pointer rounded-[2px] outline-none ring-0 focus:outline-none focus-visible:outline-none focus-visible:ring-0">
         <ProfileAvatar
           name={item.author.name}
           url={item.author.avatarUrl}
-          className="size-12 rounded-[2px] border-0 bg-[#202128] text-xl text-white/40 sm:size-14 sm:text-2xl"
+          className="size-12 rounded-[2px] border-0 bg-[#0F0F10] text-xl text-white/40 sm:size-14 sm:text-2xl"
         />
         {online && (
           <span
             aria-label="Online"
-            className="absolute bottom-0 right-0 size-3.5 rounded-full border-2 border-[#141519] bg-[#5B21B6]"
+            className="absolute bottom-0 right-0 size-3.5 rounded-full border-2 border-[#0F0F10] bg-[#7C3AED]"
           />
         )}
       </Link>
@@ -125,7 +125,7 @@ export default function PostCard({ item, online }: { item: FeedItem; online: boo
               <CountryFlag country={item.author.country} />
             )}
             {item.author.verified && <VerifiedBadge />}
-            {label && <span className="text-[10px] font-bold uppercase tracking-wide text-[#5B21B6]">{label}</span>}
+            {label && <span className="text-[10px] font-bold uppercase tracking-wide text-[#7C3AED]">{label}</span>}
           </p>
           {item.canDelete && (
             <DropdownMenu>
@@ -165,9 +165,9 @@ export default function PostCard({ item, online }: { item: FeedItem; online: boo
             aria-expanded={showComments}
             aria-label={showComments ? "Hide comments" : "Show comments"}
             title="Comments"
-            className={cn(action, "border-r border-[#59595b40] pr-3", showComments && "text-white")}
+            className={cn(action, "border-r border-[#80808033] pr-3", showComments && "text-white")}
           >
-            <MessageSquare color="#7f22fe" strokeWidth={1.75} className="size-4" />
+            <MessageSquareText color="#7C3AED" strokeWidth={1.75} className="size-4" />
             <span className="text-white">{item.commentCount}</span>
           </Button>
           <Button variant="plain" size="none"
@@ -178,7 +178,7 @@ export default function PostCard({ item, online }: { item: FeedItem; online: boo
             title={item.likedByMe ? "Unlike" : "Like"}
             className={action}
           >
-            <MessageSquareHeart color="#7f22fe" strokeWidth={1.75} className="size-4" />
+            <Heart color="#7C3AED" strokeWidth={1.75} className="size-4" />
             <span className="text-white">{item.likeCount}</span>
           </Button>
           <span className="flex min-w-0 items-center gap-1 text-xs [&>a]:size-5">

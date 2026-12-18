@@ -29,7 +29,7 @@ function Header({ profile }: { profile: Profile }) {
   return (
     <Frame className="[grid-area:header]" innerClassName="flex flex-col px-[22px] py-[18px] lg:min-h-[345px]">
       <h1 className={cn(NURMA, "truncate text-[24px] uppercase leading-tight tracking-[0.03em] text-white")}>{profile.name}</h1>
-      <p className={cn(SERIF, "mt-1 flex flex-wrap items-center gap-x-4 text-[17px] text-[#5B21B6]")}>
+      <p className={cn(SERIF, "mt-1 flex flex-wrap items-center gap-x-4 text-[17px] text-[#7C3AED]")}>
         <span
           className="flex items-center gap-1"
           title={`Average rating this buyer gives sellers, from ${written.count} review${written.count === 1 ? "" : "s"}`}
@@ -79,7 +79,7 @@ function About({ profile }: { profile: Profile }) {
       <p className="text-center text-[15px] text-white">
         {profile.stats.followerCount} Followers - {profile.counts.following} Following
       </p>
-      <span className="mb-3 mt-[21px] block h-px bg-[#59595b40]" />
+      <span className="mb-3 mt-[21px] block h-px bg-[#80808033]" />
       <dl className="flex flex-col">
         <Detail label="Gender" value={value("gender")} />
         <Detail label="Age" value={value("ageRange")} />
@@ -128,7 +128,7 @@ export default function BuyerProfile({ profile }: { profile: Profile }) {
   if (tab === "photos") {
     const written = profile.reviewsWritten ?? { count: 0, average: 0 };
     return (
-      <div className="profile-design min-h-[calc(100dvh-3.5rem)] bg-[#0C0F15]">
+      <div className="profile-design min-h-[calc(100dvh-3.5rem)] bg-[#0F0F10]">
         <div className="mx-auto flex max-w-[1170px] flex-col gap-[22px] px-5 py-6">
           <ShopHeader
             name={profile.name}

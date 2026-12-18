@@ -43,7 +43,7 @@ function SettingsInner({ kind }: { kind?: SettingsKind }) {
   // Shown until age, country and gender are chosen (the site sends new members here after sign-up)
   const setupMode = me.missingBasics.length > 0;
   const setupBanner = setupMode && (
-    <div role="alert" className="rounded-[5px] border border-[#5B21B6] bg-[#5B21B6]/15 p-4 text-sm text-white">
+    <div role="alert" className="rounded-[2px] border border-[#7C3AED] bg-[#7C3AED]/15 p-4 text-sm text-white">
       <p className="font-semibold">Welcome! One more step before you start.</p>
       <p className="mt-1">
         Choose your <b>age</b>, <b>country</b> and <b>gender</b> below (marked <span className="text-white">*</span>), then tap{" "}
@@ -69,7 +69,7 @@ function SettingsInner({ kind }: { kind?: SettingsKind }) {
               <CardTitle className="font-display text-2xl">Delete Your Account</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="flex flex-col gap-3 rounded-[5px] border border-destructive/40 bg-destructive/5 p-4">
+              <div className="flex flex-col gap-3 rounded-[2px] border border-destructive/40 bg-destructive/5 p-4">
                 <p className="text-sm text-muted-foreground">
                   Permanently deleting your account will remove all your data on Taboo Desires,
                   including your listings, messages and posts. This can't be undone.
@@ -88,7 +88,7 @@ function SettingsInner({ kind }: { kind?: SettingsKind }) {
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
       {setupBanner}
       <Card>
-        <CardHeader className="border-b border-[#59595b40] pb-4">
+        <CardHeader className="border-b border-[#80808033] pb-4">
           <CardTitle className="font-display text-2xl">Profile Information</CardTitle>
         </CardHeader>
         <CardContent>
@@ -120,7 +120,7 @@ function SettingsInner({ kind }: { kind?: SettingsKind }) {
             <CardTitle className="font-display text-2xl">Delete Your Account</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="flex flex-col gap-3 rounded-[5px] border border-destructive/40 bg-destructive/5 p-4">
+            <div className="flex flex-col gap-3 rounded-[2px] border border-destructive/40 bg-destructive/5 p-4">
               <div>
                 <p className="text-sm font-semibold text-destructive">Danger zone</p>
                 <p className="text-xs text-muted-foreground">
@@ -142,7 +142,7 @@ export default function SettingsPage({ kind }: { kind?: SettingsKind }) {
     <div className="profile-design settings-design mx-auto flex max-w-2xl flex-col gap-8 px-4 py-10">
       <header className="flex flex-col gap-2 border-b pb-6">
         <h1 className="[font-family:var(--font-nurma),Arial,sans-serif] text-4xl md:text-6xl">Settings</h1>
-        <span className="h-1 w-16 rounded-full bg-[#5B21B6]" />
+        <span className="h-1 w-16 rounded-full bg-[#7C3AED]" />
       </header>
       <RequireAuth message="Sign in to manage your settings.">
         <SettingsInner kind={kind} />

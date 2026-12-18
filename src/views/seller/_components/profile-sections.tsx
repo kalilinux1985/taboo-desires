@@ -37,12 +37,12 @@ export function ProfileShopCard({ listing, dark = false }: { listing: ListingCar
   return (
     <Link href={`/listing/${listing._id}`} className={cn(dark ? INNER : CARD, SANS, "group flex min-w-0 cursor-pointer flex-col")}>
       <div className="relative aspect-[3/2]">
-        <div className="absolute inset-0 overflow-hidden bg-[#202128]">
+        <div className="absolute inset-0 overflow-hidden bg-[#0F0F10]">
           {listing.imageUrl && (
             <img src={listing.imageUrl} alt={listing.title} loading="lazy" className="size-full object-cover" />
           )}
         </div>
-        <span className="absolute -bottom-[10px] left-[20px] z-10 flex size-[54px] items-center justify-center overflow-hidden rounded-[5px] bg-[#202128]">
+        <span className="absolute -bottom-[10px] left-[20px] z-10 flex size-[54px] items-center justify-center overflow-hidden rounded-[2px] bg-[#0F0F10]">
           {listing.sellerAvatarUrl ? (
             <img src={listing.sellerAvatarUrl} alt="" className="size-full object-cover" />
           ) : (
@@ -51,10 +51,10 @@ export function ProfileShopCard({ listing, dark = false }: { listing: ListingCar
         </span>
       </div>
       <div className="flex min-h-[156px] flex-col px-[15px] pb-4 pt-[18px]">
-        <span className="truncate text-[11px] text-[#5B21B6]">{listing.sellerName}</span>
+        <span className="truncate text-[11px] text-[#7C3AED]">{listing.sellerName}</span>
         <h3 className={cn(SERIF, "mt-2.5 truncate text-[15px] text-white group-hover:underline")}>{listing.title}</h3>
         <p className="mt-2 line-clamp-2 text-[13px] leading-[18px] text-[#ffffff]">{listing.description}</p>
-        <span className="mt-auto pt-4 text-[13px] text-[#5B21B6]">{listingPriceDetail(listing)}</span>
+        <span className="mt-auto pt-4 text-[13px] text-[#7C3AED]">{listingPriceDetail(listing)}</span>
       </div>
     </Link>
   );
@@ -94,7 +94,7 @@ function ContentTile({ href, title, icon: Icon, imageUrl }: { href: string; titl
     <Link
       href={href}
       title={title}
-      className={cn(CARD, "group flex size-[110px] shrink-0 cursor-pointer items-center justify-center overflow-hidden text-[#5B21B6]")}
+      className={cn(CARD, "group flex size-[110px] shrink-0 cursor-pointer items-center justify-center overflow-hidden text-[#7C3AED]")}
     >
       {imageUrl ? (
         <img src={imageUrl} alt="" loading="lazy" className="size-full object-cover transition-transform duration-300 group-hover:scale-105" />
@@ -196,7 +196,7 @@ export function ActivitySection({ authorId }: { authorId: Id<"users"> }) {
       ) : results.length === 0 ? (
         <p className={EMPTY}>No posts yet.</p>
       ) : (
-        <div className="flex flex-col divide-y divide-[#59595b40]">
+        <div className="flex flex-col divide-y divide-[#80808033]">
           {results.map((item) => (
             <ProfilePostCard key={item._id} item={item} focus={item._id === target ? { comments: openComments } : undefined} />
           ))}
@@ -205,7 +205,7 @@ export function ActivitySection({ authorId }: { authorId: Id<"users"> }) {
               variant="ghost"
               onClick={() => loadMore(3)}
               disabled={status === "LoadingMore"}
-              className={cn(SERIF, "cursor-pointer self-center text-[#5B21B6]")}
+              className={cn(SERIF, "cursor-pointer self-center text-[#7C3AED]")}
             >
               {status === "LoadingMore" && <Spinner />} Show more activity
             </Button>

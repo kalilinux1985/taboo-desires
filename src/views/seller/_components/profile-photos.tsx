@@ -67,7 +67,7 @@ export default function ProfilePhotos({
         {photos.map((p) => (
           <div
             key={p._id}
-            className="group relative aspect-square overflow-hidden rounded-[5px] bg-muted"
+            className="group relative aspect-square overflow-hidden rounded-[2px] bg-muted"
           >
             <ZoomImage src={p.url} className="size-full"><img src={p.url} alt="" className="size-full object-cover" /></ZoomImage>
             {isMe && p.photoId && (

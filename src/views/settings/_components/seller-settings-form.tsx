@@ -216,7 +216,7 @@ function Form({
               <SelectTrigger id={`setting-${f.key}`} className="w-full cursor-pointer">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent className="settings-menu bg-[#111317] shadow-none">
+              <SelectContent className="settings-menu bg-[#0F0F10] shadow-none">
                 {f.choices.map((c) => (
                   <SelectItem key={c.value} value={c.value} className="cursor-pointer">
                     {c.label}
@@ -234,7 +234,7 @@ function Form({
             <SelectTrigger id="dm-rule" className="w-full cursor-pointer">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="settings-menu bg-[#111317] shadow-none">
+            <SelectContent className="settings-menu bg-[#0F0F10] shadow-none">
               <SelectItem value="open" className="cursor-pointer">Anyone</SelectItem>
               <SelectItem value="premium_buyers_only" className="cursor-pointer">Premium members only</SelectItem>
               <SelectItem value="pay_per_message" className="cursor-pointer">Anyone who pays a fee</SelectItem>
