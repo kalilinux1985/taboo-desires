@@ -35,7 +35,7 @@ import { profileFontVars } from "../_lib/fonts.ts";
 
 const MAX_BYTES = 10 * 1024 * 1024;
 const MAX_PHOTOS = 1;
-const FIELD = "h-9 rounded-[5px] border-[#59595b40] text-sm placeholder:text-white/70";
+const FIELD = "h-9 rounded-[2px] border-[#80808033] text-sm placeholder:text-white/70";
 
 type Photo = { id: Id<"_storage">; url: string };
 
@@ -142,7 +142,7 @@ function QuickListingForm({ onPosted }: { onPosted: () => void }) {
       {photos.length > 0 && (
         <div className="flex gap-2">
           {photos.map((p) => (
-            <div key={p.id} className="relative size-14 overflow-hidden rounded-[5px]">
+            <div key={p.id} className="relative size-14 overflow-hidden rounded-[2px]">
               <img src={p.url} alt="" className="size-full object-cover" />
               <Button variant="plain" size="none"
                 type="button"
@@ -162,27 +162,27 @@ function QuickListingForm({ onPosted }: { onPosted: () => void }) {
           type="button"
           onClick={() => fileRef.current?.click()}
           disabled={uploading || photos.length >= MAX_PHOTOS}
-          className="flex cursor-pointer items-center gap-2 rounded-[5px] px-3 py-1.5 text-sm disabled:opacity-50"
+          className="flex cursor-pointer items-center gap-2 rounded-[2px] px-3 py-1.5 text-sm disabled:opacity-50"
         >
-          {uploading ? <Spinner /> : <ImageIcon className="size-4 text-[#5B21B6]" />} Photo
+          {uploading ? <Spinner /> : <ImageIcon className="size-4 text-[#7C3AED]" />} Photo
         </Button>
         {canList || access === undefined ? (
           <Button variant="plain" size="none"
             type="submit"
             disabled={posting || !canList}
-            className="flex cursor-pointer items-center gap-2 rounded-[5px] px-3 py-1.5 text-sm font-semibold hover:bg-[#5B21B6] disabled:opacity-50"
+            className="flex cursor-pointer items-center gap-2 rounded-[2px] px-3 py-1.5 text-sm font-semibold hover:bg-[#7C3AED] disabled:opacity-50"
           >
             {posting && <Spinner />} Post Listing
           </Button>
         ) : (
-          <Link href="/pricing" className="text-sm font-semibold text-[#5B21B6] hover:underline">
+          <Link href="/pricing" className="text-sm font-semibold text-[#7C3AED] hover:underline">
             Go Pro to post listings
           </Link>
         )}
       </div>
       <p className="text-xs text-white">
         Need sizes, wear time or an auction?{" "}
-        <Link href="/sell" className="text-[#5B21B6] hover:underline">Use the full listing form</Link>
+        <Link href="/sell" className="text-[#7C3AED] hover:underline">Use the full listing form</Link>
       </p>
     </form>
   );
@@ -203,7 +203,7 @@ export default function CreateListingButton({ className }: { className?: string 
         <Button
           className={cn(
             // Phones: fills the right column's height, icon above the words
-            "h-auto cursor-pointer flex-col gap-1 whitespace-normal rounded-[5px] bg-[#5B21B6] px-2 py-2 text-center font-bold leading-tight text-white hover:bg-[#5B21B6] md:h-9 md:flex-row md:whitespace-nowrap md:px-4",
+            "h-auto cursor-pointer flex-col gap-1 whitespace-normal rounded-[2px] bg-[#7C3AED] px-2 py-2 text-center font-bold leading-tight text-white hover:bg-[#7C3AED] md:h-9 md:flex-row md:whitespace-nowrap md:px-4",
             className,
           )}
         >
@@ -211,10 +211,10 @@ export default function CreateListingButton({ className }: { className?: string 
         </Button>
       </DialogTrigger>
       <DialogContent
-        className={cn(profileFontVars, TEXT_FONT, "max-h-[90vh] overflow-y-auto border-[#59595b40] bg-[#202128] sm:max-w-lg")}
+        className={cn(profileFontVars, TEXT_FONT, "max-h-[90vh] overflow-y-auto border-[#80808033] bg-[#0F0F10] sm:max-w-lg")}
       >
         <DialogHeader>
-          <DialogTitle className={cn(HEADING_FONT, "w-fit border-b-2 border-[#5B21B6] pb-0.5 text-2xl font-normal")}>
+          <DialogTitle className={cn(HEADING_FONT, "w-fit border-b-2 border-[#7C3AED] pb-0.5 text-2xl font-normal")}>
             Create a Listing
           </DialogTitle>
           <DialogDescription className="text-white">

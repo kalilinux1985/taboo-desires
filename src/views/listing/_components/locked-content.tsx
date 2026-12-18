@@ -55,15 +55,15 @@ export function UnlockedMedia({ media }: { media: NonNullable<Locked["media"]> }
   return (
     <section className="flex flex-col gap-3">
       <h2 className="flex items-center gap-2 font-display text-2xl">
-        <Unlock className="size-5 text-[#5B21B6]" /> Unlocked content
+        <Unlock className="size-5 text-[#7C3AED]" /> Unlocked content
       </h2>
       <div className="grid gap-3 sm:grid-cols-2">
         {media.map((m) =>
           m.kind === "video" ? (
-            <video key={m.storageId} src={m.url ?? undefined} controls playsInline className="w-full rounded-[5px] bg-[#0c0f15]" />
+            <video key={m.storageId} src={m.url ?? undefined} controls playsInline className="w-full rounded-[2px] bg-[#0c0f15]" />
           ) : m.url ? (
             <a key={m.storageId} href={m.url} target="_blank" rel="noreferrer" className="cursor-pointer">
-              <img src={m.url} alt="" className="w-full rounded-[5px] object-cover" />
+              <img src={m.url} alt="" className="w-full rounded-[2px] object-cover" />
             </a>
           ) : null,
         )}
@@ -104,14 +104,14 @@ export function BuyLockedPanel({
   };
 
   return (
-    <div className="flex flex-col gap-3 rounded-[5px] border border-primary/40 bg-accent/30 p-4">
+    <div className="flex flex-col gap-3 rounded-[2px] border border-primary/40 bg-accent/30 p-4">
       <div className="flex items-center gap-2 font-semibold">
-        <Lock className="size-4 text-[#5B21B6]" /> Locked content
+        <Lock className="size-4 text-[#7C3AED]" /> Locked content
       </div>
       <Counts locked={locked} />
       {status === "pending" ? (
         <p className="flex items-start gap-2 text-sm">
-          <Clock className="mt-0.5 size-4 shrink-0 text-[#5B21B6]" />
+          <Clock className="mt-0.5 size-4 shrink-0 text-[#7C3AED]" />
           Waiting for {sellerName} to confirm your payment. Message them to arrange it. The content
           unlocks here as soon as they approve.
         </p>
@@ -148,7 +148,7 @@ export function UnlockRequests({ listingId }: { listingId: Id<"listings"> }) {
   };
 
   return (
-    <section className="flex flex-col gap-3 rounded-[5px] border border-[#59595b40] bg-card shadow-[0_14px_34px_-8px_rgba(12,15,21,0.3)] p-4">
+    <section className="flex flex-col gap-3 rounded-[2px] border border-[#80808033] bg-card shadow-[0_14px_34px_-8px_rgba(0,0,0,0.3)] p-4">
       <h2 className="font-semibold">Purchase requests</h2>
       {requests === undefined ? (
         <Skeleton className="h-12 w-full" />
@@ -229,8 +229,8 @@ export function UnlockBox({
   };
 
   return (
-    <div className={cn(SERIF, "flex flex-col gap-3 rounded-[5px] border border-[#5B21B6] bg-[#202128] px-[18px] pb-4 pt-3 shadow-[0_6px_14px_rgba(12,15,21,0.35)]")}>
-      <p className="text-center text-[32px] leading-none text-[#5B21B6]">
+    <div className={cn(SERIF, "flex flex-col gap-3 rounded-[2px] border border-[#7C3AED] bg-[#0F0F10] px-[18px] pb-4 pt-3 shadow-[0_6px_14px_rgba(0,0,0,0.35)]")}>
+      <p className="text-center text-[32px] leading-none text-[#7C3AED]">
         ${dollars}.{cents}
         <span className="ml-0.5 text-[20px]">USD</span>
       </p>
@@ -246,12 +246,12 @@ export function UnlockBox({
         onClick={() => (isAuthenticated ? setOpen((o) => !o) : signin())}
         aria-expanded={open}
         disabled={!isActive || busy}
-        className="flex h-[50px] w-full cursor-pointer items-center justify-center gap-2 rounded-[5px] bg-[#5B21B6] text-[26px] text-white transition-colors hover:bg-[#5B21B6]/85 disabled:cursor-default disabled:opacity-60"
+        className="flex h-[50px] w-full cursor-pointer items-center justify-center gap-2 rounded-[2px] bg-[#7C3AED] text-[26px] text-white transition-colors hover:bg-[#7C3AED]/85 disabled:cursor-default disabled:opacity-60"
       >
         <Unlock className="size-6" /> Unlock Now
       </Button>
       {open && isAuthenticated && (
-        <div className="flex flex-col gap-2 rounded-[5px] border border-[#59595b40] bg-[#141519] p-4 text-[14px] text-white">
+        <div className="flex flex-col gap-2 rounded-[2px] border border-[#80808033] bg-[#0F0F10] p-4 text-[14px] text-white">
           <p>
             {needed > 0
               ? `You need an additional ${coinsText(needed)} to unlock this content.`
@@ -265,13 +265,13 @@ export function UnlockBox({
             <span>Service Fee</span>
             <span>{coinsText(UNLOCK_SERVICE_FEE_COINS)}</span>
           </div>
-          <div className="flex items-center justify-between border-t border-[#59595b40] pt-2 font-semibold">
+          <div className="flex items-center justify-between border-t border-[#80808033] pt-2 font-semibold">
             <span>Total</span>
             <span>{coinsText(total)}</span>
           </div>
           <Button
             asChild
-            className="flex h-[44px] w-full cursor-pointer items-center justify-center rounded-[5px] bg-[#5B21B6] text-[16px] text-white hover:bg-[#5B21B6]/85"
+            className="flex h-[44px] w-full cursor-pointer items-center justify-center rounded-[2px] bg-[#7C3AED] text-[16px] text-white hover:bg-[#7C3AED]/85"
           >
             <Link href="/coins">Add Taboo Coins</Link>
           </Button>
@@ -281,7 +281,7 @@ export function UnlockBox({
             type="button"
             onClick={() => setConfirm(true)}
             disabled={needed > 0 || busy || !isActive}
-            className="flex h-[44px] w-full cursor-pointer items-center justify-center rounded-[5px] border border-[#5B21B6] text-[16px] text-white hover:bg-[#5B21B6]/20 disabled:cursor-default disabled:opacity-60"
+            className="flex h-[44px] w-full cursor-pointer items-center justify-center rounded-[2px] border border-[#7C3AED] text-[16px] text-white hover:bg-[#7C3AED]/20 disabled:cursor-default disabled:opacity-60"
           >
             Unlock for {coinsText(total)}
           </Button>
@@ -289,10 +289,10 @@ export function UnlockBox({
       )}
       <p className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-[13px] text-white">
         <span className="flex items-center gap-1.5">
-          <Zap className="size-[18px] text-[#5B21B6]" strokeWidth={1.5} /> Instant access
+          <Zap className="size-[18px] text-[#7C3AED]" strokeWidth={1.5} /> Instant access
         </span>
         <span className="flex items-center gap-1.5">
-          <Clock className="size-[18px] text-[#5B21B6]" strokeWidth={1.5} /> 24-hour access
+          <Clock className="size-[18px] text-[#7C3AED]" strokeWidth={1.5} /> 24-hour access
         </span>
       </p>
 
@@ -306,7 +306,7 @@ export function UnlockBox({
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel className="cursor-pointer">Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={pay} disabled={busy} className="cursor-pointer bg-[#5B21B6] text-white hover:bg-[#5B21B6]/85">
+            <AlertDialogAction onClick={pay} disabled={busy} className="cursor-pointer bg-[#7C3AED] text-white hover:bg-[#7C3AED]/85">
               Unlock for {coinsText(total)}
             </AlertDialogAction>
           </AlertDialogFooter>
@@ -316,13 +316,13 @@ export function UnlockBox({
   );
 }
 
-const TILE = "flex aspect-square items-center justify-center overflow-hidden rounded-[5px] bg-[#202128]";
+const TILE = "flex aspect-square items-center justify-center overflow-hidden rounded-[2px] bg-[#0F0F10]";
 
 /** Instant Content: shown to a buyer while their 24 hours are running. */
 export function AccessNotice({ expiresAt }: { expiresAt: number | null }) {
   return (
-    <p className={cn(SERIF, "flex items-center justify-center gap-2 rounded-[5px] border border-[#5B21B6] bg-[#202128] px-4 py-3 text-[15px] text-white shadow-[0_6px_14px_rgba(12,15,21,0.35)]")}>
-      <Unlock className="size-5 text-[#5B21B6]" />
+    <p className={cn(SERIF, "flex items-center justify-center gap-2 rounded-[2px] border border-[#7C3AED] bg-[#0F0F10] px-4 py-3 text-[15px] text-white shadow-[0_6px_14px_rgba(0,0,0,0.35)]")}>
+      <Unlock className="size-5 text-[#7C3AED]" />
       {expiresAt ? `Unlocked. Your access ends in ${formatDistanceToNow(expiresAt)}.` : "Unlocked."}
     </p>
   );
@@ -335,7 +335,7 @@ export function IncludedContent({ locked }: { locked: Locked }) {
     <section className="flex flex-col gap-[26px]">
       <div className="flex flex-col gap-2">
         <h2 className={cn(NURMA, "text-[28px] leading-tight text-white")}>Included Content</h2>
-        <span className="h-0.5 w-[60px] bg-[#5B21B6]/55" />
+        <span className="h-0.5 w-[60px] bg-[#7C3AED]/55" />
       </div>
       {total === 0 ? (
         <p className={cn(SERIF, "text-[14px] text-white")}>No content has been added yet.</p>
@@ -356,12 +356,12 @@ export function IncludedContent({ locked }: { locked: Locked }) {
             : [
                 ...Array.from({ length: locked.photoCount }, (_, i) => (
                   <div key={`p${i}`} className={TILE} title="Photo (locked)">
-                    <CameraOff className="size-[64px] text-[#5B21B6]" strokeWidth={1.5} />
+                    <CameraOff className="size-[64px] text-[#7C3AED]" strokeWidth={1.5} />
                   </div>
                 )),
                 ...Array.from({ length: locked.videoCount }, (_, i) => (
                   <div key={`v${i}`} className={TILE} title="Video (locked)">
-                    <VideoOff className="size-[64px] text-[#5B21B6]" strokeWidth={1.5} />
+                    <VideoOff className="size-[64px] text-[#7C3AED]" strokeWidth={1.5} />
                   </div>
                 )),
               ]}

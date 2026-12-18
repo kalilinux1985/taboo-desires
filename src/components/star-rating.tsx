@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils.ts";
 
 const STARS = [1, 2, 3, 4, 5] as const;
 
-/** Read-only star row; fills stars up to the rounded-[5px] rating. */
+/** Read-only star row; fills stars up to the rounded-[2px] rating. */
 export function Stars({ rating, className }: { rating: number; className?: string }) {
   const filled = Math.round(rating);
   return (
@@ -12,7 +12,7 @@ export function Stars({ rating, className }: { rating: number; className?: strin
       {STARS.map((s) => (
         <Star
           key={s}
-          className={cn("size-4", s <= filled ? "text-[#5B21B6]" : "text-muted-foreground/40")}
+          className={cn("size-4", s <= filled ? "text-[#7C3AED]" : "text-muted-foreground/40")}
         />
       ))}
     </span>
@@ -31,10 +31,10 @@ export function StarInput({ value, onChange }: { value: number; onChange: (v: nu
           aria-checked={value === s}
           aria-label={`${s} star${s > 1 ? "s" : ""}`}
           onClick={() => onChange(s)}
-          className="cursor-pointer rounded-[5px] p-0.5 transition-transform hover:scale-110"
+          className="cursor-pointer rounded-[2px] p-0.5 transition-transform hover:scale-110"
         >
           <Star
-            className={cn("size-7", s <= value ? "text-[#5B21B6]" : "text-muted-foreground/40")}
+            className={cn("size-7", s <= value ? "text-[#7C3AED]" : "text-muted-foreground/40")}
           />
         </Button>
       ))}

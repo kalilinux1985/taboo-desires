@@ -174,7 +174,7 @@ export default function BrowsePage() {
               type="button"
               onClick={() => chooseCategory(c.value)}
               className={cn(
-                "cursor-pointer rounded-[5px] border px-3 py-1.5 text-sm font-semibold uppercase tracking-wide transition-colors",
+                "cursor-pointer rounded-[2px] border px-3 py-1.5 text-sm font-semibold uppercase tracking-wide transition-colors",
                 category === c.value
                   ? "border-primary bg-primary text-primary-foreground"
                   : "bg-card hover:bg-secondary",
@@ -202,7 +202,7 @@ function FilterPill({ label, onClear }: { label: string; onClear: () => void }) 
     <Button variant="plain" size="none"
       type="button"
       onClick={onClear}
-      className="flex cursor-pointer items-center gap-1.5 rounded-[5px] border border-[#5B21B6] bg-primary px-3 py-1 text-sm font-semibold text-primary-foreground"
+      className="flex cursor-pointer items-center gap-1.5 rounded-[2px] border border-[#7C3AED] bg-primary px-3 py-1 text-sm font-semibold text-primary-foreground"
     >
       {label} <X className="size-3.5" aria-label="Remove filter" />
     </Button>

@@ -6,7 +6,7 @@ import ReportButton from "@/components/report-button.tsx";
 import { useBackendAuth, usePaginatedQuery, useMutation, useQuery } from "@/lib/backend/react.tsx";
 import { Authenticated, Unauthenticated } from "@/lib/backend/react.tsx";
 import Link from "next/link";
-import { MessageSquare, MessageSquareHeart, Reply, Send, Trash2 } from "lucide-react";
+import { MessageSquareText, Heart, Reply, Send, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { api } from "@/lib/backend/api.ts";
 import type { FunctionReturnType, Id } from "@/lib/backend/types.ts";
@@ -34,7 +34,7 @@ function SmallAvatar({ name, url }: { name: string; url: string | null }) {
       name={name}
       url={url}
       className={cn(
-        "bg-[#202128] text-sm text-white/40",
+        "bg-[#0F0F10] text-sm text-white/40",
         profile ? "size-[27px] rounded-[2px]" : "size-[31px] rounded-[2px]",
       )}
     />
@@ -42,10 +42,10 @@ function SmallAvatar({ name, url }: { name: string; url: string | null }) {
 }
 
 /** Comment box: the grey page color with an inner shadow (colors and shadow come from .comment-surface). */
-const COMMENT_BOX = "comment-surface rounded-[5px] bg-background shadow-[inset_0_3px_8px_rgba(12,15,21,0.28),inset_0_0_3px_rgba(12,15,21,0.28)]";
+const COMMENT_BOX = "comment-surface rounded-[2px] bg-background shadow-[inset_0_3px_8px_rgba(0,0,0,0.28),inset_0_0_3px_rgba(0,0,0,0.28)]";
 /** Profile comment box: the same, with a thin border. */
 const PROFILE_BOX =
-  "comment-surface rounded-[5px] border border-[#59595b40] bg-background shadow-[inset_0_3px_8px_rgba(12,15,21,0.28),inset_0_0_3px_rgba(12,15,21,0.28)]";
+  "comment-surface rounded-[2px] border border-[#80808033] bg-background shadow-[inset_0_3px_8px_rgba(0,0,0,0.28),inset_0_0_3px_rgba(0,0,0,0.28)]";
 const boxClass = (v: Variant) => (v === "profile" ? PROFILE_BOX : COMMENT_BOX);
 
 const LINK_ACTION = "flex cursor-pointer items-center gap-1.5 transition-colors hover:text-white";
@@ -108,9 +108,9 @@ function CommentForm({
         type="submit"
         aria-label="Send"
         disabled={!body.trim() || sending}
-        className="absolute right-2 top-1/2 flex size-7 -translate-y-1/2 cursor-pointer items-center justify-center text-[#5B21B6] disabled:cursor-default"
+        className="absolute right-2 top-1/2 flex size-7 -translate-y-1/2 cursor-pointer items-center justify-center text-[#7C3AED] disabled:cursor-default"
       >
-        {sending ? <Spinner /> : <Send color="#7f22fe" strokeWidth={1.75} className="size-4" />}
+        {sending ? <Spinner /> : <Send color="#7C3AED" strokeWidth={1.75} className="size-4" />}
       </Button>
     </form>
   );
@@ -192,7 +192,7 @@ function CommentItem({
                 title={showReplies ? "Hide replies" : "Show replies"}
                 className={cn(TEXT_ACTION, "flex items-center gap-1.5", showReplies && "text-white")}
               >
-                <MessageSquare color="#7f22fe" strokeWidth={1.75} className="size-4" />
+                <MessageSquareText color="#7C3AED" strokeWidth={1.75} className="size-4" />
                 <span className="text-white">{comment.replyCount}</span>
               </Button>
             )}
@@ -205,7 +205,7 @@ function CommentItem({
                 onClick={like}
                 className={cn(TEXT_ACTION, "flex items-center gap-1.5")}
               >
-                <MessageSquareHeart color="#7f22fe" strokeWidth={1.75} className="size-4" />
+                <Heart color="#7C3AED" strokeWidth={1.75} className="size-4" />
                 <span className="text-white">{comment.likeCount}</span>
               </Button>
               <LikerAvatars likers={comment.likers} total={comment.likeCount} size="sm" />
@@ -218,7 +218,7 @@ function CommentItem({
                 title="Reply"
                 className={cn(TEXT_ACTION, "ml-auto")}
               >
-                <Reply color="#7f22fe" strokeWidth={1.75} className="size-4" />
+                <Reply color="#7C3AED" strokeWidth={1.75} className="size-4" />
               </Button>
             </Authenticated>
           </div>
@@ -273,7 +273,7 @@ function CommentItem({
               title={showReplies ? "Hide replies" : "Show replies"}
               className={cn(LINK_ACTION, showReplies && "text-white")}
             >
-              <MessageSquare color="#7f22fe" strokeWidth={1.75} className="size-3.5" />
+              <MessageSquareText color="#7C3AED" strokeWidth={1.75} className="size-3.5" />
               <span className="text-white">{comment.replyCount}</span>
             </Button>
           )}
@@ -288,7 +288,7 @@ function CommentItem({
               title={comment.likedByMe ? "Unlike" : "Like"}
               className={cn(LINK_ACTION, "flex items-center gap-1.5")}
             >
-              <MessageSquareHeart color="#7f22fe" strokeWidth={1.75} className="size-3.5" />
+              <Heart color="#7C3AED" strokeWidth={1.75} className="size-3.5" />
               <span className="text-white">{comment.likeCount}</span>
             </Button>
             <LikerAvatars likers={comment.likers} total={comment.likeCount} size="sm" />
@@ -299,9 +299,9 @@ function CommentItem({
               onClick={() => setReplying((r) => !r)}
               aria-label={`Reply to ${comment.author.name}`}
               title="Reply"
-              className={cn(LINK_ACTION, "ml-auto", replying && "text-[#5B21B6]")}
+              className={cn(LINK_ACTION, "ml-auto", replying && "text-[#7C3AED]")}
             >
-              <Reply color="#7f22fe" strokeWidth={1.75} className="size-4" />
+              <Reply color="#7C3AED" strokeWidth={1.75} className="size-4" />
             </Button>
           </Authenticated>
         </div>
@@ -401,7 +401,7 @@ export default function PostComments({
       </Authenticated>
       <Unauthenticated>
         <p className="text-[13px] text-white">
-          <Link href="/signin" className="cursor-pointer text-[#5B21B6] hover:underline">
+          <Link href="/signin" className="cursor-pointer text-[#7C3AED] hover:underline">
             Sign in
           </Link>{" "}
           to comment.

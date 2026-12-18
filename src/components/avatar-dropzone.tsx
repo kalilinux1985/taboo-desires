@@ -24,8 +24,8 @@ export default function AvatarDropzone(props: AvatarPickerProps) {
         void pick(e.dataTransfer.files[0]);
       }}
       className={cn(
-        "flex min-h-64 items-center justify-center rounded-[5px] border-2 border-dashed border-[#59595b40] bg-background/50 p-4 transition-colors",
-        dragging && "border-[#5B21B6] bg-[#5B21B6]/10",
+        "flex min-h-64 items-center justify-center rounded-[2px] border-2 border-dashed border-[#80808033] bg-background/50 p-4 transition-colors",
+        dragging && "border-[#7C3AED] bg-[#7C3AED]/10",
       )}
     >
       {previewUrl ? (
@@ -35,7 +35,7 @@ export default function AvatarDropzone(props: AvatarPickerProps) {
             onClick={openPicker}
             disabled={uploading}
             aria-label="Change profile image"
-            className="block cursor-pointer overflow-hidden rounded-[5px]"
+            className="block cursor-pointer overflow-hidden rounded-[2px]"
           >
             <img src={previewUrl} alt="Profile" className="h-56 w-44 object-cover sm:h-64 sm:w-52" />
           </Button>
@@ -49,7 +49,7 @@ export default function AvatarDropzone(props: AvatarPickerProps) {
             <X className="size-4" />
           </Button>
           {uploading && (
-            <div className="absolute inset-0 flex items-center justify-center rounded-[5px] bg-[#0c0f15]/60">
+            <div className="absolute inset-0 flex items-center justify-center rounded-[2px] bg-[#0c0f15]/60">
               <Spinner />
             </div>
           )}
@@ -61,7 +61,7 @@ export default function AvatarDropzone(props: AvatarPickerProps) {
           disabled={uploading}
           className="flex cursor-pointer flex-col items-center gap-2 p-6 text-center text-muted-foreground"
         >
-          {uploading ? <Spinner /> : <ImagePlus className="size-10 text-[#5B21B6]" />}
+          {uploading ? <Spinner /> : <ImagePlus className="size-10 text-[#7C3AED]" />}
           <span className="text-sm font-medium text-foreground">Drop an image here or click to upload</span>
           <span className="text-xs">JPG, PNG or WebP up to 5MB</span>
         </Button>

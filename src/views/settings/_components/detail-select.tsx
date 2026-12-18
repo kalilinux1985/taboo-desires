@@ -34,10 +34,10 @@ export function DetailSelect({
         {required && <span className="text-white">*</span>}
       </Label>
       <Select value={value ?? (required ? "" : NONE)} onValueChange={(v) => onChange(v === NONE ? undefined : v)}>
-        <SelectTrigger id={id} aria-required={required} className={cn("w-full cursor-pointer", required && !value && "ring-1 ring-[#5B21B6]/70")}>
+        <SelectTrigger id={id} aria-required={required} className={cn("w-full cursor-pointer", required && !value && "ring-1 ring-[#7C3AED]/70")}>
           <SelectValue placeholder={required ? "Required: choose one" : "Choose"} />
         </SelectTrigger>
-        <SelectContent className="settings-menu max-h-72 bg-[#111317] shadow-none">
+        <SelectContent className="settings-menu max-h-72 bg-[#0F0F10] shadow-none">
           {!required && (
             <SelectItem value={NONE} className="cursor-pointer text-muted-foreground">
               Prefer not to say

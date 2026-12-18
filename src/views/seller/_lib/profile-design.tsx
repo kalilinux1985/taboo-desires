@@ -6,20 +6,20 @@ import { cn } from "@/lib/utils.ts";
 import { Button } from "@/components/ui/button.tsx";
 import { Card } from "@/components/ui/card.tsx";
 
-// Profile design shared by buyer and seller profiles: #141519 page, #202128
-// outer cards, #141519 inner cards, borders #59595B at 25%, violet #5B21B6,
-// white text. Inside `.profile-design` the site's violet classes turn #5B21B6.
+// Profile design shared by buyer and seller profiles: #0F0F10 page, #0F0F10
+// outer cards, #0F0F10 inner cards, borders #59595B at 25%, violet #7C3AED,
+// white text. Inside `.profile-design` the site's violet classes turn #7C3AED.
 
 export const SERIF = "[font-family:var(--font-profile-buyer),Cambria,Georgia,serif]";
 export const SANS = "font-sans";
 /** Nurma display face: member names and page titles */
 export const NURMA = "[font-family:var(--font-nurma),Arial,sans-serif]";
-export const OUTER = "rounded-[5px] border border-[#59595b40] bg-[#202128] shadow-[0_6px_14px_rgba(12,15,21,0.35)]";
+export const OUTER = "rounded-[2px] border border-[#80808033] bg-[#0F0F10] shadow-[0_6px_14px_rgba(0,0,0,0.35)]";
 export const INNER =
-  "rounded-[5px] border border-[#59595b40] bg-[#141519] shadow-[0_4px_10px_rgba(12,15,21,0.3)]";
+  "rounded-[2px] border border-[#80808033] bg-[#0F0F10] shadow-[0_4px_10px_rgba(0,0,0,0.3)]";
 /** A card inside an inner card (listings, posts, tiles) */
 export const CARD =
-  "rounded-[5px] border border-[#59595b40] bg-[#202128] shadow-[0_4px_10px_rgba(12,15,21,0.3)]";
+  "rounded-[2px] border border-[#80808033] bg-[#0F0F10] shadow-[0_4px_10px_rgba(0,0,0,0.3)]";
 /** "1 year ago", without date-fns' "about"/"over"/"almost". */
 export const joinedAgo = (date: string | number) =>
   formatDistanceToNow(new Date(date), { addSuffix: true }).replace(/^(about|over|almost) /, "");
@@ -28,16 +28,16 @@ export const imagesLabel = (n: number) => `${n} ${n === 1 ? "Image" : "Images"}`
 /** Filled violet action (Message Buyer / Message Seller) */
 export const FILLED_ACTION = cn(
   SANS,
-  "inline-flex h-[29px] w-[168px] cursor-pointer items-center justify-center rounded-[5px] bg-[#5B21B6] text-[10px] font-bold uppercase tracking-[0.02em] text-white transition-colors hover:bg-[#5B21B6]",
+  "inline-flex h-[29px] w-[168px] cursor-pointer items-center justify-center rounded-[2px] bg-[#7C3AED] text-[10px] font-bold uppercase tracking-[0.02em] text-white transition-colors hover:bg-[#7C3AED]",
 );
 /** Outlined violet action (Edit Profile, the ⋮ menu) */
 export const OUTLINED_ACTION =
-  "inline-flex h-[29px] cursor-pointer items-center justify-center rounded-[5px] border-2 border-[#5B21B6] text-[#5B21B6] transition-colors hover:bg-[#5B21B6] hover:text-white";
+  "inline-flex h-[29px] cursor-pointer items-center justify-center rounded-[2px] border-2 border-[#7C3AED] text-[#7C3AED] transition-colors hover:bg-[#7C3AED] hover:text-white";
 
 /** Page background and the two-column grid: picture | header, picture | tabs, about | content. */
 export function ProfilePage({ children }: { children: ReactNode }) {
   return (
-    <div className="profile-design min-h-[calc(100dvh-3.5rem)] bg-[#0C0F15]">
+    <div className="profile-design min-h-[calc(100dvh-3.5rem)] bg-[#0F0F10]">
       <div
         className={cn(
           "mx-auto grid max-w-[1170px] gap-5 px-5 py-8 lg:py-[97px]",
@@ -54,7 +54,7 @@ export function ProfilePage({ children }: { children: ReactNode }) {
 /** The square profile picture: white with a picture icon when there's none. */
 export function ProfilePicture({ url, name }: { url: string | null; name: string }) {
   return (
-    <div className="relative aspect-square w-full max-w-[445px] self-start overflow-hidden rounded-[5px] bg-[#202128] shadow-[0_6px_14px_rgba(12,15,21,0.45)] [grid-area:avatar]">
+    <div className="relative aspect-square w-full max-w-[445px] self-start overflow-hidden rounded-[2px] bg-[#0F0F10] shadow-[0_6px_14px_rgba(0,0,0,0.45)] [grid-area:avatar]">
       {url ? (
         <ZoomImage src={url} alt={name} className="size-full"><img src={url} alt={name} className="size-full object-cover" /></ZoomImage>
       ) : (
@@ -91,14 +91,14 @@ export function SectionTitle({ title, count, onCount }: { title: string; count?:
         <span className="text-[22px] text-white">{title}</span>
         {count &&
           (onCount ? (
-            <Button variant="plain" size="none" type="button" onClick={onCount} className="cursor-pointer text-[16px] text-[#5B21B6] hover:underline">
+            <Button variant="plain" size="none" type="button" onClick={onCount} className="cursor-pointer text-[16px] text-[#7C3AED] hover:underline">
               {count}
             </Button>
           ) : (
-            <span className="text-[16px] text-[#5B21B6]">{count}</span>
+            <span className="text-[16px] text-[#7C3AED]">{count}</span>
           ))}
       </h2>
-      <span className="h-0.5 w-[60px] bg-[#5B21B6]/55" />
+      <span className="h-0.5 w-[60px] bg-[#7C3AED]/55" />
     </div>
   );
 }
@@ -128,8 +128,8 @@ export function ProfileTabBar<T extends string>({
             onClick={() => onChange(t.value)}
             className={cn(
               SERIF,
-              "h-[30px] cursor-pointer rounded-[5px] bg-[#141519] px-[14px] text-[17px] font-normal transition-colors hover:bg-[#141519] hover:text-[#5B21B6]",
-              value === t.value ? "text-[#5B21B6]" : "text-white",
+              "h-[30px] cursor-pointer rounded-[2px] bg-[#0F0F10] px-[14px] text-[17px] font-normal transition-colors hover:bg-[#0F0F10] hover:text-[#7C3AED]",
+              value === t.value ? "text-[#7C3AED]" : "text-white",
             )}
           >
             {t.label}

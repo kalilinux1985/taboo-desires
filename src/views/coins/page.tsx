@@ -38,7 +38,7 @@ export default function CoinsPage() {
   const data = useQuery(api.coins.mine, isAuthenticated ? {} : "skip");
 
   return (
-    <div className="min-h-[calc(100dvh-3.5rem)] bg-[#0C0F15] text-white">
+    <div className="min-h-[calc(100dvh-3.5rem)] bg-[#0F0F10] text-white">
       <div className="mx-auto flex max-w-[1000px] flex-col gap-8 px-5 py-10">
         <header className="flex flex-col gap-2">
           <h1 className="flex items-center gap-3 font-display text-4xl">
@@ -50,7 +50,7 @@ export default function CoinsPage() {
         </header>
 
         {isAuthenticated && (
-          <Card data-slot="card" className="flex-row items-center justify-between gap-4 rounded-[5px] border-[#59595b40] bg-[#202128] p-6">
+          <Card data-slot="card" className="flex-row items-center justify-between gap-4 rounded-[2px] border-[#80808033] bg-[#0F0F10] p-6">
             <div>
               <p className="text-sm text-white/70">Your balance</p>
               <p className="mt-1 flex items-center gap-2 text-3xl font-bold tabular-nums">
@@ -71,7 +71,7 @@ export default function CoinsPage() {
               <Card
                 key={p.coins}
                 data-slot="card"
-                className="relative gap-3 rounded-[5px] border-[#59595b40] bg-[#202128] p-5"
+                className="relative gap-3 rounded-[2px] border-[#80808033] bg-[#0F0F10] p-5"
               >
                 <p className="flex items-center gap-2 text-2xl font-bold">
                   <CoinIcon className="size-6" /> {p.coins.toLocaleString("en-US")}
@@ -80,7 +80,7 @@ export default function CoinsPage() {
                 <Button
                   type="button"
                   onClick={() => (isAuthenticated ? toast("Buying coins is coming soon") : signin())}
-                  className="mt-1 h-10 cursor-pointer rounded-[5px] bg-[#5B21B6] text-white hover:bg-[#5B21B6]/85"
+                  className="mt-1 h-10 cursor-pointer rounded-[2px] bg-[#7C3AED] text-white hover:bg-[#7C3AED]/85"
                 >
                   Buy for ${(p.priceCents / 100).toFixed(2)}
                 </Button>
@@ -98,9 +98,9 @@ export default function CoinsPage() {
             ) : !data || data.history.length === 0 ? (
               <p className="text-sm text-white/70">No coin activity yet.</p>
             ) : (
-              <Card data-slot="card" className="gap-0 overflow-hidden rounded-[5px] border-[#59595b40] bg-[#202128] p-0">
+              <Card data-slot="card" className="gap-0 overflow-hidden rounded-[2px] border-[#80808033] bg-[#0F0F10] p-0">
                 {data.history.map((h) => (
-                  <div key={h._id} className="flex items-center justify-between gap-4 border-b border-[#59595b40] px-4 py-3 last:border-0">
+                  <div key={h._id} className="flex items-center justify-between gap-4 border-b border-[#80808033] px-4 py-3 last:border-0">
                     <div className="min-w-0">
                       {h.otherUsername && (
                         <p className="truncate text-sm font-semibold">

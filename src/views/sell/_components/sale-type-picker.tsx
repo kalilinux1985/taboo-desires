@@ -37,15 +37,15 @@ export default function SaleTypePicker({
             disabled={(disabled && !active) || locked}
             onClick={() => !disabled && !locked && onChange(o.value)}
             className={cn(
-              "flex flex-col items-start gap-1 rounded-[5px] border-2 bg-card p-4 text-left transition-colors",
-              active ? "border-primary" : "border-border hover:border-[#59595b40]",
+              "flex flex-col items-start gap-1 rounded-[2px] border-2 bg-card p-4 text-left transition-colors",
+              active ? "border-primary" : "border-border hover:border-[#80808033]",
               disabled || locked ? "cursor-default" : "cursor-pointer",
               ((disabled && !active) || locked) && "opacity-50",
             )}
           >
             <span
               className={cn(
-                "mb-1 flex size-8 items-center justify-center rounded-[5px]",
+                "mb-1 flex size-8 items-center justify-center rounded-[2px]",
                 active ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground",
               )}
             >
@@ -54,7 +54,7 @@ export default function SaleTypePicker({
             <span className="flex items-center gap-2 font-display text-xl">
               {o.title}
               {locked && (
-                <span className="flex items-center gap-1 rounded-[5px] bg-primary px-2 py-0.5 font-sans text-[10px] font-bold uppercase text-primary-foreground">
+                <span className="flex items-center gap-1 rounded-[2px] bg-primary px-2 py-0.5 font-sans text-[10px] font-bold uppercase text-primary-foreground">
                   <Crown className="size-3" /> Pro
                 </span>
               )}
@@ -67,7 +67,7 @@ export default function SaleTypePicker({
     {auctionLocked && !disabled && (
       <p className="text-xs text-muted-foreground">
         Auctions are a Pro feature.{" "}
-        <Link href="/pricing" className="cursor-pointer font-semibold text-[#5B21B6] underline-offset-4 hover:underline">
+        <Link href="/pricing" className="cursor-pointer font-semibold text-[#7C3AED] underline-offset-4 hover:underline">
           Upgrade to Pro
         </Link>
       </p>

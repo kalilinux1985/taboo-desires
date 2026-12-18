@@ -65,11 +65,11 @@ function InboxList({ activeId, search }: { activeId?: string; search: string }) 
           <Link
             href={`/messages/${c._id}`}
             className={cn(
-              "flex cursor-pointer items-center gap-3 rounded-[5px] border border-transparent p-2 transition-colors hover:bg-[#0c0f15]/30",
-              activeId === c._id && "border-[#59595b40] bg-[#0c0f15]/40",
+              "flex cursor-pointer items-center gap-3 rounded-[2px] border border-transparent p-2 transition-colors hover:bg-[#0c0f15]/30",
+              activeId === c._id && "border-[#80808033] bg-[#0c0f15]/40",
             )}
           >
-            <ProfileAvatar name={c.other.name} url={c.other.avatarUrl} className="size-12 rounded-[5px] text-xl" />
+            <ProfileAvatar name={c.other.name} url={c.other.avatarUrl} className="size-12 rounded-[2px] text-xl" />
             <div className="min-w-0 flex-1">
               <p className={cn("truncate text-base", c.unread ? "font-bold" : "font-semibold")}>{c.other.name}</p>
               <p className={cn("truncate text-sm", c.unread ? "text-foreground" : "text-muted-foreground")}>
@@ -77,7 +77,7 @@ function InboxList({ activeId, search }: { activeId?: string; search: string }) 
                 {c.lastMessagePreview}
               </p>
             </div>
-            {c.unread && <span className="size-2.5 shrink-0 rounded-full bg-[#5B21B6]" />}
+            {c.unread && <span className="size-2.5 shrink-0 rounded-full bg-[#7C3AED]" />}
           </Link>
         </li>
       ))}
@@ -92,23 +92,23 @@ function Inbox() {
   const unreadCount = inbox?.filter((c) => c.unread).length ?? 0;
   return (
     <div className="mx-auto flex h-[calc(100dvh-3.5rem)] max-w-7xl md:px-4 md:py-6">
-      <div className="flex min-h-0 flex-1 overflow-hidden border-x md:rounded-[5px] md:border">
+      <div className="flex min-h-0 flex-1 overflow-hidden border-x md:rounded-[2px] md:border">
         <aside
           className={cn(
-            "flex w-full shrink-0 flex-col border-r bg-[#202128] md:w-96",
+            "flex w-full shrink-0 flex-col border-r bg-[#0F0F10] md:w-96",
             conversationId && "hidden md:flex",
           )}
         >
-          <div className="flex items-center gap-3 border-b border-[#59595b40] px-5 py-5">
+          <div className="flex items-center gap-3 border-b border-[#80808033] px-5 py-5">
             <h1 className="font-display text-2xl">Active Chats</h1>
             {unreadCount > 0 && (
-              <span className="rounded-[5px] bg-[#5B21B6] px-2 py-0.5 text-sm font-semibold text-white">{unreadCount}</span>
+              <span className="rounded-[2px] bg-[#7C3AED] px-2 py-0.5 text-sm font-semibold text-white">{unreadCount}</span>
             )}
             <Link
               href="/browse"
               aria-label="Start a chat: find a listing to ask about"
               title="Start a chat from a listing"
-              className="ml-auto cursor-pointer text-[#5B21B6] hover:text-[#5B21B6]"
+              className="ml-auto cursor-pointer text-[#7C3AED] hover:text-[#7C3AED]"
             >
               <MessageSquarePlus className="size-6" />
             </Link>
@@ -118,7 +118,7 @@ function Inbox() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search for chats"
-              className="h-11 rounded-[5px] bg-[#0C0F15] pr-10"
+              className="h-11 rounded-[2px] bg-[#0F0F10] pr-10"
             />
             <MailSearch className="pointer-events-none absolute right-6 top-1/2 size-5 -translate-y-1/2" />
           </div>
@@ -126,7 +126,7 @@ function Inbox() {
             <InboxList activeId={conversationId} search={search} />
           </div>
         </aside>
-        <section className={cn("min-w-0 flex-1 flex-col bg-[#141519]", conversationId ? "flex" : "hidden md:flex")}>
+        <section className={cn("min-w-0 flex-1 flex-col bg-[#0F0F10]", conversationId ? "flex" : "hidden md:flex")}>
           {conversationId ? (
             <ConversationThread key={conversationId} conversationId={conversationId} />
           ) : (

@@ -97,7 +97,7 @@ function SellerView({ sellerId }: { sellerId: Id<"users"> }) {
   // The Shop and Photos tabs are full width: small header, tab bar, then the tab's grid
   if (tab === "shop" || tab === "photos" || tab === "instant") {
     return (
-      <div className="profile-design min-h-[calc(100dvh-3.5rem)] bg-[#0C0F15]">
+      <div className="profile-design min-h-[calc(100dvh-3.5rem)] bg-[#0F0F10]">
         <div className="mx-auto flex max-w-[1170px] flex-col gap-[22px] px-5 py-6">
           <ShopHeader
             name={profile.name}
@@ -126,7 +126,6 @@ function SellerView({ sellerId }: { sellerId: Id<"users"> }) {
   }
 
   return (
-    <div className="seller-schema">
       <ProfilePage>
         <ProfilePicture url={profile.avatarUrl} name={profile.name} />
         <ProfileHeaderCard profile={profile} onReviews={() => setTab("reviews")} />
@@ -159,7 +158,6 @@ function SellerView({ sellerId }: { sellerId: Id<"users"> }) {
           )}
         </div>
       </ProfilePage>
-    </div>
   );
 }
 

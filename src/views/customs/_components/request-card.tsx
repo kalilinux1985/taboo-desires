@@ -22,7 +22,7 @@ type Action = "accept" | "decline" | "cancel";
 
 const STATUS_STYLE: Record<CustomStatus, string> = {
   pending: "bg-primary text-primary-foreground",
-  accepted: "bg-[#5B21B6] text-white",
+  accepted: "bg-[#7C3AED] text-white",
   declined: "bg-secondary text-muted-foreground",
   cancelled: "bg-secondary text-muted-foreground",
 };
@@ -87,25 +87,25 @@ export default function RequestCard({ request: r, role }: { request: CustomReque
         <Badge className={cn("shrink-0", STATUS_STYLE[r.status])}>{STATUS_LABEL[r.status]}</Badge>
       </div>
 
-      <div className="grid grid-cols-3 gap-3 rounded-[5px] bg-secondary/50 p-3">
+      <div className="grid grid-cols-3 gap-3 rounded-[2px] bg-secondary/50 p-3">
         <Detail label="Item" value={CATEGORY_LABEL[r.category]} />
         <Detail label="Wear time" value={CONDITION_LABEL[r.wearTime]} />
         <Detail label="Size" value={r.size} />
       </div>
       <p className="whitespace-pre-line break-words text-sm">{r.details}</p>
 
-      <div className="flex flex-wrap items-end justify-between gap-3 border-t border-[#59595b40] pt-4">
+      <div className="flex flex-wrap items-end justify-between gap-3 border-t border-[#80808033] pt-4">
         <div>
           <p className="text-xs text-muted-foreground">
             {isCountered ? `Budget ${formatPrice(r.budgetCents)} · Current offer` : "Budget"}
           </p>
-          <p className="text-2xl font-bold text-[#5B21B6]">{formatPrice(r.offerCents)}</p>
+          <p className="text-2xl font-bold text-[#7C3AED]">{formatPrice(r.offerCents)}</p>
           {isCountered && r.note && (
             <p className="max-w-md pt-1 text-sm italic text-muted-foreground">
               {r.lastOfferByMe ? "You" : "They"}: "{r.note}"
             </p>
           )}
-          {status && <p className="pt-1 text-xs text-[#5B21B6]">{status}</p>}
+          {status && <p className="pt-1 text-xs text-[#7C3AED]">{status}</p>}
         </div>
 
         {r.status === "pending" && (

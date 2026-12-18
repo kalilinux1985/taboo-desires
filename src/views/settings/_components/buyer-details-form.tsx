@@ -79,10 +79,10 @@ export default function BuyerDetailsForm({
                 value={value ?? (required ? "" : NONE)}
                 onValueChange={(v) => setDetails((d) => ({ ...d, [field.key]: v === NONE ? undefined : v }))}
               >
-                <SelectTrigger id={id} aria-required={required} className={cn("w-full cursor-pointer", required && !value && "ring-1 ring-[#5B21B6]/70")}>
+                <SelectTrigger id={id} aria-required={required} className={cn("w-full cursor-pointer", required && !value && "ring-1 ring-[#7C3AED]/70")}>
                   <SelectValue placeholder={required ? "Required: choose one" : "Choose"} />
                 </SelectTrigger>
-                <SelectContent className="settings-menu max-h-72 bg-[#111317] shadow-none">
+                <SelectContent className="settings-menu max-h-72 bg-[#0F0F10] shadow-none">
                   {!required && (
                     <SelectItem value={NONE} className="cursor-pointer text-muted-foreground">
                       Prefer not to say
@@ -116,8 +116,8 @@ export default function BuyerDetailsForm({
                 aria-pressed={on}
                 onClick={() => toggle(item)}
                 className={cn(
-                  "flex cursor-pointer items-center gap-1 rounded-[5px] border px-3 py-1 text-xs font-semibold transition-colors",
-                  on ? "border-transparent bg-primary text-primary-foreground" : "border-[#59595b40] hover:bg-secondary",
+                  "flex cursor-pointer items-center gap-1 rounded-[2px] border px-3 py-1 text-xs font-semibold transition-colors",
+                  on ? "border-transparent bg-primary text-primary-foreground" : "border-[#80808033] hover:bg-secondary",
                 )}
               >
                 {on && <Check className="size-3" />} {item}

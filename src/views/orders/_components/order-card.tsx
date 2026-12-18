@@ -47,11 +47,11 @@ import { ContractTerms } from "@/views/messages/_components/contract.tsx";
 export type OrderRow = FunctionReturnType<typeof api.orders.list>["page"][number];
 
 const STATUS_STYLE: Record<OrderStatus, string> = {
-  awaiting_address: "bg-[#5B21B6] text-white",
+  awaiting_address: "bg-[#7C3AED] text-white",
   ready_to_ship: "bg-primary text-primary-foreground",
   label_created: "bg-primary text-primary-foreground",
-  shipped: "bg-[#5B21B6] text-white",
-  delivered: "bg-[#5B21B6] text-white",
+  shipped: "bg-[#7C3AED] text-white",
+  delivered: "bg-[#7C3AED] text-white",
   cancelled: "bg-secondary text-muted-foreground",
 };
 
@@ -137,9 +137,9 @@ export default function OrderCard({ order: o }: { order: OrderRow }) {
       <div className="flex items-start gap-4">
         {o.imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={o.imageUrl} alt="" className="size-16 shrink-0 rounded-[5px] object-cover" />
+          <img src={o.imageUrl} alt="" className="size-16 shrink-0 rounded-[2px] object-cover" />
         ) : (
-          <div className="size-16 shrink-0 rounded-[5px] bg-secondary" />
+          <div className="size-16 shrink-0 rounded-[2px] bg-secondary" />
         )}
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <div className="flex items-start justify-between gap-2">
@@ -221,17 +221,17 @@ export default function OrderCard({ order: o }: { order: OrderRow }) {
 
       {o.coinAmount && (
         <p className="text-sm text-white">
-          Paid with <span className="font-semibold text-[#5B21B6]">{o.coinAmount.toLocaleString("en-US")} Taboo Coins</span>
+          Paid with <span className="font-semibold text-[#7C3AED]">{o.coinAmount.toLocaleString("en-US")} Taboo Coins</span>
         </p>
       )}
       {o.contract && (
-        <details open={seller} className="rounded-[5px] border border-[#5B21B6]/40 bg-[#141519] px-4 py-3">
+        <details open={seller} className="rounded-[2px] border border-[#7C3AED]/40 bg-[#0F0F10] px-4 py-3">
           <summary className="cursor-pointer text-sm font-bold text-white">
             Contract · {formatPrice(o.contract.totalCents)} in {o.contract.paymentCount} {o.contract.paymentCount === 1 ? "payment" : "payments"}
           </summary>
           <div className="mt-2">
             <ContractTerms c={o.contract} />
-            <Link href={`/messages/${o.contract.conversationId}`} className="mt-2 inline-block text-sm text-[#5B21B6] hover:underline">
+            <Link href={`/messages/${o.contract.conversationId}`} className="mt-2 inline-block text-sm text-[#7C3AED] hover:underline">
               Open the conversation
             </Link>
           </div>

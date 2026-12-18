@@ -104,12 +104,12 @@ export default function AccountTypeDialog() {
                 onClick={() => setChoice(o.id)}
                 aria-pressed={active}
                 className={cn(
-                  "relative flex cursor-pointer flex-col gap-3 rounded-[5px] border p-4 text-left transition-colors",
+                  "relative flex cursor-pointer flex-col gap-3 rounded-[2px] border p-4 text-left transition-colors",
                   active ? "border-primary bg-primary/10" : "hover:border-primary/50",
                 )}
               >
                 <div className="flex items-center justify-between">
-                  <span className="flex size-10 items-center justify-center rounded-full text-[#5B21B6]">
+                  <span className="flex size-10 items-center justify-center rounded-full text-[#7C3AED]">
                     <o.icon className="size-5" />
                   </span>
                   <span
@@ -123,12 +123,12 @@ export default function AccountTypeDialog() {
                 </div>
                 <div>
                   <p className="font-display text-2xl">{o.title}</p>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[#5B21B6]">{o.price}</p>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#7C3AED]">{o.price}</p>
                 </div>
                 <ul className="space-y-1.5 text-sm text-muted-foreground">
                   {o.perks.map((p) => (
                     <li key={p} className="flex gap-2">
-                      <Check className="mt-0.5 size-3.5 shrink-0 text-[#5B21B6]" /> {p}
+                      <Check className="mt-0.5 size-3.5 shrink-0 text-[#7C3AED]" /> {p}
                     </li>
                   ))}
                 </ul>

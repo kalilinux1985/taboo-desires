@@ -83,7 +83,7 @@ export default function ReportForm({
     const urgent = type === "nonconsensual_intimate" || type === "underage";
     return (
       <div className="flex flex-col items-center gap-3 py-6 text-center">
-        <CheckCircle2 className="size-10 text-[#5B21B6]" />
+        <CheckCircle2 className="size-10 text-[#7C3AED]" />
         <h3 className="text-xl">Report received</h3>
         <p className="max-w-md text-sm text-muted-foreground">
           {urgent
@@ -108,7 +108,7 @@ export default function ReportForm({
           <SelectTrigger id="report-type" className="w-full cursor-pointer">
             <SelectValue />
           </SelectTrigger>
-          <SelectContent className="bg-[#111317] shadow-none">
+          <SelectContent className="bg-[#0F0F10] shadow-none">
             {REPORT_TYPES.map((t) => (
               <SelectItem key={t.value} value={t.value} className="cursor-pointer">
                 {t.label}

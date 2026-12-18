@@ -63,7 +63,7 @@ export default function FavoriteButton({
         disabled={busy}
         aria-pressed={!!saved}
         aria-label={saved ? "Remove from favorites" : "Save to favorites"}
-        className={cn("cursor-pointer text-[#5B21B6] transition-colors hover:text-[#5B21B6] disabled:opacity-60", className)}
+        className={cn("cursor-pointer text-[#7C3AED] transition-colors hover:text-[#7C3AED] disabled:opacity-60", className)}
       >
         <Icon className="size-[18px]" strokeWidth={1.5} />
       </Button>
@@ -78,12 +78,12 @@ export default function FavoriteButton({
       aria-pressed={!!saved}
       aria-label={saved ? "Remove from favorites" : "Save to favorites"}
       className={cn(
-        "flex cursor-pointer items-center justify-center gap-2 rounded-full bg-[#141519]/90 text-foreground shadow-md transition-transform hover:scale-105 disabled:opacity-60",
+        "flex cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0F0F10]/90 text-foreground shadow-md transition-transform hover:scale-105 disabled:opacity-60",
         withLabel ? "h-10 px-4 text-sm font-semibold" : "size-8",
         className,
       )}
     >
-      <Heart className={cn("size-4", saved && "text-[#5B21B6]")} strokeWidth={saved ? 3 : 2} />
+      <Heart className={cn("size-4", saved && "text-[#7C3AED]")} strokeWidth={saved ? 3 : 2} />
       {withLabel && (saved ? "Saved" : "Save")}
     </Button>
   );

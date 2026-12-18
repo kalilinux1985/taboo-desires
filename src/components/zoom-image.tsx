@@ -33,7 +33,7 @@ export default function ZoomImage({
           <DialogTitle className="sr-only">{alt || "Picture"}</DialogTitle>
           <DialogDescription className="sr-only">Larger view of the picture</DialogDescription>
           {/* Fills the screen (keeping its shape), so it is always bigger than the thumbnail */}
-          <img src={src} alt={alt} className="size-full rounded-[5px] object-contain" />
+          <img src={src} alt={alt} className="size-full rounded-[2px] object-contain" />
         </DialogContent>
       </Dialog>
     </>

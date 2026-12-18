@@ -16,7 +16,7 @@ export default function NotFound() {
   }, [pathname]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#141519]">
+    <div className="min-h-screen flex items-center justify-center bg-[#0F0F10]">
       <div className="text-center space-y-6">
         <div className="space-y-2">
           <h1 className="text-6xl font-bold text-muted-foreground">404</h1>

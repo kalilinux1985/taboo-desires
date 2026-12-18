@@ -66,12 +66,12 @@ export default function ProfilePostCard({
           <ProfileAvatar
             name={item.author.name}
             url={item.author.avatarUrl}
-            className="size-[37px] rounded-[5px] bg-[#202128] text-base text-white/40"
+            className="size-[37px] rounded-[2px] bg-[#0F0F10] text-base text-white/40"
           />
         </Link>
         <div className="flex min-w-0 flex-1 flex-col">
           {label && (
-            <span className="text-[9px] font-bold uppercase tracking-[0.12em] text-[#5B21B6]">{label}</span>
+            <span className="text-[9px] font-bold uppercase tracking-[0.12em] text-[#7C3AED]">{label}</span>
           )}
           <p className="flex min-w-0 items-baseline gap-2 text-white">
             <Link href={profile} className="cursor-pointer truncate text-[15px] tracking-[0.03em] hover:underline">
