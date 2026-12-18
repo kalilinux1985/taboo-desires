@@ -128,7 +128,7 @@ export default function BrowsePage() {
               value={searchInput}
               onChange={(e) => setParam("q", e.target.value)}
               placeholder="Search members, lace, gym socks..."
-              className="h-10 pl-9"
+              className="search-box h-10 pl-9"
             />
           </div>
           <div className="flex gap-3">
