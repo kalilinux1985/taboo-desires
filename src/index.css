@@ -263,6 +263,56 @@
   --color-violet-bright: #5B21B6;
 }
 
+/*
+ * Seller profile in the Taboo Desires colour schema. Scoped to .seller-schema, so the
+ * buyer profile, listing, settings and legal pages keep their current look.
+ * Fonts: Cinzel Decorative for headings and names, Cormorant for everything else.
+ */
+.seller-schema {
+  --color-violet-bright: #7C3AED;
+  --font-profile-heading: var(--font-cinzel-decorative), Georgia, serif;
+  --font-profile-display: var(--font-cinzel-decorative), Georgia, serif;
+  --font-profile-buyer: var(--font-cormorant), Georgia, serif;
+  --font-profile-text: var(--font-cormorant), Georgia, serif;
+  --font-nurma: var(--font-cinzel-decorative), Georgia, serif;
+  --font-sans: var(--font-cormorant), Georgia, serif;
+  background-color: #0F0F10;
+  color: #FFFFFF;
+}
+
+/* Cards and page backgrounds: #0F0F10 with a black drop shadow */
+.seller-schema [class*="bg-[#0C0F15]"],
+.seller-schema [class*="bg-[#141519]"],
+.seller-schema [class*="bg-[#202128]"] {
+  background-color: #0F0F10;
+}
+
+.seller-schema [class*="border-[#59595b40]"] {
+  border-width: 0.5px;
+  border-color: rgba(128, 128, 128, 0.2);
+}
+
+.seller-schema [class*="shadow-["] {
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.3);
+}
+
+.seller-schema [class*="rounded-[5px]"] {
+  border-radius: 2px;
+}
+
+/* Violet #7C3AED for buttons, icons and links */
+.seller-schema [class*="bg-[#5B21B6]"] {
+  background-color: #7C3AED;
+}
+
+.seller-schema [class*="text-[#5B21B6]"] {
+  color: #7C3AED;
+}
+
+.seller-schema [class*="border-[#5B21B6]"] {
+  border-color: #7C3AED;
+}
+
 .bg-background,
 .bg-background\/50 {
   background-color: #111317;

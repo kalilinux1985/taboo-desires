@@ -3,7 +3,7 @@
 import ReportButton from "@/components/report-button.tsx";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Clock, MessageSquare, MessageSquareHeart, MoreHorizontal, Trash2 } from "lucide-react";
+import { Clock, Heart, MessageSquareText, MoreHorizontal, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { useMutation } from "@/lib/backend/react.tsx";
 import { api } from "@/lib/backend/api.ts";
@@ -128,7 +128,7 @@ export default function ProfilePostCard({
           title="Comments"
           className={cn(ACTION, showComments && "text-white")}
         >
-          <MessageSquare color="#7f22fe" strokeWidth={1.75} className="size-4" />
+          <MessageSquareText color="#7C3AED" strokeWidth={1.75} className="size-4" />
           <span>{item.commentCount}</span>
         </Button>
         <div className="flex items-center gap-2.5">
@@ -140,12 +140,12 @@ export default function ProfilePostCard({
             title={item.likedByMe ? "Unlike" : "Like"}
             className={cn(ACTION, item.likedByMe && "text-white")}
           >
-            <MessageSquareHeart color="#7f22fe" strokeWidth={1.75} className="size-4" />
+            <Heart color="#7C3AED" strokeWidth={1.75} className="size-4" />
             <span>{item.likeCount}</span>
           </Button>
           <LikerAvatars likers={item.likers} total={item.likeCount} postId={item._id} size="sm" />
         </div>
-        <span className="ml-auto flex items-center gap-1 text-xs text-white" title={new Date(item._creationTime).toLocaleString()}>
+        <span className="ml-auto flex items-center gap-1 text-[10px] text-[#7C3AED]" title={new Date(item._creationTime).toLocaleString()}>
           <Clock className="size-3.5" /> {shortAge(item._creationTime, now)}
         </span>
       </div>
