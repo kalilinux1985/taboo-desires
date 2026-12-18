@@ -169,6 +169,13 @@
       inset 40px 40px 40px rgb(39 39 42 / 40%) !important;
   }
 
+  /* Cards have no border. Inputs and textareas keep theirs. */
+  [data-slot="card"],
+  [data-slot="card-light"],
+  div[class*="border-[#80808033]"] {
+    border-width: 0 !important;
+  }
+
   /* Cards: a 15% black overlay over the card colour */
   [data-slot="card"],
   [data-slot="card-light"] {
