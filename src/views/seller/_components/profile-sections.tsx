@@ -32,6 +32,47 @@ export function ProfilePanel({ title, count, children }: { title: string; count?
   );
 }
 
+/** Overview block: the title sits above its card, with a "View all" link at the right. */
+function OverviewSection({
+  title,
+  count,
+  onCount,
+  linkLabel,
+  onViewAll,
+  children,
+}: {
+  title: string;
+  count?: string;
+  onCount?: () => void;
+  linkLabel?: string;
+  onViewAll?: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <div className="flex min-w-0 flex-col gap-3">
+      <SectionTitle
+        title={title}
+        count={count}
+        onCount={onCount}
+        action={
+          linkLabel && onViewAll ? (
+            <Button
+              variant="plain"
+              size="none"
+              type="button"
+              onClick={onViewAll}
+              className={cn(SANS, "cursor-pointer text-[13px] text-[#7C3AED] hover:underline")}
+            >
+              {linkLabel}
+            </Button>
+          ) : undefined
+        }
+      />
+      {children}
+    </div>
+  );
+}
+
 /** Listing card: picture, the seller's square avatar over its bottom-left, name, title, description, price. */
 export function ProfileShopCard({ listing, dark = false }: { listing: ListingCardData; dark?: boolean }) {
   return (
@@ -68,23 +109,30 @@ export function ShopSection({ sellerId, count, onViewAll }: { sellerId: Id<"user
     { initialNumItems: 2 },
   );
   return (
-    <Card data-slot="card" className={cn(OUTER, "block gap-0 text-white", SECTION)}>
-      <SectionTitle title="Shop" count={plural(count, "Listing")} onCount={onViewAll} />
-      {status === "LoadingFirstPage" ? (
-        <div className="grid gap-[22px] sm:grid-cols-2">
-          <Skeleton className="h-72" />
-          <Skeleton className="h-72" />
-        </div>
-      ) : results.length === 0 ? (
-        <p className={EMPTY}>No listings yet.</p>
-      ) : (
-        <div className="grid gap-[22px] sm:grid-cols-2">
-          {results.slice(0, 2).map((l) => (
-            <ProfileShopCard key={l._id} listing={l} dark />
-          ))}
-        </div>
-      )}
-    </Card>
+    <OverviewSection
+      title="Shop"
+      count={plural(count, "Listing")}
+      onCount={onViewAll}
+      linkLabel="View all listings"
+      onViewAll={onViewAll}
+    >
+      <Card data-slot="card" className={cn(OUTER, "block gap-0 text-white", SECTION)}>
+        {status === "LoadingFirstPage" ? (
+          <div className="grid gap-[22px] sm:grid-cols-2">
+            <Skeleton className="h-72" />
+            <Skeleton className="h-72" />
+          </div>
+        ) : results.length === 0 ? (
+          <p className={EMPTY}>No listings yet.</p>
+        ) : (
+          <div className="grid gap-[22px] sm:grid-cols-2">
+            {results.slice(0, 2).map((l) => (
+              <ProfileShopCard key={l._id} listing={l} dark />
+            ))}
+          </div>
+        )}
+      </Card>
+    </OverviewSection>
   );
 }
 
@@ -113,33 +161,40 @@ export function InstantSection({ sellerId, count, onViewAll }: { sellerId: Id<"u
     { initialNumItems: 6 },
   );
   return (
-    <Frame innerClassName={SECTION}>
-      <SectionTitle title="Instant Content" count={plural(count, "Item")} onCount={onViewAll} />
-      {status === "LoadingFirstPage" ? (
-        <div className="flex gap-[18px]">
-          {[0, 1, 2].map((i) => <Skeleton key={i} className="size-[110px]" />)}
-        </div>
-      ) : results.length === 0 ? (
-        <p className={EMPTY}>No instant content yet.</p>
-      ) : (
-        <div className="flex flex-wrap gap-[18px]">
-          {results.map((l) => {
-            const kinds = l.lockedKinds ?? [];
-            const both = kinds.length > 1;
-            const video = !both && kinds[0] === "video";
-            return (
-              <ContentTile
-                key={l._id}
-                href={`/listing/${l._id}`}
-                title={l.title}
-                icon={both ? Clapperboard : video ? Film : Images}
-                imageUrl={l.imageUrl ?? null}
-              />
-            );
-          })}
-        </div>
-      )}
-    </Frame>
+    <OverviewSection
+      title="Instant Content"
+      count={plural(count, "Item")}
+      onCount={onViewAll}
+      linkLabel="View all items"
+      onViewAll={onViewAll}
+    >
+      <Frame innerClassName={SECTION}>
+        {status === "LoadingFirstPage" ? (
+          <div className="flex gap-[18px]">
+            {[0, 1, 2].map((i) => <Skeleton key={i} className="size-[110px]" />)}
+          </div>
+        ) : results.length === 0 ? (
+          <p className={EMPTY}>No instant content yet.</p>
+        ) : (
+          <div className="flex flex-wrap gap-[18px]">
+            {results.map((l) => {
+              const kinds = l.lockedKinds ?? [];
+              const both = kinds.length > 1;
+              const video = !both && kinds[0] === "video";
+              return (
+                <ContentTile
+                  key={l._id}
+                  href={`/listing/${l._id}`}
+                  title={l.title}
+                  icon={both ? Clapperboard : video ? Film : Images}
+                  imageUrl={l.imageUrl ?? null}
+                />
+              );
+            })}
+          </div>
+        )}
+      </Frame>
+    </OverviewSection>
   );
 }
 
@@ -147,29 +202,36 @@ export function InstantSection({ sellerId, count, onViewAll }: { sellerId: Id<"u
 export function PhotosSection({ userId, count, onViewAll }: { userId: Id<"users">; count: number; onViewAll: () => void }) {
   const { results, status } = usePaginatedQuery(api.users.photosByUser, { userId }, { initialNumItems: 6 });
   return (
-    <Frame innerClassName={SECTION}>
-      <SectionTitle title="Photos" count={imagesLabel(count)} onCount={onViewAll} />
-      {status === "LoadingFirstPage" ? (
-        <div className="flex gap-[18px]">
-          {[0, 1, 2].map((i) => <Skeleton key={i} className="size-[110px]" />)}
-        </div>
-      ) : results.length === 0 ? (
-        <p className={EMPTY}>No photos yet.</p>
-      ) : (
-        <div className="flex flex-wrap gap-[18px]">
-          {results.slice(0, 6).map((p) => (
-            <ZoomImage key={p._id} src={p.url} className="group size-[110px] overflow-hidden">
-              <img
-                src={p.url}
-                alt=""
-                loading="lazy"
-                className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
-              />
-            </ZoomImage>
-          ))}
-        </div>
-      )}
-    </Frame>
+    <OverviewSection
+      title="Photos"
+      count={imagesLabel(count)}
+      onCount={onViewAll}
+      linkLabel="View all photos"
+      onViewAll={onViewAll}
+    >
+      <Frame innerClassName={SECTION}>
+        {status === "LoadingFirstPage" ? (
+          <div className="flex gap-[18px]">
+            {[0, 1, 2].map((i) => <Skeleton key={i} className="size-[110px]" />)}
+          </div>
+        ) : results.length === 0 ? (
+          <p className={EMPTY}>No photos yet.</p>
+        ) : (
+          <div className="flex flex-wrap gap-[18px]">
+            {results.slice(0, 6).map((p) => (
+              <ZoomImage key={p._id} src={p.url} className="group size-[110px] overflow-hidden">
+                <img
+                  src={p.url}
+                  alt=""
+                  loading="lazy"
+                  className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
+                />
+              </ZoomImage>
+            ))}
+          </div>
+        )}
+      </Frame>
+    </OverviewSection>
   );
 }
 
@@ -189,29 +251,31 @@ export function ActivitySection({ authorId }: { authorId: Id<"users"> }) {
     if (target && !found && status === "CanLoadMore") loadMore(10);
   }, [target, found, status, loadMore]);
   return (
-    <Frame innerClassName={SECTION}>
+    <div className="flex min-w-0 flex-col gap-3">
       <SectionTitle title="Latest Activity" />
-      {status === "LoadingFirstPage" ? (
-        <Skeleton className="h-64 w-full" />
-      ) : results.length === 0 ? (
-        <p className={EMPTY}>No posts yet.</p>
-      ) : (
-        <div className="flex flex-col divide-y divide-[#80808033]">
-          {results.map((item) => (
-            <ProfilePostCard key={item._id} item={item} focus={item._id === target ? { comments: openComments } : undefined} />
-          ))}
-          {(status === "CanLoadMore" || status === "LoadingMore") && (
-            <Button
-              variant="ghost"
-              onClick={() => loadMore(3)}
-              disabled={status === "LoadingMore"}
-              className={cn(SERIF, "cursor-pointer self-center text-[#7C3AED]")}
-            >
-              {status === "LoadingMore" && <Spinner />} Show more activity
-            </Button>
-          )}
-        </div>
-      )}
-    </Frame>
+      <Frame innerClassName={SECTION}>
+        {status === "LoadingFirstPage" ? (
+          <Skeleton className="h-64 w-full" />
+        ) : results.length === 0 ? (
+          <p className={EMPTY}>No posts yet.</p>
+        ) : (
+          <div className="flex flex-col divide-y divide-[#80808033]">
+            {results.map((item) => (
+              <ProfilePostCard key={item._id} item={item} focus={item._id === target ? { comments: openComments } : undefined} />
+            ))}
+            {(status === "CanLoadMore" || status === "LoadingMore") && (
+              <Button
+                variant="ghost"
+                onClick={() => loadMore(3)}
+                disabled={status === "LoadingMore"}
+                className={cn(SERIF, "cursor-pointer self-center text-[#7C3AED]")}
+              >
+                {status === "LoadingMore" && <Spinner />} Show more activity
+              </Button>
+            )}
+          </div>
+        )}
+      </Frame>
+    </div>
   );
 }
