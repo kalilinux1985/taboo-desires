@@ -84,20 +84,34 @@ export function Frame({
 }
 
 /** "Photos 1 Image" with the short violet underline. `onCount` makes the count open the full list. */
-export function SectionTitle({ title, count, onCount }: { title: string; count?: string; onCount?: () => void }) {
+export function SectionTitle({
+  title,
+  count,
+  onCount,
+  action,
+}: {
+  title: string;
+  count?: string;
+  onCount?: () => void;
+  /** Shown at the right end of the title row (e.g. "View all listings") */
+  action?: ReactNode;
+}) {
   return (
     <div className="flex flex-col gap-1">
-      <h2 className={cn(SERIF, "flex flex-wrap items-baseline gap-x-1.5 leading-tight")}>
-        <span className="text-[22px] text-white">{title}</span>
-        {count &&
-          (onCount ? (
-            <Button variant="plain" size="none" type="button" onClick={onCount} className="cursor-pointer text-[16px] text-[#7C3AED] hover:underline">
-              {count}
-            </Button>
-          ) : (
-            <span className="text-[16px] text-[#7C3AED]">{count}</span>
-          ))}
-      </h2>
+      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
+        <h2 className={cn(SERIF, "flex flex-wrap items-baseline gap-x-1.5 leading-tight")}>
+          <span className="text-[22px] text-white">{title}</span>
+          {count &&
+            (onCount ? (
+              <Button variant="plain" size="none" type="button" onClick={onCount} className="cursor-pointer text-[16px] text-[#7C3AED] hover:underline">
+                {count}
+              </Button>
+            ) : (
+              <span className="text-[16px] text-[#7C3AED]">{count}</span>
+            ))}
+        </h2>
+        {action}
+      </div>
       <span className="h-0.5 w-[60px] bg-[#7C3AED]/55" />
     </div>
   );
