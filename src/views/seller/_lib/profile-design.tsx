@@ -14,7 +14,7 @@ export const SERIF = "[font-family:var(--font-profile-buyer),Cambria,Georgia,ser
 export const SANS = "font-sans";
 /** Nurma display face: member names and page titles */
 export const NURMA = "[font-family:var(--font-nurma),Arial,sans-serif]";
-/** export const OUTER = "rounded-[2px] border border-[#80808033] bg-[#0F0F10] shadow-[0_6px_14px_rgba(0,0,0,0.35)]";
+export const OUTER = "rounded-[2px] border border-[#80808033] bg-[#0F0F10] shadow-[0_6px_14px_rgba(0,0,0,0.35)]";
 export const INNER =
   "rounded-[2px] border border-[#80808033] bg-[#0F0F10] shadow-[0_4px_10px_rgba(0,0,0,0.3)]";
 /** A card inside an inner card (listings, posts, tiles) */
@@ -66,7 +66,7 @@ export function ProfilePicture({ url, name }: { url: string | null; name: string
   );
 }
 
-/** Outer card holding an inner card, the design's section frame. */
+/** The design's section card: one card, never a card inside a card. `innerClassName` sets its padding and layout. */
 export function Frame({
   className,
   innerClassName,
@@ -77,8 +77,9 @@ export function Frame({
   children: ReactNode;
 }) {
   return (
-    <Card data-slot="card" className={cn(OUTER, "gap-0 p-[19px] text-white", className)}>
-     </Card>
+    <Card data-slot="card" className={cn(OUTER, "block gap-0 py-0 text-white", className, innerClassName)}>
+      {children}
+    </Card>
   );
 }
 
