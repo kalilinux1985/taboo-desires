@@ -155,7 +155,7 @@
 @layer base {
   html,
   body {
-    background-color: #0c0f15 !important;
+    background-color: #0F0F10 !important;
   }
 
   /* Comment and search fields: #0F0F10 with the schema's two inset shadows */
@@ -180,12 +180,6 @@
   :is([data-slot="card"], [data-slot="card-light"], div[class*="border-[#80808033]"])
     :is([data-slot="card"], [data-slot="card-light"], div[class*="border-[#80808033]"]) {
     border-width: 0 !important;
-  }
-
-  /* Cards: a 15% black overlay over the card colour */
-  [data-slot="card"],
-  [data-slot="card-light"] {
-    background-image: linear-gradient(rgb(0 0 0 / 15%), rgb(0 0 0 / 15%));
   }
 
   textarea,
