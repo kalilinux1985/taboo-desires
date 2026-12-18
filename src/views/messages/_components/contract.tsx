@@ -166,7 +166,7 @@ export function ContractCardView({
             setCommenting(false);
           }}
         >
-          <Textarea value={text} onChange={(e) => setText(e.target.value)} maxLength={1000} rows={2} placeholder="Add a comment to the contract" />
+          <Textarea value={text} onChange={(e) => setText(e.target.value)} maxLength={1000} rows={2} placeholder="Add a comment to the contract" className="comment-surface" />
           <div className="flex justify-end gap-2">
             <Button type="button" variant="ghost" size="sm" className="cursor-pointer" onClick={() => setCommenting(false)}>
               Cancel
