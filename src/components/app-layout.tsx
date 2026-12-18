@@ -38,7 +38,7 @@ export function Logo({ className }: { className?: string }) {
   );
 }
 
-// Top bar of the design: round logo, search box, five shop dropdowns, then
+// Top bar of the design: logo, search box, five shop dropdowns, then
 // square Messages / Notifications / account buttons. Tablets and up get the
 // full bar; phones get the menu button, the logo and the two icon buttons.
 
@@ -49,18 +49,11 @@ export const HEADER_ICON_BUTTON =
 const COUNT_BADGE =
   "absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#7C3AED] px-1 font-sans text-[10px] font-bold text-white";
 
-/** Round logo mark (links home). */
+/** Logo mark (links home). */
 export function LogoMark({ className }: { className?: string }) {
   return (
-    <Link
-      href="/"
-      aria-label="Taboo Desires home"
-      className={cn(
-        "flex size-[42px] shrink-0 items-center justify-center rounded-full bg-[#7C3AED] font-display text-lg italic leading-none text-white",
-        className,
-      )}
-    >
-      TD
+    <Link href="/" aria-label="Taboo Desires home" className={cn("flex size-[42px] shrink-0", className)}>
+      <img src="/logo.png" alt="" className="size-full rounded-[2px] object-cover" />
     </Link>
   );
 }
