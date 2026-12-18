@@ -126,38 +126,40 @@ function SellerView({ sellerId }: { sellerId: Id<"users"> }) {
   }
 
   return (
-    <ProfilePage>
-      <ProfilePicture url={profile.avatarUrl} name={profile.name} />
-      <ProfileHeaderCard profile={profile} onReviews={() => setTab("reviews")} />
-      <ProfileTabBar tabs={tabs} value={tab} onChange={setTab} />
-      <SellerAbout profile={profile} />
-
-      <div className="flex min-w-0 flex-col gap-5 [grid-area:content]">
-        {tab === "overview" && (
-          <>
-            <ShopSection sellerId={profile._id} count={profile.counts.listings} onViewAll={() => setTab("shop")} />
-            <InstantSection
-              sellerId={profile._id}
-              count={profile.counts.instantContent}
-              onViewAll={() => setTab("instant")}
-            />
-            <PhotosSection userId={profile._id} count={profile.counts.photos} onViewAll={() => setTab("photos")} />
-            <ActivitySection authorId={profile._id} />
-          </>
-        )}
-        {tab === "reviews" && (
-          <ProfilePanel title="Reviews">
-            <SellerReviews
-              sellerId={profile._id}
-              sellerName={profile.name}
-              isMe={profile.isMe}
-              rating={profile.stats.rating}
-              reviewCount={profile.stats.reviewCount}
-            />
-          </ProfilePanel>
-        )}
-      </div>
-    </ProfilePage>
+    <div className="seller-schema">
+      <ProfilePage>
+        <ProfilePicture url={profile.avatarUrl} name={profile.name} />
+        <ProfileHeaderCard profile={profile} onReviews={() => setTab("reviews")} />
+        <ProfileTabBar tabs={tabs} value={tab} onChange={setTab} />
+        <SellerAbout profile={profile} />
+  
+        <div className="flex min-w-0 flex-col gap-5 [grid-area:content]">
+          {tab === "overview" && (
+            <>
+              <ShopSection sellerId={profile._id} count={profile.counts.listings} onViewAll={() => setTab("shop")} />
+              <InstantSection
+                sellerId={profile._id}
+                count={profile.counts.instantContent}
+                onViewAll={() => setTab("instant")}
+              />
+              <PhotosSection userId={profile._id} count={profile.counts.photos} onViewAll={() => setTab("photos")} />
+              <ActivitySection authorId={profile._id} />
+            </>
+          )}
+          {tab === "reviews" && (
+            <ProfilePanel title="Reviews">
+              <SellerReviews
+                sellerId={profile._id}
+                sellerName={profile.name}
+                isMe={profile.isMe}
+                rating={profile.stats.rating}
+                reviewCount={profile.stats.reviewCount}
+              />
+            </ProfilePanel>
+          )}
+        </div>
+      </ProfilePage>
+    </div>
   );
 }
 

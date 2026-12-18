@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
-import { Cinzel, Plus_Jakarta_Sans } from "next/font/google";
+import { Cinzel, Cinzel_Decorative, Cormorant, Plus_Jakarta_Sans } from "next/font/google";
 import { DefaultProviders } from "@/components/providers/default.tsx";
 import "../index.css";
 
@@ -17,6 +17,22 @@ const cinzel = Cinzel({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-cinzel",
+  display: "swap",
+});
+
+/** Cinzel Decorative: the seller profile's headings and display names */
+const cinzelDecorative = Cinzel_Decorative({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  variable: "--font-cinzel-decorative",
+  display: "swap",
+});
+
+/** Cormorant: the seller profile's body text */
+const cormorant = Cormorant({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-cormorant",
   display: "swap",
 });
 
@@ -45,7 +61,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
-      className={`dark ${sans.variable} ${cinzel.variable}`}
+      className={`dark ${sans.variable} ${cinzel.variable} ${cinzelDecorative.variable} ${cormorant.variable}`}
     >
       <body>
         <DefaultProviders>{children}</DefaultProviders>
