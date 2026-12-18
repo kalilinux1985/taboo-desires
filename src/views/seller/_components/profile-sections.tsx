@@ -168,7 +168,7 @@ export function InstantSection({ sellerId, count, onViewAll }: { sellerId: Id<"u
       linkLabel="View all items"
       onViewAll={onViewAll}
     >
-      <Frame innerClassName={SECTION}>
+      <Card data-slot="card" className={cn(OUTER, "block gap-0 text-white", SECTION)}>
         {status === "LoadingFirstPage" ? (
           <div className="flex gap-[18px]">
             {[0, 1, 2].map((i) => <Skeleton key={i} className="size-[110px]" />)}
@@ -193,7 +193,7 @@ export function InstantSection({ sellerId, count, onViewAll }: { sellerId: Id<"u
             })}
           </div>
         )}
-      </Frame>
+      </Card>
     </OverviewSection>
   );
 }
@@ -209,7 +209,7 @@ export function PhotosSection({ userId, count, onViewAll }: { userId: Id<"users"
       linkLabel="View all photos"
       onViewAll={onViewAll}
     >
-      <Frame innerClassName={SECTION}>
+      <Card data-slot="card" className={cn(OUTER, "block gap-0 text-white", SECTION)}>
         {status === "LoadingFirstPage" ? (
           <div className="flex gap-[18px]">
             {[0, 1, 2].map((i) => <Skeleton key={i} className="size-[110px]" />)}
@@ -230,7 +230,7 @@ export function PhotosSection({ userId, count, onViewAll }: { userId: Id<"users"
             ))}
           </div>
         )}
-      </Frame>
+      </Card>
     </OverviewSection>
   );
 }
@@ -253,7 +253,7 @@ export function ActivitySection({ authorId }: { authorId: Id<"users"> }) {
   return (
     <div className="flex min-w-0 flex-col gap-3">
       <SectionTitle title="Latest Activity" />
-      <Frame innerClassName={SECTION}>
+      <Card data-slot="card" className={cn(OUTER, "block gap-0 text-white", SECTION)}>
         {status === "LoadingFirstPage" ? (
           <Skeleton className="h-64 w-full" />
         ) : results.length === 0 ? (
@@ -275,7 +275,7 @@ export function ActivitySection({ authorId }: { authorId: Id<"users"> }) {
             )}
           </div>
         )}
-      </Frame>
+      </Card>
     </div>
   );
 }
