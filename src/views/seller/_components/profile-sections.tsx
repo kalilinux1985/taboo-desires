@@ -19,7 +19,7 @@ import ProfilePostCard from "./profile-post-card.tsx";
 import { CARD, Frame, INNER, OUTER, imagesLabel, SANS, SERIF, SectionTitle } from "../_lib/profile-design.tsx";
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-const SECTION = "flex flex-col gap-[30px] px-[22px] py-[28px]";
+const SECTION = "flex flex-col gap-[30px] p-[40px]";
 const EMPTY = cn(SANS, "text-sm text-[#ffffff]");
 
 /** A titled section (the full Shop / Instant Content / Photos / Reviews views). */
