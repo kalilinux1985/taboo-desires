@@ -119,10 +119,9 @@ export function notificationEventsSql(recipients: string[], since: Sql, withMess
        where rr.id = any(${r}) and cc.author_id <> rr.id and cc.created_at > ${since}
       union all
       -- the seller added or changed the tracking number on my order
-      select 'tracking', s.updated_at, a.user_id,
+      select 'tracking', o.tracking_updated_at, a.user_id,
              coalesce(nullif(a.shop_name, ''), nullif(a.display_name, ''), 'The seller'), o.title, o.id, null, o.buyer_id
-        from public.shipments s
-        join public.orders o on o.id = s.order_id
+        from public.orders o
         join public.profiles a on a.user_id = o.seller_id
-       where o.buyer_id = any(${r}) and s.updated_at > ${since}${messages}`;
+       where o.buyer_id = any(${r}) and o.tracking_updated_at > ${since}${messages}`;
 }
