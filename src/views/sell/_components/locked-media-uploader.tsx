@@ -6,6 +6,7 @@ import { Film, ImagePlus, Images, Video, X } from "lucide-react";
 import { toast } from "sonner";
 import { api } from "@/lib/backend/api.ts";
 import { uploadFile } from "@/lib/backend/upload.ts";
+import { withTimeout } from "@/lib/with-timeout.ts";
 import type { Id } from "@/lib/backend/types.ts";
 import { LOCKED_MEDIA_MAX } from "@/shared/plans.ts";
 import { Spinner } from "@/components/ui/spinner.tsx";
@@ -78,7 +79,9 @@ export default function LockedMediaUploader({
   const [uploading, setUploading] = useState(0);
   const [mode, setMode] = useState<Mode>(items.some((i) => i.kind === "video") ? "video" : "photos");
 
-  const put = (body: Blob, visibility: "public" | "private") => uploadFile(generateUploadUrl, body, visibility);
+  /** Gives up after a while, so a stalled file shows an error instead of freezing the form. */
+  const put = (body: Blob, visibility: "public" | "private", ms = 60_000) =>
+    withTimeout(uploadFile(generateUploadUrl, body, visibility), ms, "That file took too long to upload. Please try again.");
 
   const checkImage = (file: File) => {
     if (!file.type.startsWith("image/")) {
@@ -162,7 +165,7 @@ export default function LockedMediaUploader({
     if (!file.type.startsWith("video/")) return void toast.error(`${file.name} isn't a video`);
     if (file.size > MAX_VIDEO_BYTES) return void toast.error(`${file.name} is over 200MB`);
     await run(1, async () => {
-      const [storageId, durationSec] = await Promise.all([put(file, "private"), videoDuration(file)]);
+      const [storageId, durationSec] = await Promise.all([put(file, "private", 300_000), videoDuration(file)]);
       onChange({ items: [{ storageId, kind: "video", url: URL.createObjectURL(file), file, durationSec }], cover });
     });
   };

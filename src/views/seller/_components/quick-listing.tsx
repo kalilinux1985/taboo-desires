@@ -6,6 +6,7 @@ import { ImageIcon, Plus, X } from "lucide-react";
 import { toast } from "sonner";
 import { useMutation } from "@/lib/backend/react.tsx";
 import { api } from "@/lib/backend/api.ts";
+import { withTimeout } from "@/lib/with-timeout.ts";
 import { uploadFile } from "@/lib/backend/upload.ts";
 import type { Id } from "@/lib/backend/types.ts";
 import { useAccess } from "@/hooks/use-access.ts";
@@ -38,23 +39,6 @@ const MAX_PHOTOS = 1;
 const FIELD = "h-9 rounded-[2px] border-[#80808033] text-sm placeholder:text-white/70";
 
 type Photo = { id: Id<"_storage">; url: string };
-
-/** Rejects if the promise hasn't settled in time, so the form never stays locked on an upload. */
-function withTimeout<T>(p: Promise<T>, ms: number, message: string): Promise<T> {
-  return new Promise<T>((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error(message)), ms);
-    p.then(
-      (value) => {
-        clearTimeout(timer);
-        resolve(value);
-      },
-      (err) => {
-        clearTimeout(timer);
-        reject(err);
-      },
-    );
-  });
-}
 
 /**
  * "Create a listing" form on the seller's own profile: title, description, category,
