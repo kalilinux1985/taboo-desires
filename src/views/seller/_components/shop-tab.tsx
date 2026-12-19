@@ -65,14 +65,16 @@ function ShopCard({ listing }: { listing: ListingCardData }) {
   return (
     <Card className="relative min-w-0 gap-0 overflow-hidden bg-[#0F0F10] py-0 shadow-[0_4px_10px_rgba(0,0,0,0.3)]">
       <Link href={`/listing/${listing._id}`} className="group flex flex-1 cursor-pointer flex-col">
-        <div className="relative aspect-[1.68] bg-[#0F0F10]">
-          {listing.imageUrl ? (
-            <img src={listing.imageUrl} alt={listing.title} loading="lazy" className="size-full object-cover" />
-          ) : (
-            <div className="flex size-full items-center justify-center">
-              <ImageIcon className="size-[55%] text-white/40" strokeWidth={1.1} />
-            </div>
-          )}
+        <div className="relative aspect-[3/2]">
+          <div className="absolute inset-0 overflow-hidden bg-[#0F0F10]">
+            {listing.imageUrl ? (
+              <img src={listing.imageUrl} alt={listing.title} loading="lazy" className="size-full object-cover" />
+            ) : (
+              <div className="flex size-full items-center justify-center">
+                <ImageIcon className="size-[55%] text-white/40" strokeWidth={1.1} />
+              </div>
+            )}
+          </div>
         </div>
         {/* Sits over the bottom-left of the picture and hangs below it */}
         <span className="relative z-10 ml-[22px] -mt-[41px] flex size-[54px] self-start items-center justify-center overflow-hidden rounded-[2px] bg-[#0F0F10]">
