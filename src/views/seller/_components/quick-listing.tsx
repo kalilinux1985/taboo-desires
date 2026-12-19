@@ -39,6 +39,23 @@ const FIELD = "h-9 rounded-[2px] border-[#80808033] text-sm placeholder:text-whi
 
 type Photo = { id: Id<"_storage">; url: string };
 
+/** Rejects if the promise hasn't settled in time, so the form never stays locked on an upload. */
+function withTimeout<T>(p: Promise<T>, ms: number, message: string): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(message)), ms);
+    p.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (err) => {
+        clearTimeout(timer);
+        reject(err);
+      },
+    );
+  });
+}
+
 /**
  * "Create a listing" form on the seller's own profile: title, description, category,
  * price and photos. Size and wear time default to "One size" and custom wear;
@@ -71,11 +88,14 @@ function QuickListingForm({ onPosted }: { onPosted: () => void }) {
     setUploading(true);
     try {
       const uploaded = await Promise.all(
-        ok.map(async (f) => ({ id: await uploadFile(generateUploadUrl, f), url: URL.createObjectURL(f) })),
+        ok.map(async (f) => ({
+          id: await withTimeout(uploadFile(generateUploadUrl, f), 60_000, "That photo took too long to upload. Please try again."),
+          url: URL.createObjectURL(f),
+        })),
       );
       setPhotos((p) => [...p, ...uploaded]);
-    } catch {
-      toast.error("A photo failed to upload. Please try again.");
+    } catch (err) {
+      toast.error(getErrorMessage(err, "A photo failed to upload. Please try again."));
     } finally {
       setUploading(false);
       if (fileRef.current) fileRef.current.value = "";
