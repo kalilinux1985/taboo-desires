@@ -116,22 +116,20 @@ export function ShopSection({ sellerId, count, onViewAll }: { sellerId: Id<"user
       linkLabel="View all listings"
       onViewAll={onViewAll}
     >
-      <Card data-slot="card" className={cn(OUTER, "block gap-0 text-white", SECTION)}>
-        {status === "LoadingFirstPage" ? (
-          <div className="grid gap-[22px] sm:grid-cols-2">
-            <Skeleton className="h-72" />
-            <Skeleton className="h-72" />
-          </div>
-        ) : results.length === 0 ? (
-          <p className={EMPTY}>No listings yet.</p>
-        ) : (
-          <div className="grid gap-[22px] sm:grid-cols-2">
-            {results.slice(0, 2).map((l) => (
-              <ProfileShopCard key={l._id} listing={l} dark />
-            ))}
-          </div>
-        )}
-      </Card>
+      {status === "LoadingFirstPage" ? (
+        <div className="grid gap-[22px] sm:grid-cols-2">
+          <Skeleton className="h-72" />
+          <Skeleton className="h-72" />
+        </div>
+      ) : results.length === 0 ? (
+        <p className={EMPTY}>No listings yet.</p>
+      ) : (
+        <div className="grid gap-[22px] sm:grid-cols-2">
+          {results.slice(0, 2).map((l) => (
+            <ProfileShopCard key={l._id} listing={l} dark />
+          ))}
+        </div>
+      )}
     </OverviewSection>
   );
 }
