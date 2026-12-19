@@ -63,7 +63,7 @@ function ShopCard({ listing }: { listing: ListingCardData }) {
   return (
     <div className={cn(CARD, "relative flex min-w-0 flex-col overflow-hidden bg-[#0F0F10]")}>
       <Link href={`/listing/${listing._id}`} className="group flex flex-1 cursor-pointer flex-col">
-        <div className="relative aspect-[1.68] overflow-hidden bg-[#0F0F10]">
+        <div className="relative aspect-[1.68] bg-[#0F0F10]">
           {listing.imageUrl ? (
             <img src={listing.imageUrl} alt={listing.title} loading="lazy" className="size-full object-cover" />
           ) : (
