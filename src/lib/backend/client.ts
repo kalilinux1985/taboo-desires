@@ -2,7 +2,8 @@ import { createClient } from "@supabase/supabase-js";
 import type { ErrorData } from "@/backend/core/errors.ts";
 
 // NEXT_PUBLIC_ variables are inlined into the browser bundle at build time
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+// A trailing slash here would produce "//functions/v1/..." and the gateway answers 403
+const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/+$/, "");
 const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 /** Name (slug) of the deployed backend Edge Function. */
 const functionName = process.env.NEXT_PUBLIC_SUPABASE_FUNCTION || "api";
