@@ -8,12 +8,14 @@ import { api } from "@/lib/backend/api.ts";
 import type { Id } from "@/lib/backend/types.ts";
 import { cn } from "@/lib/utils.ts";
 import { Button } from "@/components/ui/button.tsx";
+import { Card } from "@/components/ui/card.tsx";
+import { Label } from "@/components/ui/label.tsx";
 import { Skeleton } from "@/components/ui/skeleton.tsx";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select.tsx";
 import FavoriteButton from "@/components/favorite-button.tsx";
 import type { ListingCardData } from "@/components/listing-card.tsx";
 import { CATEGORIES, listingPriceDetail, type Category } from "@/lib/listings.ts";
-import { CARD, SANS, SERIF } from "../_lib/profile-design.tsx";
+import { SANS, SERIF } from "../_lib/profile-design.tsx";
 
 /** Compact header of the Shop tab: small picture, name, rating and ID Verified. */
 export function ShopHeader({
@@ -61,7 +63,7 @@ export function ShopHeader({
 /** One shop listing: picture, the seller's avatar over its bottom-left, name, title, description, price, bookmark. */
 function ShopCard({ listing }: { listing: ListingCardData }) {
   return (
-    <div className={cn(CARD, "relative flex min-w-0 flex-col overflow-hidden bg-[#0F0F10]")}>
+    <Card className="relative min-w-0 gap-0 overflow-hidden bg-[#0F0F10] py-0 shadow-[0_4px_10px_rgba(0,0,0,0.3)]">
       <Link href={`/listing/${listing._id}`} className="group flex flex-1 cursor-pointer flex-col">
         <div className="relative aspect-[1.68] bg-[#0F0F10]">
           {listing.imageUrl ? (
@@ -72,19 +74,21 @@ function ShopCard({ listing }: { listing: ListingCardData }) {
             </div>
           )}
         </div>
-        {/* Sits over the bottom-left of the picture and hangs 11px below it */}
-        <span className="relative z-10 ml-[20px] -mt-[33px] flex size-[44px] self-start items-center justify-center overflow-hidden rounded-[2px] bg-[#0F0F10]">
+        {/* Sits over the bottom-left of the picture and hangs below it */}
+        <span className="relative z-10 ml-[22px] -mt-[41px] flex size-[54px] self-start items-center justify-center overflow-hidden rounded-[2px] bg-[#0F0F10]">
           {listing.sellerAvatarUrl ? (
             <img src={listing.sellerAvatarUrl} alt="" className="size-full object-cover" />
           ) : (
-            <UserRound className="size-9 text-white/40" strokeWidth={1.5} />
+            <UserRound className="size-10 text-white/40" strokeWidth={1.5} />
           )}
         </span>
-        <div className={cn(SERIF, "flex min-h-[148px] flex-1 flex-col px-[14px] pb-[14px] pt-[4px]")}>
-          <span className="truncate text-[12px] text-[#7C3AED]">{listing.sellerName}</span>
-          <h3 className="mt-[9px] truncate text-[14px] text-white group-hover:underline">{listing.title}</h3>
-          <p className="mt-[9px] line-clamp-2 text-[12px] leading-[17px] text-white">{listing.description}</p>
-          <span className="mt-auto pt-3 text-[19px] text-[#7C3AED] tabular-nums">
+        <div className="flex min-h-[150px] flex-1 flex-col px-[22px] pb-5 pt-3">
+          <span className={cn(SERIF, "truncate text-[14px] uppercase tracking-[0.02em] text-[#7C3AED]")}>
+            {listing.sellerName}
+          </span>
+          <h3 className={cn(SERIF, "mt-2.5 truncate text-[16px] text-white group-hover:underline")}>{listing.title}</h3>
+          <p className={cn(SERIF, "mt-2 line-clamp-2 text-[12px] leading-[17px] text-white")}>{listing.description}</p>
+          <span className={cn(SERIF, "mt-auto pt-4 text-[17px] text-[#7C3AED] tabular-nums")}>
             {listingPriceDetail(listing)}
           </span>
         </div>
@@ -93,13 +97,13 @@ function ShopCard({ listing }: { listing: ListingCardData }) {
         listingId={listing._id}
         sellerId={listing.sellerId}
         variant="bookmark"
-        className="absolute bottom-[14px] right-[14px] text-[#7C3AED] [&_svg]:size-[17px]"
+        className="absolute bottom-[20px] right-[22px] text-[#7C3AED] [&_svg]:size-[17px]"
       />
-    </div>
+    </Card>
   );
 }
 
-/** The Shop tab body: title, category filter, "Showing x-y of n", the 3-column grid and Previous / Next. */
+/** The Shop tab body: title, sort filter, "Showing x-y of n", the 3-column grid and Previous / Next. */
 export function ShopTab({ sellerId, total: allCount, isMe }: { sellerId: Id<"users">; total: number; isMe: boolean }) {
   const [category, setCategory] = useState<Category | "all">("all");
   const [page, setPage] = useState(0);
@@ -122,7 +126,7 @@ export function ShopTab({ sellerId, total: allCount, isMe }: { sellerId: Id<"use
 
   return (
     <div ref={top} className="flex flex-col gap-[22px]">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex flex-col gap-1">
           <h2 className={cn(SANS, "flex flex-wrap items-baseline gap-x-2.5 leading-tight")}>
             <span className="text-[22px] text-white">Shop</span>
@@ -132,22 +136,28 @@ export function ShopTab({ sellerId, total: allCount, isMe }: { sellerId: Id<"use
           </h2>
           <span className="h-0.5 w-[60px] bg-[#7C3AED]" />
         </div>
-        <Select value={category} onValueChange={(v) => setCategory(v as Category | "all")}>
-          <SelectTrigger
-            aria-label="Filter by category"
-            className={cn(SERIF, "h-[38px] w-full cursor-pointer rounded-[2px] border-2 border-[#7C3AED] bg-[#0F0F10] px-3 text-[15px] text-white sm:w-[445px] lg:w-[445px]")}
-          >
-            <SelectValue placeholder="Filter By Category" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All categories</SelectItem>
-            {CATEGORIES.map((c) => (
-              <SelectItem key={c.value} value={c.value}>
-                {c.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <div className="flex w-full flex-col gap-2 sm:w-[445px]">
+          <Label htmlFor="shop-sort" className={cn(SANS, "text-[16px] uppercase tracking-[0.02em] text-white")}>
+            Sort by:
+          </Label>
+          <Select value={category} onValueChange={(v) => setCategory(v as Category | "all")}>
+            <SelectTrigger
+              id="shop-sort"
+              aria-label="Filter by category"
+              className={cn(SERIF, "h-[38px] w-full cursor-pointer rounded-[2px] border-2 border-[#7C3AED] bg-[#0F0F10] px-3 text-[15px] text-white")}
+            >
+              <SelectValue placeholder="Filter By Category" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All categories</SelectItem>
+              {CATEGORIES.map((c) => (
+                <SelectItem key={c.value} value={c.value}>
+                  {c.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
       <p className={cn(SERIF, "text-[15px] text-white")}>
@@ -158,30 +168,28 @@ export function ShopTab({ sellerId, total: allCount, isMe }: { sellerId: Id<"use
             : `Showing ${from}-${to} of ${total} Listings.`}
       </p>
 
-      <div className="rounded-[2px] bg-[#0F0F10] p-[17px]">
-        {data === undefined ? (
-          <div className="grid gap-[17px] sm:grid-cols-2 lg:grid-cols-3">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <Skeleton key={i} className="h-[370px] w-full" />
-            ))}
-          </div>
-        ) : data.items.length === 0 ? (
-          <div className={cn(SERIF, "flex flex-col items-center gap-3 py-16 text-center text-white")}>
-            <p>{category === "all" ? "Nothing for sale" : "No listings in this category."}</p>
-            {isMe && category === "all" && (
-              <Button asChild size="sm" className="cursor-pointer">
-                <Link href="/sell">List an item</Link>
-              </Button>
-            )}
-          </div>
-        ) : (
-          <div className="grid gap-[17px] sm:grid-cols-2 lg:grid-cols-3">
-            {data.items.map((l) => (
-              <ShopCard key={l._id} listing={l} />
-            ))}
-          </div>
-        )}
-      </div>
+      {data === undefined ? (
+        <div className="grid gap-[13px] sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <Skeleton key={i} className="h-[370px] w-full rounded-[2px]" />
+          ))}
+        </div>
+      ) : data.items.length === 0 ? (
+        <div className={cn(SERIF, "flex flex-col items-center gap-3 py-16 text-center text-white")}>
+          <p>{category === "all" ? "Nothing for sale" : "No listings in this category."}</p>
+          {isMe && category === "all" && (
+            <Button asChild size="sm" className="cursor-pointer">
+              <Link href="/sell">List an item</Link>
+            </Button>
+          )}
+        </div>
+      ) : (
+        <div className="grid gap-[13px] sm:grid-cols-2 lg:grid-cols-3">
+          {data.items.map((l) => (
+            <ShopCard key={l._id} listing={l} />
+          ))}
+        </div>
+      )}
 
       <div className="mt-[27px] grid grid-cols-2 overflow-hidden rounded-[2px] border-2 border-[#7C3AED]">
         <Button
