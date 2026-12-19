@@ -71,15 +71,16 @@ function ShopCard({ listing }: { listing: ListingCardData }) {
               <ImageIcon className="size-[55%] text-white/40" strokeWidth={1.1} />
             </div>
           )}
-          <span className="absolute -bottom-[11px] left-[20px] flex size-[44px] items-center justify-center overflow-hidden rounded-[2px] bg-[#0F0F10]">
-            {listing.sellerAvatarUrl ? (
-              <img src={listing.sellerAvatarUrl} alt="" className="size-full object-cover" />
-            ) : (
-              <UserRound className="size-9 text-white/40" strokeWidth={1.5} />
-            )}
-          </span>
         </div>
-        <div className={cn(SERIF, "flex min-h-[148px] flex-1 flex-col px-[14px] pb-[14px] pt-[15px]")}>
+        {/* Sits over the bottom-left of the picture and hangs 11px below it */}
+        <span className="relative z-10 ml-[20px] -mt-[33px] flex size-[44px] self-start items-center justify-center overflow-hidden rounded-[2px] bg-[#0F0F10]">
+          {listing.sellerAvatarUrl ? (
+            <img src={listing.sellerAvatarUrl} alt="" className="size-full object-cover" />
+          ) : (
+            <UserRound className="size-9 text-white/40" strokeWidth={1.5} />
+          )}
+        </span>
+        <div className={cn(SERIF, "flex min-h-[148px] flex-1 flex-col px-[14px] pb-[14px] pt-[4px]")}>
           <span className="truncate text-[12px] text-[#7C3AED]">{listing.sellerName}</span>
           <h3 className="mt-[9px] truncate text-[14px] text-white group-hover:underline">{listing.title}</h3>
           <p className="mt-[9px] line-clamp-2 text-[12px] leading-[17px] text-white">{listing.description}</p>
